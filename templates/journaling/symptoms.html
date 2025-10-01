@@ -261,6 +261,127 @@
         text-decoration: none;
     }
     
+    /* MS-Specific Tracking Styles */
+    .ms-tracking-section {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 15px;
+        padding: 2rem;
+        margin: 2rem 0;
+    }
+    
+    .ms-tracking-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .ms-tracking-subtitle {
+        color: #718096;
+        margin-bottom: 1.5rem;
+    }
+    
+    .ms-tracking-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .ms-tracking-item {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 1rem;
+        transition: all 0.2s ease;
+    }
+    
+    .ms-tracking-item:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .ms-tracking-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+        color: #4a5568;
+        margin-bottom: 0.75rem;
+    }
+    
+    .ms-tracking-slider {
+        width: 100%;
+        height: 6px;
+        border-radius: 3px;
+        background: #e2e8f0;
+        outline: none;
+        -webkit-appearance: none;
+        margin-bottom: 0.5rem;
+    }
+    
+    .ms-tracking-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #667eea;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    .ms-tracking-slider::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #667eea;
+        cursor: pointer;
+        border: none;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    .ms-tracking-value {
+        font-weight: 600;
+        color: #667eea;
+        font-size: 0.9rem;
+    }
+    
+    .ms-notes-section {
+        margin-top: 1rem;
+    }
+    
+    .ms-notes-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+        color: #4a5568;
+        margin-bottom: 0.75rem;
+    }
+    
+    .ms-notes-textarea {
+        width: 100%;
+        min-height: 100px;
+        padding: 0.75rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 0.9rem;
+        resize: vertical;
+        transition: border-color 0.2s ease;
+    }
+    
+    .ms-notes-textarea:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
     .severity-indicator {
         display: inline-block;
         width: 12px;
@@ -387,6 +508,120 @@
             {% endfor %}
         </div>
         
+        <!-- MS-Specific Tracking Fields -->
+        <div class="ms-tracking-section">
+            <h3 class="ms-tracking-title">
+                <i class="fas fa-heartbeat"></i>
+                MS-Specific Tracking
+            </h3>
+            <p class="ms-tracking-subtitle">
+                Track additional factors that may affect your MS symptoms.
+            </p>
+            
+            <div class="ms-tracking-grid">
+                <div class="ms-tracking-item">
+                    <label for="mobility_level" class="ms-tracking-label">
+                        <i class="fas fa-walking"></i>
+                        Mobility Level
+                    </label>
+                    <input type="range" 
+                           class="ms-tracking-slider" 
+                           id="mobility_level" 
+                           name="mobility_level"
+                           min="1" 
+                           max="10" 
+                           value="5">
+                    <span class="ms-tracking-value" id="mobility_level_value">5/10</span>
+                </div>
+                
+                <div class="ms-tracking-item">
+                    <label for="cognitive_fog" class="ms-tracking-label">
+                        <i class="fas fa-brain"></i>
+                        Cognitive Fog
+                    </label>
+                    <input type="range" 
+                           class="ms-tracking-slider" 
+                           id="cognitive_fog" 
+                           name="cognitive_fog"
+                           min="1" 
+                           max="10" 
+                           value="5">
+                    <span class="ms-tracking-value" id="cognitive_fog_value">5/10</span>
+                </div>
+                
+                <div class="ms-tracking-item">
+                    <label for="sleep_quality" class="ms-tracking-label">
+                        <i class="fas fa-moon"></i>
+                        Sleep Quality
+                    </label>
+                    <input type="range" 
+                           class="ms-tracking-slider" 
+                           id="sleep_quality" 
+                           name="sleep_quality"
+                           min="1" 
+                           max="10" 
+                           value="5">
+                    <span class="ms-tracking-value" id="sleep_quality_value">5/10</span>
+                </div>
+                
+                <div class="ms-tracking-item">
+                    <label for="stress_level" class="ms-tracking-label">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Stress Level
+                    </label>
+                    <input type="range" 
+                           class="ms-tracking-slider" 
+                           id="stress_level" 
+                           name="stress_level"
+                           min="1" 
+                           max="10" 
+                           value="5">
+                    <span class="ms-tracking-value" id="stress_level_value">5/10</span>
+                </div>
+                
+                <div class="ms-tracking-item">
+                    <label for="weather_impact" class="ms-tracking-label">
+                        <i class="fas fa-cloud-sun"></i>
+                        Weather Impact
+                    </label>
+                    <input type="range" 
+                           class="ms-tracking-slider" 
+                           id="weather_impact" 
+                           name="weather_impact"
+                           min="1" 
+                           max="10" 
+                           value="5">
+                    <span class="ms-tracking-value" id="weather_impact_value">5/10</span>
+                </div>
+                
+                <div class="ms-tracking-item">
+                    <label for="medication_effectiveness" class="ms-tracking-label">
+                        <i class="fas fa-pills"></i>
+                        Medication Effectiveness
+                    </label>
+                    <input type="range" 
+                           class="ms-tracking-slider" 
+                           id="medication_effectiveness" 
+                           name="medication_effectiveness"
+                           min="1" 
+                           max="10" 
+                           value="5">
+                    <span class="ms-tracking-value" id="medication_effectiveness_value">5/10</span>
+                </div>
+            </div>
+            
+            <div class="ms-notes-section">
+                <label for="notes" class="ms-notes-label">
+                    <i class="fas fa-sticky-note"></i>
+                    Additional Notes
+                </label>
+                <textarea id="notes" 
+                          name="notes" 
+                          class="ms-notes-textarea" 
+                          placeholder="Any additional notes about your symptoms, triggers, or how you're feeling..."></textarea>
+            </div>
+        </div>
+        
         <div class="action-buttons">
             <button type="submit" class="btn-primary" id="saveSymptoms">
                 <i class="fas fa-save me-2"></i>Save Symptom Check
@@ -405,14 +640,14 @@
             Recent Symptom Entries
         </h3>
         
-        {% if entries_with_symptoms %}
-            {% for entry in entries_with_symptoms %}
+        {% if recent_symptom_entries %}
+            {% for entry in recent_symptom_entries %}
                 <div class="entry-item">
                     <div class="entry-header">
                         <span class="entry-date">{{ entry.entry_date }} at {{ entry.entry_time|time:"g:i A" }}</span>
                         <span class="entry-severity">
-                            <span class="severity-indicator severity-{{ entry.symptom_severity }}"></span>
-                            {{ entry.symptom_severity }}/10
+                            <span class="severity-indicator severity-{{ entry.overall_severity }}"></span>
+                            {{ entry.overall_severity }}/10
                         </span>
                     </div>
                     <div class="entry-symptoms">
@@ -423,6 +658,11 @@
                                 </span>
                             {% endfor %}
                         {% endif %}
+                        {% if entry.notes %}
+                            <div class="entry-notes">
+                                <strong>Notes:</strong> {{ entry.notes|truncatewords:10 }}
+                            </div>
+                        {% endif %}
                     </div>
                 </div>
             {% endfor %}
@@ -430,10 +670,7 @@
             <div class="no-entries">
                 <i class="fas fa-chart-line"></i>
                 <h4>No symptom entries yet</h4>
-                <p>Start tracking your symptoms by creating a journal entry.</p>
-                <a href="{% url 'journaling:new_entry' %}" class="btn-primary">
-                    <i class="fas fa-plus me-2"></i>Create First Entry
-                </a>
+                <p>Start tracking your symptoms using the form below.</p>
             </div>
         {% endif %}
     </div>
@@ -456,6 +693,16 @@
                 if (severityIndicator) {
                     severityIndicator.className = 'severity-indicator severity-' + this.value;
                 }
+            });
+        });
+        
+        // MS tracking sliders
+        const msTrackingSliders = document.querySelectorAll('.ms-tracking-slider');
+        msTrackingSliders.forEach(slider => {
+            const valueDisplay = document.getElementById(slider.id + '_value');
+            
+            slider.addEventListener('input', function() {
+                valueDisplay.textContent = this.value + '/10';
             });
         });
         

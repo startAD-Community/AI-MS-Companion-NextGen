@@ -205,7 +205,18 @@
     "Periodically review the mapping in prd_mapping.md and role_mapping.md to ensure all modules remain aligned with the main PRD vision and roadmap.",
     "Test all role-based templates and features to ensure they match their respective PRD requirements.",
     "Keep data privacy and compliance considerations in mind for every task; consult data_prd.md when in doubt.",
-    "Always verify that implemented features work correctly and provide the expected user experience for each role."
+    "Always verify that implemented features work correctly and provide the expected user experience for each role.",
+    "ARCHITECTURE RULES - Follow these for all development:",
+    "1. SEPARATION OF CONCERNS: Keep different systems separate - symptoms tracking should not create journal entries, journaling should not create symptom entries. Each system should have its own models, views, and templates.",
+    "2. STATIC FILES: Place JavaScript files in static/utils/js/ directory for better organization and reliability. Always test static file collection and serving in both development and production.",
+    "3. NAVIGATION CONSISTENCY: Ensure all role-based dashboards and sidebars have proper navigation links to their respective features. Test navigation flow across all user roles.",
+    "4. MODEL RELATIONSHIPS: When creating new models, ensure proper relationships and avoid circular dependencies. Use appropriate foreign keys and related names.",
+    "5. TEMPLATE ORGANIZATION: Keep templates organized by feature and role. Use consistent naming conventions and ensure all templates extend the base template properly.",
+    "6. URL ROUTING: Use descriptive URL patterns and ensure all views have proper URL routing. Test all URL patterns work correctly.",
+    "7. DATA VALIDATION: Always validate data at both model and form levels. Use proper field types and validators for data integrity.",
+    "8. ERROR HANDLING: Implement proper error handling in views and templates. Show meaningful error messages to users.",
+    "9. TESTING REQUIREMENTS: After any changes, always test the complete functionality including: 1) Template loading 2) Form submission 3) Data persistence 4) Navigation flow 5) Role-based access control",
+    "10. DEPLOYMENT READINESS: Before any deployment, ensure: 1) All migrations are created and applied 2) Static files are collected 3) All environment variables are set 4) Database connections work 5) All URLs are accessible"
   ],
   "last_updated": "2025-10-01"
 }

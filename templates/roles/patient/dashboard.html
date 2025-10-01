@@ -40,31 +40,31 @@
             </h4>
             <div class="row">
                 <div class="col-md-3 mb-3">
-                        <a href="{% url 'journaling:dashboard' %}" class="btn btn-outline-primary btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
-                        <i class="fas fa-book-medical fa-2x mb-2"></i>
-                        <span class="fw-semibold">Log Symptoms</span>
-                        <small class="text-muted">Record how you're feeling</small>
+                        <a href="{% url 'journaling:symptoms' %}" class="btn btn-outline-primary btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-heartbeat fa-2x mb-2"></i>
+                        <span class="fw-semibold">Track Symptoms</span>
+                        <small class="text-muted">Monitor MS symptoms</small>
                     </a>
                 </div>
                 <div class="col-md-3 mb-3">
-                    <a href="{% url 'ai_companion:chat' %}" class="btn btn-outline-success btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                    <a href="{% url 'journaling:dashboard' %}" class="btn btn-outline-success btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-book-medical fa-2x mb-2"></i>
+                        <span class="fw-semibold">Journal</span>
+                        <small class="text-muted">Write daily entries</small>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'ai_companion:chat' %}" class="btn btn-outline-info btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
                         <i class="fas fa-robot fa-2x mb-2"></i>
                         <span class="fw-semibold">AI Companion</span>
-                        <small class="text-muted">Chat with your AI assistant</small>
+                        <small class="text-muted">Chat with AI assistant</small>
                     </a>
                 </div>
                 <div class="col-md-3 mb-3">
-                    <a href="#" class="btn btn-outline-info btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
-                        <i class="fas fa-pills fa-2x mb-2"></i>
-                        <span class="fw-semibold">Medications</span>
-                        <small class="text-muted">Track your medications</small>
-                    </a>
-                </div>
-                <div class="col-md-3 mb-3">
-                    <a href="#" class="btn btn-outline-warning btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                    <a href="{% url 'journaling:analytics' %}" class="btn btn-outline-warning btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
                         <i class="fas fa-chart-line fa-2x mb-2"></i>
-                        <span class="fw-semibold">Health Trends</span>
-                        <small class="text-muted">View your progress</small>
+                        <span class="fw-semibold">Analytics</span>
+                        <small class="text-muted">View health trends</small>
                     </a>
                 </div>
             </div>

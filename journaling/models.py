@@ -9,7 +9,8 @@ from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from data_security.models import EncryptedTextField, EncryptedCharField, EncryptedJSONField
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime
+from django.utils import timezone
 
 
 class JournalEntry(models.Model):
@@ -414,3 +415,127 @@ class JournalShareLink(models.Model):
             not self.is_expired and
             not self.is_view_limit_reached
         )
+
+
+class SymptomEntry(models.Model):
+    """
+    Dedicated model for symptom tracking entries.
+    Separate from journal entries - this is purely for symptom monitoring.
+    """
+    
+    # Primary key
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        'authentication.User',
+        on_delete=models.CASCADE,
+        related_name='symptom_entries'
+    )
+    
+    # Symptom data
+    symptoms = EncryptedJSONField(
+        help_text="JSON object with symptom names and severity levels (1-10)"
+    )
+    overall_severity = models.PositiveIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+        help_text="Overall symptom severity (1-10)"
+    )
+    
+    # MS-specific tracking
+    mobility_level = models.PositiveIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+        null=True,
+        blank=True,
+        help_text="Mobility level (1-10)"
+    )
+    cognitive_fog = models.PositiveIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+        null=True,
+        blank=True,
+        help_text="Cognitive fog level (1-10)"
+    )
+    sleep_quality = models.PositiveIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+        null=True,
+        blank=True,
+        help_text="Sleep quality (1-10)"
+    )
+    stress_level = models.PositiveIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+        null=True,
+        blank=True,
+        help_text="Stress level (1-10)"
+    )
+    weather_impact = models.PositiveIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+        null=True,
+        blank=True,
+        help_text="Weather impact on symptoms (1-10)"
+    )
+    medication_effectiveness = models.PositiveIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+        null=True,
+        blank=True,
+        help_text="Medication effectiveness (1-10)"
+    )
+    
+    # Additional context
+    notes = EncryptedTextField(
+        blank=True,
+        help_text="Additional notes about symptoms"
+    )
+    triggers = EncryptedJSONField(
+        blank=True,
+        null=True,
+        help_text="Potential triggers identified"
+    )
+    
+    # Timestamps
+    entry_date = models.DateField(default=timezone.now)
+    entry_time = models.TimeField(default=timezone.now)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-entry_date', '-entry_time']
+        verbose_name = 'Symptom Entry'
+        verbose_name_plural = 'Symptom Entries'
+        indexes = [
+            models.Index(fields=['user', 'entry_date']),
+            models.Index(fields=['entry_date']),
+            models.Index(fields=['overall_severity']),
+        ]
+    
+    def __str__(self):
+        return f"Symptom Entry - {self.user.username} - {self.entry_date} ({self.overall_severity}/10)"
+    
+    @property
+    def symptom_count(self):
+        """Return the number of symptoms tracked in this entry."""
+        if self.symptoms:
+            try:
+                import json
+                if isinstance(self.symptoms, str):
+                    symptoms_dict = json.loads(self.symptoms)
+                else:
+                    symptoms_dict = self.symptoms
+                return len(symptoms_dict)
+            except (json.JSONDecodeError, TypeError):
+                return 0
+        return 0
+    
+    @property
+    def most_severe_symptom(self):
+        """Return the symptom with the highest severity level."""
+        if self.symptoms:
+            try:
+                import json
+                if isinstance(self.symptoms, str):
+                    symptoms_dict = json.loads(self.symptoms)
+                else:
+                    symptoms_dict = self.symptoms
+                
+                if symptoms_dict:
+                    return max(symptoms_dict.items(), key=lambda x: x[1])
+            except (json.JSONDecodeError, TypeError, ValueError):
+                pass
+        return None
