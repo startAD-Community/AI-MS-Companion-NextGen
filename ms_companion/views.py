@@ -60,9 +60,16 @@ def profile(request):
         symptom_progress = min((symptom_entries.count() / 30) * 100, 100)
         ai_progress = min((ai_sessions.count() / 20) * 100, 100)
         
-        # Calculate average mood
+        # Calculate average mood (convert CharField to int for averaging)
         mood_entries = journal_entries.filter(mood_level__isnull=False)
-        avg_mood = mood_entries.aggregate(avg_mood=models.Avg('mood_level'))['avg_mood'] or 0
+        if mood_entries.exists():
+            mood_values = []
+            for entry in mood_entries:
+                if entry.mood_level and entry.mood_level.isdigit():
+                    mood_values.append(int(entry.mood_level))
+            avg_mood = sum(mood_values) / len(mood_values) if mood_values else 0
+        else:
+            avg_mood = 0
         
         context.update({
             'journal_entries_count': journal_entries.count(),

@@ -391,7 +391,7 @@ def log_symptoms(request):
         'symptom_categories': symptom_categories,
     }
     
-    return render(request, 'journaling/log_symptoms.html', context)
+    return render(request, 'journaling/log_symptoms_hardcoded.html', context)
 
 
 @login_required

@@ -202,6 +202,22 @@
       "prd": "roles/patient/features/journaling_prd.md",
       "status": "completed",
       "due_date": "2025-10-01"
+    },
+    {
+      "id": "profile-database-fix",
+      "title": "Fix Profile Page Database Error",
+      "description": "Fixed ProgrammingError with mood_level aggregation in profile view. Changed from using Avg() on CharField to manual calculation with proper type conversion.",
+      "prd": "roles/patient/features/dashboard_prd.md",
+      "status": "completed",
+      "due_date": "2025-10-01"
+    },
+    {
+      "id": "symptoms-hardcoded",
+      "title": "Hardcode Symptoms for Production Stability",
+      "description": "Created hardcoded symptom categories in log_symptoms_hardcoded.html template to ensure symptoms tracking works reliably in production without database dependencies.",
+      "prd": "roles/patient/features/journaling_prd.md",
+      "status": "completed",
+      "due_date": "2025-10-01"
     }
   ],
   "instructions": [
