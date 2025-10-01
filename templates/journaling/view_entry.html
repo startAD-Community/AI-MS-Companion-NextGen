@@ -648,6 +648,39 @@
             </div>
         {% endif %}
 
+        <!-- Linked Symptom Entry Section -->
+        {% if entry.linked_symptom_entry %}
+            <div class="linked-symptoms-section" style="background: #f8f9fa; border-radius: 15px; padding: 1.5rem; margin-bottom: 2rem; border-left: 4px solid #667eea;">
+                <div class="symptoms-title" style="color: #667eea;">
+                    <i class="fas fa-link"></i>
+                    Linked Symptom Entry
+                    <small class="text-muted ms-2">(Also tracked in Symptoms Dashboard)</small>
+                </div>
+                <div class="symptom-summary" style="background: white; border-radius: 10px; padding: 1rem; margin-top: 1rem;">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Overall Severity:</strong> 
+                            <span class="badge bg-primary">{{ entry.linked_symptom_entry.overall_severity }}/10</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Date:</strong> {{ entry.linked_symptom_entry.entry_date }}
+                        </div>
+                    </div>
+                    {% if entry.linked_symptom_entry.notes %}
+                        <div class="mt-2">
+                            <strong>Notes:</strong> {{ entry.linked_symptom_entry.notes }}
+                        </div>
+                    {% endif %}
+                    <div class="mt-2">
+                        <a href="{% url 'journaling:symptoms' %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-external-link-alt me-1"></i>
+                            View in Symptoms Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
         <!-- Tags Section -->
         {% if entry.tags %}
             <div class="tags-section">

@@ -194,6 +194,14 @@
       "prd": "roles/admin/features/compliance_management_prd.md",
       "status": "pending",
       "due_date": "2026-01-05"
+    },
+    {
+      "id": "symptom-journal-linking",
+      "title": "Implement Symptom-Journal Linking System",
+      "description": "Create linking system between journal entries and symptom entries for comprehensive health tracking. Users can optionally include symptom tracking in journal entries, creating separate symptom entries that appear in both journal and symptoms dashboard.",
+      "prd": "roles/patient/features/journaling_prd.md",
+      "status": "completed",
+      "due_date": "2025-10-01"
     }
   ],
   "instructions": [

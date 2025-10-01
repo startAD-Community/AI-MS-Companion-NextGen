@@ -1,0 +1,484 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Profile - MS Companion{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .profile-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin-bottom: 1rem;
+    }
+    
+    .profile-info h1 {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+    
+    .profile-role {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin-top: 0.5rem;
+        display: inline-block;
+    }
+    
+    .profile-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+    
+    .stat-icon {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        color: #718096;
+        font-size: 0.9rem;
+    }
+    
+    .profile-sections {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+    
+    .profile-section {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .section-title {
+        color: #2d3748;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .info-item:last-child {
+        border-bottom: none;
+    }
+    
+    .info-label {
+        font-weight: 500;
+        color: #4a5568;
+    }
+    
+    .info-value {
+        color: #2d3748;
+    }
+    
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+    
+    .quick-action {
+        background: #f7fafc;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 1rem;
+        text-align: center;
+        text-decoration: none;
+        color: #4a5568;
+        transition: all 0.2s ease;
+    }
+    
+    .quick-action:hover {
+        border-color: #667eea;
+        background: #f8f9ff;
+        color: #667eea;
+        text-decoration: none;
+    }
+    
+    .quick-action i {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .patient-progress {
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .progress-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+    
+    .progress-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+    }
+    
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 0.5rem;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: white;
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+    
+    .clinician-dashboard {
+        background: linear-gradient(135deg, #3182ce 0%, #2c5282 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .patient-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    
+    .patient-item {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .patient-name {
+        font-weight: 600;
+    }
+    
+    .patient-status {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="row align-items-center">
+            <div class="col-md-2">
+                <div class="profile-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+            <div class="col-md-10">
+                <h1>{{ user.get_full_name|default:user.username }}</h1>
+                <p class="mb-0">{{ user.email }}</p>
+                <div class="profile-role">
+                    <i class="fas fa-{% if user.role == 'patient' %}user{% elif user.role == 'clinician' %}stethoscope{% elif user.role == 'caregiver' %}hands-helping{% else %}cog{% endif %} me-2"></i>
+                    {{ user.get_role_display }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Role-specific Content -->
+    {% if user.role == 'patient' or user.role == 'PATIENT' %}
+        <!-- Patient Profile -->
+        <div class="patient-progress">
+            <div class="progress-title">
+                <i class="fas fa-chart-line me-2"></i>
+                Your Health Progress
+            </div>
+            <div class="progress-item">
+                <span>Journal Entries</span>
+                <span>{{ journal_entries_count }} entries</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {{ journal_progress }}%"></div>
+            </div>
+            <div class="progress-item">
+                <span>Symptom Tracking</span>
+                <span>{{ symptom_entries_count }} entries</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {{ symptom_progress }}%"></div>
+            </div>
+            <div class="progress-item">
+                <span>AI Interactions</span>
+                <span>{{ ai_interactions_count }} chats</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {{ ai_progress }}%"></div>
+            </div>
+        </div>
+
+        <div class="profile-stats">
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #667eea;">
+                    <i class="fas fa-book-medical"></i>
+                </div>
+                <div class="stat-number">{{ journal_entries_count }}</div>
+                <div class="stat-label">Journal Entries</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #48bb78;">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <div class="stat-number">{{ symptom_entries_count }}</div>
+                <div class="stat-label">Symptom Entries</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #ed8936;">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="stat-number">{{ ai_interactions_count }}</div>
+                <div class="stat-label">AI Chats</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #9f7aea;">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-number">{{ avg_mood|floatformat:1 }}</div>
+                <div class="stat-label">Avg Mood</div>
+            </div>
+        </div>
+
+    {% elif user.role == 'clinician' %}
+        <!-- Clinician Profile -->
+        <div class="clinician-dashboard">
+            <h3 class="mb-3">
+                <i class="fas fa-stethoscope me-2"></i>
+                Clinical Dashboard
+            </h3>
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Patient Overview</h5>
+                    <div class="patient-list">
+                        {% for patient in patients %}
+                            <div class="patient-item">
+                                <div>
+                                    <div class="patient-name">{{ patient.get_full_name|default:patient.username }}</div>
+                                    <small>{{ patient.email }}</small>
+                                </div>
+                                <div class="patient-status">
+                                    {{ patient.symptom_entries.count }} symptoms
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p>No patients assigned</p>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h5>Quick Stats</h5>
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="text-center">
+                                <div style="font-size: 2rem; font-weight: 700;">{{ patients.count }}</div>
+                                <small>Total Patients</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center">
+                                <div style="font-size: 2rem; font-weight: 700;">{{ total_symptoms }}</div>
+                                <small>Symptom Entries</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% elif user.role == 'caregiver' %}
+        <!-- Caregiver Profile -->
+        <div class="profile-stats">
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #667eea;">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-number">{{ patients.count }}</div>
+                <div class="stat-label">Patients Cared For</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #48bb78;">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <div class="stat-number">{{ total_symptoms }}</div>
+                <div class="stat-label">Symptom Entries</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #ed8936;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-number">{{ alerts_count }}</div>
+                <div class="stat-label">Active Alerts</div>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- Admin Profile -->
+        <div class="profile-stats">
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #667eea;">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-number">{{ total_users }}</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #48bb78;">
+                    <i class="fas fa-database"></i>
+                </div>
+                <div class="stat-number">{{ total_entries }}</div>
+                <div class="stat-label">Total Entries</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #ed8936;">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-number">{{ system_health }}%</div>
+                <div class="stat-label">System Health</div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Profile Information -->
+    <div class="profile-sections">
+        <div class="profile-section">
+            <h3 class="section-title">
+                <i class="fas fa-user"></i>
+                Personal Information
+            </h3>
+            <div class="info-item">
+                <span class="info-label">Username</span>
+                <span class="info-value">{{ user.username }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Email</span>
+                <span class="info-value">{{ user.email }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Full Name</span>
+                <span class="info-value">{{ user.get_full_name|default:"Not provided" }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Role</span>
+                <span class="info-value">{{ user.get_role_display }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Member Since</span>
+                <span class="info-value">{{ user.date_joined|date:"F j, Y" }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Last Login</span>
+                <span class="info-value">{{ user.last_login|date:"F j, Y g:i A"|default:"Never" }}</span>
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <h3 class="section-title">
+                <i class="fas fa-cog"></i>
+                Quick Actions
+            </h3>
+            <div class="quick-actions">
+                {% if user.role == 'patient' or user.role == 'PATIENT' %}
+                    <a href="{% url 'journaling:new_entry' %}" class="quick-action">
+                        <i class="fas fa-plus"></i>
+                        New Journal Entry
+                    </a>
+                    <a href="{% url 'journaling:log_symptoms' %}" class="quick-action">
+                        <i class="fas fa-heartbeat"></i>
+                        Log Symptoms
+                    </a>
+                    <a href="{% url 'ai_companion:chat' %}" class="quick-action">
+                        <i class="fas fa-robot"></i>
+                        AI Chat
+                    </a>
+                    <a href="{% url 'journaling:analytics' %}" class="quick-action">
+                        <i class="fas fa-chart-line"></i>
+                        Analytics
+                    </a>
+                {% elif user.role == 'clinician' %}
+                    <a href="{% url 'journaling:analytics' %}" class="quick-action">
+                        <i class="fas fa-chart-line"></i>
+                        Clinical Analytics
+                    </a>
+                    <a href="{% url 'admin:index' %}" class="quick-action">
+                        <i class="fas fa-cog"></i>
+                        Admin Panel
+                    </a>
+                {% elif user.role == 'caregiver' %}
+                    <a href="{% url 'journaling:analytics' %}" class="quick-action">
+                        <i class="fas fa-chart-line"></i>
+                        Patient Analytics
+                    </a>
+                {% else %}
+                    <a href="{% url 'admin:index' %}" class="quick-action">
+                        <i class="fas fa-cog"></i>
+                        Admin Panel
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

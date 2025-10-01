@@ -15,10 +15,11 @@ Comprehensive journaling system for MS patients to track symptoms, mood, energy,
 ### Entry Creation
 - **Text Journaling**: Rich text editor with markdown support
 - **Voice Recording**: Voice-to-text transcription with audio playback
-- **Symptom Tracking**: Predefined MS symptom categories with severity sliders
+- **Optional Symptom Integration**: Choose to include symptom tracking in journal entries
 - **Mood & Energy**: 1-5 scale rating with visual indicators
 - **Trigger Identification**: Weather, stress, activities, medications
 - **Medication Logging**: Track doses, times, and side effects
+- **Symptom Linking**: Create separate symptom entries that link to journal entries
 
 ### Symptom Categories
 - **Fatigue**: Energy levels and exhaustion patterns
@@ -47,9 +48,9 @@ Comprehensive journaling system for MS patients to track symptoms, mood, energy,
 ## Technical Requirements
 
 ### Data Models
-- **JournalEntry**: Main entry with text, voice, symptoms, mood, energy
+- **JournalEntry**: Main entry with text, voice, mood, energy, optional symptom linking
+- **SymptomEntry**: Dedicated symptom tracking entries (can be linked to journal entries)
 - **SymptomCategory**: Predefined MS symptom categories
-- **SymptomLog**: Individual symptom tracking with severity
 - **TriggerLog**: Environmental and lifestyle triggers
 - **MedicationLog**: Medication tracking and side effects
 

@@ -163,6 +163,20 @@ class JournalEntry(models.Model):
         help_text="Medication effectiveness (1-10, 10 being most effective)"
     )
     
+    # Optional symptom tracking integration
+    include_symptoms = models.BooleanField(
+        default=False,
+        help_text="Whether this journal entry includes symptom tracking"
+    )
+    linked_symptom_entry = models.ForeignKey(
+        'SymptomEntry',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='linked_journal_entry',
+        help_text="Optional link to symptom entry for comprehensive tracking"
+    )
+    
     # Tags and categories
     tags = models.JSONField(
         blank=True,
@@ -420,7 +434,7 @@ class JournalShareLink(models.Model):
 class SymptomEntry(models.Model):
     """
     Dedicated model for symptom tracking entries.
-    Separate from journal entries - this is purely for symptom monitoring.
+    Can be linked to journal entries for comprehensive health tracking.
     """
     
     # Primary key
@@ -429,6 +443,16 @@ class SymptomEntry(models.Model):
         'authentication.User',
         on_delete=models.CASCADE,
         related_name='symptom_entries'
+    )
+    
+    # Optional link to journal entry
+    journal_entry = models.ForeignKey(
+        'JournalEntry',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='symptom_entries',
+        help_text="Optional link to journal entry for comprehensive tracking"
     )
     
     # Symptom data

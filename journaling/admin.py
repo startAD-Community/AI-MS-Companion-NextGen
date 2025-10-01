@@ -1,11 +1,11 @@
 from django.contrib import admin
-from .models import JournalEntry, SymptomCategory, ReminderSetting, JournalShareLink
+from .models import JournalEntry, SymptomCategory, SymptomEntry, ReminderSetting, JournalShareLink
 
 @admin.register(JournalEntry)
 class JournalEntryAdmin(admin.ModelAdmin):
     """Journal entry admin for patient journaling."""
-    list_display = ('user', 'title', 'entry_type', 'created_at')
-    list_filter = ('entry_type', 'created_at')
+    list_display = ('user', 'title', 'entry_type', 'include_symptoms', 'created_at')
+    list_filter = ('entry_type', 'include_symptoms', 'created_at')
     search_fields = ('user__username', 'title')
     readonly_fields = ('created_at',)
     date_hierarchy = 'created_at'
@@ -15,7 +15,15 @@ class JournalEntryAdmin(admin.ModelAdmin):
             'fields': ('user', 'title', 'content', 'entry_type')
         }),
         ('Health Context', {
-            'fields': ('mood_level', 'energy_level', 'pain_level', 'sleep_quality', 'stress_level'),
+            'fields': ('mood_level', 'energy_level', 'symptom_severity', 'symptoms'),
+            'classes': ('collapse',)
+        }),
+        ('Symptom Integration', {
+            'fields': ('include_symptoms', 'linked_symptom_entry'),
+            'classes': ('collapse',)
+        }),
+        ('MS-Specific Tracking', {
+            'fields': ('mobility_level', 'cognitive_fog', 'sleep_quality', 'stress_level', 'weather_impact', 'medication_effectiveness'),
             'classes': ('collapse',)
         }),
         ('Voice Recording', {
@@ -24,6 +32,29 @@ class JournalEntryAdmin(admin.ModelAdmin):
         }),
         ('Timestamps', {
             'fields': ('created_at',),
+            'classes': ('collapse',)
+        }),
+    )
+
+@admin.register(SymptomEntry)
+class SymptomEntryAdmin(admin.ModelAdmin):
+    """Symptom entry admin for dedicated symptom tracking."""
+    list_display = ('user', 'overall_severity', 'entry_date', 'journal_entry', 'created_at')
+    list_filter = ('overall_severity', 'entry_date', 'created_at')
+    search_fields = ('user__username', 'notes')
+    readonly_fields = ('created_at',)
+    date_hierarchy = 'entry_date'
+    
+    fieldsets = (
+        ('Entry Details', {
+            'fields': ('user', 'journal_entry', 'symptoms', 'overall_severity', 'notes')
+        }),
+        ('MS-Specific Tracking', {
+            'fields': ('mobility_level', 'cognitive_fog', 'sleep_quality', 'stress_level', 'weather_impact', 'medication_effectiveness'),
+            'classes': ('collapse',)
+        }),
+        ('Timestamps', {
+            'fields': ('entry_date', 'entry_time', 'created_at'),
             'classes': ('collapse',)
         }),
     )

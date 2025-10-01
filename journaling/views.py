@@ -119,6 +119,9 @@ def new_entry(request):
             symptoms = request.POST.get('symptoms', '{}')
             tags = request.POST.get('tags', '[]')
             
+            # Check if user wants to include symptom tracking
+            include_symptoms = request.POST.get('include_symptoms') == 'on'
+            
             # Create journal entry
             entry = JournalEntry.objects.create(
                 user=request.user,
@@ -131,6 +134,7 @@ def new_entry(request):
                 tags=json.loads(tags) if tags else None,
                 entry_date=timezone.now().date(),
                 entry_time=timezone.now().time(),
+                include_symptoms=include_symptoms,
                 # MS-specific fields
                 mobility_level=int(request.POST.get('mobility_level')) if request.POST.get('mobility_level') else None,
                 cognitive_fog=int(request.POST.get('cognitive_fog')) if request.POST.get('cognitive_fog') else None,
@@ -139,6 +143,36 @@ def new_entry(request):
                 weather_impact=int(request.POST.get('weather_impact')) if request.POST.get('weather_impact') else None,
                 medication_effectiveness=int(request.POST.get('medication_effectiveness')) if request.POST.get('medication_effectiveness') else None,
             )
+            
+            # If user wants to include symptoms, create a linked symptom entry
+            if include_symptoms and symptoms:
+                from .models import SymptomEntry
+                symptom_data = json.loads(symptoms) if symptoms else {}
+                if symptom_data:
+                    # Calculate overall severity
+                    severity_values = [int(v) for v in symptom_data.values() if str(v).isdigit()]
+                    overall_severity = sum(severity_values) // len(severity_values) if severity_values else 0
+                    
+                    # Create symptom entry
+                    symptom_entry = SymptomEntry.objects.create(
+                        user=request.user,
+                        journal_entry=entry,
+                        symptoms=symptom_data,
+                        overall_severity=overall_severity,
+                        mobility_level=int(request.POST.get('mobility_level')) if request.POST.get('mobility_level') else None,
+                        cognitive_fog=int(request.POST.get('cognitive_fog')) if request.POST.get('cognitive_fog') else None,
+                        sleep_quality=int(request.POST.get('sleep_quality')) if request.POST.get('sleep_quality') else None,
+                        stress_level=int(request.POST.get('stress_level')) if request.POST.get('stress_level') else None,
+                        weather_impact=int(request.POST.get('weather_impact')) if request.POST.get('weather_impact') else None,
+                        medication_effectiveness=int(request.POST.get('medication_effectiveness')) if request.POST.get('medication_effectiveness') else None,
+                        notes=request.POST.get('notes', ''),
+                        entry_date=timezone.now().date(),
+                        entry_time=timezone.now().time(),
+                    )
+                    
+                    # Link the symptom entry to the journal entry
+                    entry.linked_symptom_entry = symptom_entry
+                    entry.save()
             
             # Handle file uploads
             if 'image_file' in request.FILES:
@@ -252,7 +286,49 @@ def delete_entry(request, entry_id):
 
 @login_required
 def symptoms(request):
-    """Dedicated symptom tracking view - separate from journaling."""
+    """Symptoms dashboard - shows entries gallery and analytics."""
+    
+    # Get recent symptom entries (separate from journal entries)
+    from .models import SymptomEntry
+    recent_symptom_entries = SymptomEntry.objects.filter(
+        user=request.user
+    ).select_related('journal_entry').order_by('-entry_date', '-entry_time')[:10]
+    
+    # Calculate symptom statistics from SymptomEntry
+    total_entries = SymptomEntry.objects.filter(user=request.user).count()
+    avg_severity = SymptomEntry.objects.filter(user=request.user).aggregate(
+        avg_sev=models.Avg('overall_severity')
+    )['avg_sev'] or 0
+    
+    # Get most common symptoms from SymptomEntry
+    all_symptoms = {}
+    for entry in SymptomEntry.objects.filter(user=request.user, symptoms__isnull=False):
+        if entry.symptoms:
+            for symptom, severity in entry.symptoms.items():
+                if symptom not in all_symptoms:
+                    all_symptoms[symptom] = {'count': 0, 'total_severity': 0}
+                all_symptoms[symptom]['count'] += 1
+                all_symptoms[symptom]['total_severity'] += severity
+    
+    # Calculate averages and sort by frequency
+    for symptom, data in all_symptoms.items():
+        data['avg_severity'] = round(data['total_severity'] / data['count'], 1)
+    
+    most_common = sorted(all_symptoms.items(), key=lambda x: x[1]['count'], reverse=True)[:5]
+    
+    context = {
+        'recent_symptom_entries': recent_symptom_entries,
+        'total_entries': total_entries,
+        'avg_severity': round(avg_severity, 1),
+        'most_common': most_common,
+    }
+    
+    return render(request, 'journaling/symptoms.html', context)
+
+
+@login_required
+def log_symptoms(request):
+    """Dedicated symptom logging form - separate page for logging symptoms."""
     
     if request.method == 'POST':
         # Handle symptom data saving
@@ -308,46 +384,14 @@ def symptoms(request):
         except Exception as e:
             messages.error(request, f'Error saving symptoms: {str(e)}')
     
-    # Get recent symptom entries (separate from journal entries)
-    from .models import SymptomEntry
-    recent_symptom_entries = SymptomEntry.objects.filter(
-        user=request.user
-    ).order_by('-entry_date', '-entry_time')[:10]
-    
     # Get symptom categories
     symptom_categories = SymptomCategory.objects.filter(is_active=True).order_by('sort_order')
     
-    # Calculate symptom statistics from SymptomEntry
-    total_entries = SymptomEntry.objects.filter(user=request.user).count()
-    avg_severity = SymptomEntry.objects.filter(user=request.user).aggregate(
-        avg_sev=models.Avg('overall_severity')
-    )['avg_sev'] or 0
-    
-    # Get most common symptoms from SymptomEntry
-    all_symptoms = {}
-    for entry in SymptomEntry.objects.filter(user=request.user, symptoms__isnull=False):
-        if entry.symptoms:
-            for symptom, severity in entry.symptoms.items():
-                if symptom not in all_symptoms:
-                    all_symptoms[symptom] = {'count': 0, 'total_severity': 0}
-                all_symptoms[symptom]['count'] += 1
-                all_symptoms[symptom]['total_severity'] += severity
-    
-    # Calculate averages and sort by frequency
-    for symptom, data in all_symptoms.items():
-        data['avg_severity'] = round(data['total_severity'] / data['count'], 1)
-    
-    most_common = sorted(all_symptoms.items(), key=lambda x: x[1]['count'], reverse=True)[:5]
-    
     context = {
-        'recent_symptom_entries': recent_symptom_entries,
         'symptom_categories': symptom_categories,
-        'total_entries': total_entries,
-        'avg_severity': round(avg_severity, 1),
-        'most_common': most_common,
     }
     
-    return render(request, 'journaling/symptoms.html', context)
+    return render(request, 'journaling/log_symptoms.html', context)
 
 
 @login_required

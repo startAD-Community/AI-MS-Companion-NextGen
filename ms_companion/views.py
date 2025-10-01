@@ -10,6 +10,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
 from django.contrib.auth import get_user_model
+from django.db import models
 from authentication.models import Profile, Consent
 import json
 
@@ -38,10 +39,76 @@ def home(request):
 
 @login_required
 def profile(request):
-    """User profile view."""
-    return render(request, 'authentication/profile.html', {
-        'profile': request.user.profile
-    })
+    """User profile view with role-specific data."""
+    from django.contrib.auth import get_user_model
+    from journaling.models import JournalEntry, SymptomEntry
+    from ai_companion.models import ChatSession
+    
+    User = get_user_model()
+    context = {
+        'user': request.user,
+    }
+    
+    if request.user.role == 'patient':
+        # Patient-specific data
+        journal_entries = JournalEntry.objects.filter(user=request.user)
+        symptom_entries = SymptomEntry.objects.filter(user=request.user)
+        ai_sessions = ChatSession.objects.filter(user=request.user)
+        
+        # Calculate progress percentages (assuming 30 entries = 100%)
+        journal_progress = min((journal_entries.count() / 30) * 100, 100)
+        symptom_progress = min((symptom_entries.count() / 30) * 100, 100)
+        ai_progress = min((ai_sessions.count() / 20) * 100, 100)
+        
+        # Calculate average mood
+        mood_entries = journal_entries.filter(mood_level__isnull=False)
+        avg_mood = mood_entries.aggregate(avg_mood=models.Avg('mood_level'))['avg_mood'] or 0
+        
+        context.update({
+            'journal_entries_count': journal_entries.count(),
+            'symptom_entries_count': symptom_entries.count(),
+            'ai_interactions_count': ai_sessions.count(),
+            'journal_progress': journal_progress,
+            'symptom_progress': symptom_progress,
+            'ai_progress': ai_progress,
+            'avg_mood': avg_mood,
+        })
+        
+    elif request.user.role == 'clinician':
+        # Clinician-specific data
+        patients = User.objects.filter(role='patient')
+        total_symptoms = SymptomEntry.objects.filter(user__in=patients).count()
+        
+        context.update({
+            'patients': patients,
+            'total_symptoms': total_symptoms,
+        })
+        
+    elif request.user.role == 'caregiver':
+        # Caregiver-specific data
+        patients = User.objects.filter(role='patient')
+        total_symptoms = SymptomEntry.objects.filter(user__in=patients).count()
+        alerts_count = 0  # Placeholder for alert system
+        
+        context.update({
+            'patients': patients,
+            'total_symptoms': total_symptoms,
+            'alerts_count': alerts_count,
+        })
+        
+    else:  # Admin
+        # Admin-specific data
+        total_users = User.objects.count()
+        total_entries = JournalEntry.objects.count() + SymptomEntry.objects.count()
+        system_health = 95  # Placeholder for system health monitoring
+        
+        context.update({
+            'total_users': total_users,
+            'total_entries': total_entries,
+            'system_health': system_health,
+        })
+    
+    return render(request, 'authentication/profile.html', context)
 
 
 @login_required
