@@ -296,32 +296,65 @@
         </a>
     </div>
 
+    <!-- Symptom Statistics -->
+    <div class="symptom-stats" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 15px; padding: 2rem; margin-bottom: 2rem;">
+        <div class="row">
+            <div class="col-md-4 text-center">
+                <h3 style="font-size: 2.5rem; font-weight: 700; margin: 0;">{{ total_entries }}</h3>
+                <p style="margin: 0.5rem 0 0 0; opacity: 0.9;">Symptom Entries</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <h3 style="font-size: 2.5rem; font-weight: 700; margin: 0;">{{ avg_severity }}</h3>
+                <p style="margin: 0.5rem 0 0 0; opacity: 0.9;">Average Severity</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <h3 style="font-size: 2.5rem; font-weight: 700; margin: 0;">{{ symptom_categories|length }}</h3>
+                <p style="margin: 0.5rem 0 0 0; opacity: 0.9;">Symptom Categories</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Most Common Symptoms -->
+    {% if most_common %}
+    <div class="most-common-symptoms" style="background: white; border-radius: 15px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+        <h3 style="color: #2d3748; margin-bottom: 1.5rem; display: flex; align-items: center;">
+            <i class="fas fa-chart-pie me-2" style="color: #667eea;"></i>
+            Your Most Common Symptoms
+        </h3>
+        <div class="symptoms-list" style="display: flex; flex-wrap: wrap; gap: 1rem;">
+            {% for symptom, data in most_common %}
+                <div class="symptom-badge" style="background: #f7fafc; border: 2px solid #e2e8f0; border-radius: 25px; padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="font-weight: 600; color: #4a5568;">{{ symptom }}</span>
+                    <span style="background: #667eea; color: white; padding: 0.25rem 0.5rem; border-radius: 15px; font-size: 0.8rem; font-weight: 500;">
+                        {{ data.count }} times
+                    </span>
+                    <span style="color: #718096; font-size: 0.9rem;">
+                        Avg: {{ data.avg_severity }}/10
+                    </span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Symptom Categories -->
     <div class="symptoms-dashboard">
         <div class="symptoms-header">
             <h2 class="symptoms-title">Track Your Symptoms</h2>
             <p class="symptoms-subtitle">
-                Rate the severity of each symptom category to help identify patterns and triggers.
+                Rate the severity of each MS symptom category to help identify patterns and triggers.
             </p>
         </div>
         
+        <form method="post" id="symptomForm">
+            {% csrf_token %}
+        
         <div class="symptom-categories-grid">
             {% for category in symptom_categories %}
-                <div class="symptom-category-card">
+                <div class="symptom-category-card" style="border-left: 4px solid {{ category.color }};">
                     <div class="category-header">
-                        <div class="category-name">{{ category.name }}</div>
-                        <div class="category-icon">
-                            {% if category.name == 'Fatigue' %}😴
-                            {% elif category.name == 'Pain' %}🤕
-                            {% elif category.name == 'Cognitive Issues' %}🧠
-                            {% elif category.name == 'Mobility' %}🚶
-                            {% elif category.name == 'Vision' %}👁️
-                            {% elif category.name == 'Sensory' %}🤲
-                            {% elif category.name == 'Emotional' %}😔
-                            {% elif category.name == 'Sleep' %}🌙
-                            {% else %}📊
-                            {% endif %}
-                        </div>
+                        <div class="category-name" style="color: {{ category.color }};">{{ category.name }}</div>
+                        <div class="category-icon" style="font-size: 1.8rem;">{{ category.icon }}</div>
                     </div>
                     
                     <div class="category-description">
@@ -336,10 +369,12 @@
                         <input type="range" 
                                class="severity-slider" 
                                id="severity_{{ category.id }}" 
+                               name="symptom_{{ category.name|lower|slugify }}"
                                min="0" 
                                max="10" 
                                value="0"
-                               data-category="{{ category.name }}">
+                               data-category="{{ category.name }}"
+                               style="background: linear-gradient(to right, #e2e8f0 0%, {{ category.color }} 100%);">
                         <div class="severity-labels">
                             <span>None</span>
                             <span>Mild</span>
@@ -353,13 +388,14 @@
         </div>
         
         <div class="action-buttons">
-            <button type="button" class="btn-secondary" id="saveSymptoms">
-                <i class="fas fa-save me-2"></i>Save Current Ratings
+            <button type="submit" class="btn-primary" id="saveSymptoms">
+                <i class="fas fa-save me-2"></i>Save Symptom Check
             </button>
-            <a href="{% url 'journaling:new_entry' %}" class="btn-primary">
+            <a href="{% url 'journaling:new_entry' %}" class="btn-secondary">
                 <i class="fas fa-plus me-2"></i>Create Journal Entry
             </a>
         </div>
+        </form>
     </div>
 
     <!-- Recent Entries with Symptoms -->
@@ -423,30 +459,30 @@
             });
         });
         
-        // Save symptoms button
-        const saveSymptomsBtn = document.getElementById('saveSymptoms');
-        if (saveSymptomsBtn) {
-            saveSymptomsBtn.addEventListener('click', function() {
+        // Form submission handling
+        const symptomForm = document.getElementById('symptomForm');
+        if (symptomForm) {
+            symptomForm.addEventListener('submit', function(e) {
                 const symptoms = {};
+                let hasSymptoms = false;
+                
                 severitySliders.forEach(slider => {
-                    const category = slider.dataset.category;
                     const severity = parseInt(slider.value);
                     if (severity > 0) {
-                        symptoms[category] = severity;
+                        hasSymptoms = true;
                     }
                 });
                 
-                // Store in localStorage for now (in a real app, this would be saved to the server)
-                localStorage.setItem('currentSymptoms', JSON.stringify(symptoms));
+                if (!hasSymptoms) {
+                    e.preventDefault();
+                    alert('Please select at least one symptom to track.');
+                    return false;
+                }
                 
-                // Show success message
-                this.innerHTML = '<i class="fas fa-check me-2"></i>Saved!';
-                this.style.background = '#38a169';
-                
-                setTimeout(() => {
-                    this.innerHTML = '<i class="fas fa-save me-2"></i>Save Current Ratings';
-                    this.style.background = '';
-                }, 2000);
+                // Show loading state
+                const saveBtn = document.getElementById('saveSymptoms');
+                saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving...';
+                saveBtn.disabled = true;
             });
         }
         

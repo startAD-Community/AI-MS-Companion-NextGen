@@ -9,6 +9,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count
+from django.db import models
 from django.utils import timezone
 from .models import JournalEntry, SymptomCategory
 import json
@@ -52,11 +53,17 @@ def dashboard(request):
         current_streak += 1
         current_date -= timezone.timedelta(days=1)
     
-    # Average mood
-    avg_mood = JournalEntry.objects.filter(
+    # Average mood (convert to numeric for calculation)
+    mood_entries = JournalEntry.objects.filter(
         user=request.user,
         mood_level__isnull=False
-    ).aggregate(avg=Avg('mood_level'))['avg']
+    ).values_list('mood_level', flat=True)
+    
+    if mood_entries:
+        mood_values = [int(level) for level in mood_entries if level.isdigit()]
+        avg_mood = sum(mood_values) / len(mood_values) if mood_values else None
+    else:
+        avg_mood = None
     
     # Most common mood
     mood_counts = JournalEntry.objects.filter(
@@ -245,7 +252,50 @@ def delete_entry(request, entry_id):
 
 @login_required
 def symptoms(request):
-    """Symptom tracking view."""
+    """Enhanced symptom tracking view with data persistence."""
+    
+    if request.method == 'POST':
+        # Handle symptom data saving
+        try:
+            # Get symptom data from POST
+            symptoms_data = {}
+            overall_severity = 0
+            symptom_count = 0
+            
+            for key, value in request.POST.items():
+                if key.startswith('symptom_') and value and value != '0':
+                    category_name = key.replace('symptom_', '').replace('_', ' ')
+                    severity = int(value)
+                    symptoms_data[category_name] = severity
+                    overall_severity += severity
+                    symptom_count += 1
+            
+            if symptoms_data:
+                # Calculate average severity
+                avg_severity = round(overall_severity / symptom_count) if symptom_count > 0 else 0
+                
+                # Create a new journal entry for symptom tracking
+                entry = JournalEntry.objects.create(
+                    user=request.user,
+                    title=f"Symptom Check - {timezone.now().strftime('%B %d, %Y')}",
+                    content=f"Tracked {symptom_count} symptoms with average severity of {avg_severity}/10",
+                    entry_type='text',
+                    symptoms=symptoms_data,
+                    symptom_severity=avg_severity,
+                    mood_level='3',  # Default neutral mood
+                    energy_level='3',  # Default neutral energy
+                    entry_date=timezone.now().date(),
+                    entry_time=timezone.now().time()
+                )
+                
+                messages.success(request, f'Successfully saved {symptom_count} symptoms!')
+                return redirect('journaling:view_entry', entry.id)
+            else:
+                messages.warning(request, 'Please select at least one symptom to track.')
+                
+        except Exception as e:
+            messages.error(request, f'Error saving symptoms: {str(e)}')
+    
     # Get recent entries with symptoms
     entries_with_symptoms = JournalEntry.objects.filter(
         user=request.user,
@@ -253,11 +303,36 @@ def symptoms(request):
     ).order_by('-entry_date')[:10]
     
     # Get symptom categories
-    symptom_categories = SymptomCategory.objects.filter(is_active=True)
+    symptom_categories = SymptomCategory.objects.filter(is_active=True).order_by('sort_order')
+    
+    # Calculate symptom statistics
+    total_entries = JournalEntry.objects.filter(user=request.user, symptom_severity__isnull=False).count()
+    avg_severity = JournalEntry.objects.filter(user=request.user, symptom_severity__isnull=False).aggregate(
+        avg_sev=models.Avg('symptom_severity')
+    )['avg_sev'] or 0
+    
+    # Get most common symptoms
+    all_symptoms = {}
+    for entry in JournalEntry.objects.filter(user=request.user, symptoms__isnull=False):
+        if entry.symptoms:
+            for symptom, severity in entry.symptoms.items():
+                if symptom not in all_symptoms:
+                    all_symptoms[symptom] = {'count': 0, 'total_severity': 0}
+                all_symptoms[symptom]['count'] += 1
+                all_symptoms[symptom]['total_severity'] += severity
+    
+    # Calculate averages and sort by frequency
+    for symptom, data in all_symptoms.items():
+        data['avg_severity'] = round(data['total_severity'] / data['count'], 1)
+    
+    most_common = sorted(all_symptoms.items(), key=lambda x: x[1]['count'], reverse=True)[:5]
     
     context = {
         'entries_with_symptoms': entries_with_symptoms,
         'symptom_categories': symptom_categories,
+        'total_entries': total_entries,
+        'avg_severity': round(avg_severity, 1),
+        'most_common': most_common,
     }
     
     return render(request, 'journaling/symptoms.html', context)
@@ -265,9 +340,10 @@ def symptoms(request):
 
 @login_required
 def analytics(request):
-    """Analytics and insights view."""
+    """Enhanced analytics and insights view with MS-specific data."""
     # Get user's journal entries
     entries = JournalEntry.objects.filter(user=request.user)
+    symptom_entries = entries.filter(symptom_severity__isnull=False)
     
     # Mood trends
     mood_data = []
@@ -281,7 +357,7 @@ def analytics(request):
     # Symptom severity trends
     symptom_data = []
     for i in range(1, 11):
-        count = entries.filter(symptom_severity=i).count()
+        count = symptom_entries.filter(symptom_severity=i).count()
         symptom_data.append({
             'severity': i,
             'count': count
@@ -308,10 +384,66 @@ def analytics(request):
     
     monthly_entries.reverse()
     
+    # MS-specific analytics
+    ms_analytics = {}
+    
+    # Get all symptoms and their patterns
+    all_symptoms = {}
+    for entry in symptom_entries:
+        if entry.symptoms:
+            for symptom, severity in entry.symptoms.items():
+                if symptom not in all_symptoms:
+                    all_symptoms[symptom] = {
+                        'count': 0, 
+                        'total_severity': 0, 
+                        'dates': [],
+                        'severities': []
+                    }
+                all_symptoms[symptom]['count'] += 1
+                all_symptoms[symptom]['total_severity'] += severity
+                all_symptoms[symptom]['dates'].append(entry.entry_date)
+                all_symptoms[symptom]['severities'].append(severity)
+    
+    # Calculate trends for each symptom
+    for symptom, data in all_symptoms.items():
+        if len(data['severities']) >= 3:  # Need at least 3 data points for trend
+            # Calculate trend (simple linear regression)
+            n = len(data['severities'])
+            x_sum = sum(range(n))
+            y_sum = sum(data['severities'])
+            xy_sum = sum(i * data['severities'][i] for i in range(n))
+            x2_sum = sum(i * i for i in range(n))
+            
+            if n * x2_sum - x_sum * x_sum != 0:
+                slope = (n * xy_sum - x_sum * y_sum) / (n * x2_sum - x_sum * x_sum)
+                trend = "improving" if slope < -0.1 else "worsening" if slope > 0.1 else "stable"
+            else:
+                trend = "stable"
+        else:
+            trend = "insufficient_data"
+        
+        ms_analytics[symptom] = {
+            'frequency': data['count'],
+            'avg_severity': round(data['total_severity'] / data['count'], 1),
+            'trend': trend,
+            'max_severity': max(data['severities']),
+            'min_severity': min(data['severities'])
+        }
+    
+    # Sort symptoms by frequency
+    sorted_symptoms = sorted(ms_analytics.items(), key=lambda x: x[1]['frequency'], reverse=True)
+    
+    # Get symptom categories for context
+    symptom_categories = SymptomCategory.objects.filter(is_active=True).order_by('sort_order')
+    
     context = {
         'mood_data': mood_data,
         'symptom_data': symptom_data,
         'monthly_entries': monthly_entries,
+        'ms_analytics': ms_analytics,
+        'sorted_symptoms': sorted_symptoms,
+        'symptom_categories': symptom_categories,
+        'total_symptom_entries': symptom_entries.count(),
         'total_entries': entries.count(),
     }
     

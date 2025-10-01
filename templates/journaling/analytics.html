@@ -1,7 +1,7 @@
 {% extends "base/base.html" %}
 {% load static %}
 
-{% block title %}Journal Analytics{% endblock %}
+{% block title %}MS Health Analytics{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -31,54 +31,100 @@
         font-size: 1.1rem;
     }
     
-    .stats-grid {
+    .ms-insights-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 1.5rem;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
         margin-bottom: 2rem;
     }
     
-    .stat-card {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
+    .insight-card {
+        background: #f7fafc;
         border-radius: 15px;
         padding: 1.5rem;
-        text-align: center;
-        position: relative;
-        overflow: hidden;
+        border-left: 4px solid #667eea;
+        transition: all 0.3s ease;
     }
     
-    .stat-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(10px);
+    .insight-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
     }
     
-    .stat-content {
-        position: relative;
-        z-index: 1;
-    }
-    
-    .stat-icon {
-        font-size: 2.5rem;
+    .insight-header {
+        display: flex;
+        align-items: center;
         margin-bottom: 1rem;
     }
     
-    .stat-number {
-        font-size: 2.5rem;
-        font-weight: 700;
-        margin-bottom: 0.5rem;
+    .insight-icon {
+        font-size: 1.5rem;
+        margin-right: 0.75rem;
+        color: #667eea;
     }
     
-    .stat-label {
-        font-size: 0.9rem;
-        opacity: 0.9;
+    .insight-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2d3748;
     }
+    
+    .symptom-trends {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+    }
+    
+    .symptom-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        margin-bottom: 0.5rem;
+        background: #f7fafc;
+        border-radius: 10px;
+        border-left: 4px solid #e2e8f0;
+    }
+    
+    .symptom-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .symptom-name {
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .symptom-stats {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .severity-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    
+    .severity-low { background: #c6f6d5; color: #22543d; }
+    .severity-moderate { background: #faf089; color: #744210; }
+    .severity-high { background: #fed7d7; color: #742a2a; }
+    
+    .trend-indicator {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .trend-improving { color: #38a169; }
+    .trend-worsening { color: #e53e3e; }
+    .trend-stable { color: #718096; }
     
     .chart-container {
         background: white;
@@ -89,7 +135,7 @@
     }
     
     .chart-title {
-        font-size: 1.3rem;
+        font-size: 1.5rem;
         font-weight: 600;
         color: #2d3748;
         margin-bottom: 1.5rem;
@@ -106,7 +152,7 @@
         display: flex;
         align-items: end;
         height: 200px;
-        gap: 1rem;
+        gap: 0.5rem;
         margin-bottom: 1rem;
     }
     
@@ -114,159 +160,79 @@
         flex: 1;
         background: linear-gradient(to top, #667eea, #764ba2);
         border-radius: 4px 4px 0 0;
-        position: relative;
-        min-height: 20px;
-        transition: all 0.3s ease;
-    }
-    
-    .mood-bar:hover {
-        transform: scaleY(1.05);
-    }
-    
-    .mood-bar-label {
-        position: absolute;
-        bottom: -25px;
-        left: 50%;
-        transform: translateX(-50%);
-        font-size: 0.8rem;
-        color: #718096;
-        white-space: nowrap;
-    }
-    
-    .mood-bar-value {
-        position: absolute;
-        top: -25px;
-        left: 50%;
-        transform: translateX(-50%);
-        font-size: 0.9rem;
-        font-weight: 600;
-        color: #2d3748;
-    }
-    
-    .symptom-chart {
         display: flex;
         align-items: end;
-        height: 200px;
-        gap: 0.5rem;
-        margin-bottom: 1rem;
-    }
-    
-    .symptom-bar {
-        flex: 1;
-        background: linear-gradient(to top, #e53e3e, #f56565);
-        border-radius: 4px 4px 0 0;
-        position: relative;
-        min-height: 20px;
-        transition: all 0.3s ease;
-    }
-    
-    .symptom-bar:hover {
-        transform: scaleY(1.05);
-    }
-    
-    .symptom-bar-label {
-        position: absolute;
-        bottom: -25px;
-        left: 50%;
-        transform: translateX(-50%);
-        font-size: 0.8rem;
-        color: #718096;
-        white-space: nowrap;
-    }
-    
-    .symptom-bar-value {
-        position: absolute;
-        top: -25px;
-        left: 50%;
-        transform: translateX(-50%);
-        font-size: 0.9rem;
-        font-weight: 600;
-        color: #2d3748;
-    }
-    
-    .monthly-chart {
-        display: flex;
-        align-items: end;
-        height: 200px;
-        gap: 0.5rem;
-        margin-bottom: 1rem;
-    }
-    
-    .monthly-bar {
-        flex: 1;
-        background: linear-gradient(to top, #38a169, #68d391);
-        border-radius: 4px 4px 0 0;
-        position: relative;
-        min-height: 20px;
-        transition: all 0.3s ease;
-    }
-    
-    .monthly-bar:hover {
-        transform: scaleY(1.05);
-    }
-    
-    .monthly-bar-label {
-        position: absolute;
-        bottom: -25px;
-        left: 50%;
-        transform: translateX(-50%);
-        font-size: 0.8rem;
-        color: #718096;
-        white-space: nowrap;
-    }
-    
-    .monthly-bar-value {
-        position: absolute;
-        top: -25px;
-        left: 50%;
-        transform: translateX(-50%);
-        font-size: 0.9rem;
-        font-weight: 600;
-        color: #2d3748;
-    }
-    
-    .insights-section {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        justify-content: center;
         color: white;
-        border-radius: 15px;
-        padding: 2rem;
-        margin-bottom: 2rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+        padding: 0.5rem 0;
+        min-height: 20px;
     }
     
-    .insights-title {
-        font-size: 1.5rem;
-        font-weight: 600;
-        margin-bottom: 1.5rem;
+    .mood-labels {
         display: flex;
-        align-items: center;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: #718096;
     }
     
-    .insights-title i {
-        margin-right: 0.5rem;
-    }
-    
-    .insight-card {
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 10px;
-        padding: 1.5rem;
+    .symptom-severity-chart {
+        display: flex;
+        align-items: end;
+        height: 200px;
+        gap: 0.5rem;
         margin-bottom: 1rem;
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.2);
     }
     
-    .insight-card:last-child {
-        margin-bottom: 0;
-    }
-    
-    .insight-title {
+    .severity-bar {
+        flex: 1;
+        background: linear-gradient(to top, #e53e3e, #faf089, #38a169);
+        border-radius: 4px 4px 0 0;
+        display: flex;
+        align-items: end;
+        justify-content: center;
+        color: white;
         font-weight: 600;
-        margin-bottom: 0.5rem;
-        font-size: 1.1rem;
+        font-size: 0.9rem;
+        padding: 0.5rem 0;
+        min-height: 20px;
     }
     
-    .insight-content {
-        opacity: 0.9;
-        line-height: 1.6;
+    .severity-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: #718096;
+    }
+    
+    .monthly-entries-chart {
+        display: flex;
+        align-items: end;
+        height: 200px;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .month-bar {
+        flex: 1;
+        background: linear-gradient(to top, #4299e1, #63b3ed);
+        border-radius: 4px 4px 0 0;
+        display: flex;
+        align-items: end;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 0.8rem;
+        padding: 0.5rem 0;
+        min-height: 20px;
+    }
+    
+    .month-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: #718096;
     }
     
     .no-data {
@@ -332,171 +298,184 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h1 class="h3 mb-1">Journal Analytics</h1>
-            <p class="text-muted mb-0">Insights and patterns from your journal entries</p>
+            <h1 class="h3 mb-1">MS Health Analytics</h1>
+            <p class="text-muted mb-0">Comprehensive insights into your MS symptoms and health patterns</p>
         </div>
-        <a href="{% url 'journaling:dashboard' %}" class="btn btn-outline-secondary">
-            <i class="fas fa-arrow-left me-2"></i>Back to Journal
+        <a href="{% url 'journaling:symptoms' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Track Symptoms
         </a>
     </div>
 
-    {% if total_entries > 0 %}
-        <!-- Statistics Overview -->
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-content">
-                    <div class="stat-icon">📝</div>
-                    <div class="stat-number">{{ total_entries }}</div>
-                    <div class="stat-label">Total Entries</div>
-                </div>
+    <!-- MS-Specific Insights -->
+    {% if sorted_symptoms %}
+    <div class="ms-insights-grid">
+        <div class="insight-card">
+            <div class="insight-header">
+                <i class="fas fa-chart-line insight-icon"></i>
+                <div class="insight-title">Most Frequent Symptom</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-content">
-                    <div class="stat-icon">📊</div>
-                    <div class="stat-number">{{ mood_data|length }}</div>
-                    <div class="stat-label">Mood Levels Tracked</div>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-content">
-                    <div class="stat-icon">📈</div>
-                    <div class="stat-number">{{ symptom_data|length }}</div>
-                    <div class="stat-label">Symptom Severity Levels</div>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-content">
-                    <div class="stat-icon">📅</div>
-                    <div class="stat-number">{{ monthly_entries|length }}</div>
-                    <div class="stat-label">Months of Data</div>
-                </div>
+            <div class="insight-content">
+                <h4 style="color: #667eea; margin-bottom: 0.5rem;">{{ sorted_symptoms.0.0 }}</h4>
+                <p style="color: #4a5568; margin: 0;">Tracked {{ sorted_symptoms.0.1.frequency }} times with average severity of {{ sorted_symptoms.0.1.avg_severity }}/10</p>
             </div>
         </div>
+        
+        <div class="insight-card">
+            <div class="insight-header">
+                <i class="fas fa-thermometer-half insight-icon"></i>
+                <div class="insight-title">Overall Severity Trend</div>
+            </div>
+            <div class="insight-content">
+                {% if avg_severity > 7 %}
+                    <h4 style="color: #e53e3e; margin-bottom: 0.5rem;">High Severity</h4>
+                    <p style="color: #4a5568; margin: 0;">Consider discussing with your healthcare provider</p>
+                {% elif avg_severity > 4 %}
+                    <h4 style="color: #f6ad55; margin-bottom: 0.5rem;">Moderate Severity</h4>
+                    <p style="color: #4a5568; margin: 0;">Monitor closely and track patterns</p>
+                {% else %}
+                    <h4 style="color: #38a169; margin-bottom: 0.5rem;">Low Severity</h4>
+                    <p style="color: #4a5568; margin: 0;">Good symptom management</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="insight-card">
+            <div class="insight-header">
+                <i class="fas fa-calendar-check insight-icon"></i>
+                <div class="insight-title">Tracking Consistency</div>
+            </div>
+            <div class="insight-content">
+                <h4 style="color: #667eea; margin-bottom: 0.5rem;">{{ total_symptom_entries }} Entries</h4>
+                <p style="color: #4a5568; margin: 0;">Keep up the great tracking! Consistency helps identify patterns.</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
 
-        <!-- Mood Distribution Chart -->
-        <div class="chart-container">
-            <h3 class="chart-title">
-                <i class="fas fa-smile"></i>
-                Mood Distribution
-            </h3>
-            <div class="mood-chart">
-                {% for mood in mood_data %}
-                    <div class="mood-bar" style="height: {{ mood.count|floatformat:0|add:20 }}px;" data-count="{{ mood.count }}">
-                        <div class="mood-bar-value">{{ mood.count }}</div>
-                        <div class="mood-bar-label">{{ mood.mood }}</div>
+    <!-- Symptom Trends -->
+    {% if sorted_symptoms %}
+    <div class="symptom-trends">
+        <h3 style="color: #2d3748; margin-bottom: 1.5rem; display: flex; align-items: center;">
+            <i class="fas fa-chart-pie me-2" style="color: #667eea;"></i>
+            Symptom Analysis
+        </h3>
+        
+        {% for symptom, data in sorted_symptoms %}
+            <div class="symptom-item">
+                <div class="symptom-name">{{ symptom }}</div>
+                <div class="symptom-stats">
+                    <span class="severity-badge 
+                        {% if data.avg_severity <= 3 %}severity-low
+                        {% elif data.avg_severity <= 6 %}severity-moderate
+                        {% else %}severity-high{% endif %}">
+                        {{ data.avg_severity }}/10 avg
+                    </span>
+                    <span style="color: #718096; font-size: 0.9rem;">{{ data.frequency }} times</span>
+                    <div class="trend-indicator trend-{{ data.trend }}">
+                        {% if data.trend == 'improving' %}
+                            <i class="fas fa-arrow-down"></i> Improving
+                        {% elif data.trend == 'worsening' %}
+                            <i class="fas fa-arrow-up"></i> Worsening
+                        {% else %}
+                            <i class="fas fa-minus"></i> Stable
+                        {% endif %}
                     </div>
-                {% endfor %}
-            </div>
-        </div>
-
-        <!-- Symptom Severity Chart -->
-        <div class="chart-container">
-            <h3 class="chart-title">
-                <i class="fas fa-heartbeat"></i>
-                Symptom Severity Distribution
-            </h3>
-            <div class="symptom-chart">
-                {% for symptom in symptom_data %}
-                    <div class="symptom-bar" style="height: {{ symptom.count|floatformat:0|add:20 }}px;" data-count="{{ symptom.count }}">
-                        <div class="symptom-bar-value">{{ symptom.count }}</div>
-                        <div class="symptom-bar-label">{{ symptom.severity }}</div>
-                    </div>
-                {% endfor %}
-            </div>
-        </div>
-
-        <!-- Monthly Entries Chart -->
-        <div class="chart-container">
-            <h3 class="chart-title">
-                <i class="fas fa-calendar"></i>
-                Monthly Entry Activity
-            </h3>
-            <div class="monthly-chart">
-                {% for month in monthly_entries %}
-                    <div class="monthly-bar" style="height: {{ month.count|floatformat:0|add:20 }}px;" data-count="{{ month.count }}">
-                        <div class="monthly-bar-value">{{ month.count }}</div>
-                        <div class="monthly-bar-label">{{ month.month|slice:"5:7" }}</div>
-                    </div>
-                {% endfor %}
-            </div>
-        </div>
-
-        <!-- AI Insights -->
-        <div class="insights-section">
-            <h3 class="insights-title">
-                <i class="fas fa-robot"></i>
-                AI Insights & Recommendations
-            </h3>
-            
-            <div class="insight-card">
-                <div class="insight-title">Mood Pattern Analysis</div>
-                <div class="insight-content">
-                    {% if mood_data %}
-                        {% for mood in mood_data %}
-                            {% if forloop.first and mood.count > 0 %}
-                                Your most common mood is "{{ mood.mood }}" with {{ mood.count }} entries. 
-                                {% if mood.mood == "Very Good" or mood.mood == "Good" %}
-                                    This suggests you're generally maintaining a positive outlook!
-                                {% elif mood.mood == "Neutral" %}
-                                    You tend to maintain a balanced emotional state.
-                                {% else %}
-                                    Consider tracking what factors might be influencing your mood patterns.
-                                {% endif %}
-                            {% endif %}
-                        {% endfor %}
-                    {% else %}
-                        Continue tracking your mood to identify patterns and trends over time.
-                    {% endif %}
                 </div>
             </div>
-            
-            <div class="insight-card">
-                <div class="insight-title">Symptom Severity Trends</div>
-                <div class="insight-content">
-                    {% if symptom_data %}
-                        {% for symptom in symptom_data %}
-                            {% if symptom.severity >= 7 and symptom.count > 0 %}
-                                You've recorded {{ symptom.count }} entries with severity {{ symptom.severity }}/10. 
-                                Consider discussing these patterns with your healthcare provider.
-                            {% endif %}
-                        {% endfor %}
-                    {% else %}
-                        Keep tracking your symptom severity to identify triggers and patterns.
-                    {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Mood Analysis Chart -->
+    {% if mood_data %}
+    <div class="chart-container">
+        <h3 class="chart-title">
+            <i class="fas fa-heart"></i>
+            Mood Patterns
+        </h3>
+        <div class="mood-chart">
+            {% for mood in mood_data %}
+                <div class="mood-bar" style="height: {% widthratio mood.count 10 100 %}%;">
+                    {{ mood.count }}
                 </div>
-            </div>
-            
-            <div class="insight-card">
-                <div class="insight-title">Journaling Consistency</div>
-                <div class="insight-content">
-                    {% if monthly_entries %}
-                        {% for month in monthly_entries %}
-                            {% if forloop.last and month.count > 0 %}
-                                You've been consistent with {{ month.count }} entries this month. 
-                                Regular journaling helps identify patterns and track progress over time.
-                            {% endif %}
-                        {% endfor %}
-                    {% else %}
-                        Try to maintain regular journaling habits for better insights and pattern recognition.
-                    {% endif %}
+            {% endfor %}
+        </div>
+        <div class="mood-labels">
+            <span>Very Low</span>
+            <span>Low</span>
+            <span>Neutral</span>
+            <span>Good</span>
+            <span>Very Good</span>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Symptom Severity Chart -->
+    {% if symptom_data %}
+    <div class="chart-container">
+        <h3 class="chart-title">
+            <i class="fas fa-chart-bar"></i>
+            Symptom Severity Distribution
+        </h3>
+        <div class="symptom-severity-chart">
+            {% for severity in symptom_data %}
+                <div class="severity-bar" style="height: {% widthratio severity.count 10 100 %}%;">
+                    {{ severity.count }}
                 </div>
-            </div>
+            {% endfor %}
         </div>
-    {% else %}
-        <!-- No Data State -->
-        <div class="no-data">
-            <i class="fas fa-chart-line"></i>
-            <h3>No Analytics Data Yet</h3>
-            <p>Start journaling to see your personal insights and patterns.</p>
-            <div class="action-buttons">
-                <a href="{% url 'journaling:new_entry' %}" class="btn-primary">
-                    <i class="fas fa-plus me-2"></i>Create First Entry
-                </a>
-                <a href="{% url 'journaling:dashboard' %}" class="btn-secondary">
-                    <i class="fas fa-arrow-left me-2"></i>Back to Journal
-                </a>
-            </div>
+        <div class="severity-labels">
+            <span>1</span>
+            <span>2</span>
+            <span>3</span>
+            <span>4</span>
+            <span>5</span>
+            <span>6</span>
+            <span>7</span>
+            <span>8</span>
+            <span>9</span>
+            <span>10</span>
         </div>
+    </div>
+    {% endif %}
+
+    <!-- Monthly Entries Chart -->
+    {% if monthly_entries %}
+    <div class="chart-container">
+        <h3 class="chart-title">
+            <i class="fas fa-calendar-alt"></i>
+            Journaling Activity (Last 12 Months)
+        </h3>
+        <div class="monthly-entries-chart">
+            {% for month in monthly_entries %}
+                <div class="month-bar" style="height: {% widthratio month.count 20 100 %}%;">
+                    {{ month.count }}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="month-labels">
+            {% for month in monthly_entries %}
+                <span>{{ month.month|slice:"5:7" }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- No Data State -->
+    {% if not sorted_symptoms and not mood_data and not symptom_data %}
+    <div class="no-data">
+        <i class="fas fa-chart-line"></i>
+        <h4>No Data Available Yet</h4>
+        <p>Start tracking your symptoms and journal entries to see meaningful analytics.</p>
+        <div class="action-buttons">
+            <a href="{% url 'journaling:symptoms' %}" class="btn-primary">
+                <i class="fas fa-plus me-2"></i>Start Tracking Symptoms
+            </a>
+            <a href="{% url 'journaling:new_entry' %}" class="btn-secondary">
+                <i class="fas fa-edit me-2"></i>Create Journal Entry
+            </a>
+        </div>
+    </div>
     {% endif %}
 </div>
 {% endblock %}
@@ -505,24 +484,29 @@
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         // Add hover effects to chart bars
-        const chartBars = document.querySelectorAll('.mood-bar, .symptom-bar, .monthly-bar');
+        const chartBars = document.querySelectorAll('.mood-bar, .severity-bar, .month-bar');
         chartBars.forEach(bar => {
             bar.addEventListener('mouseenter', function() {
-                this.style.transform = 'scaleY(1.1)';
+                this.style.transform = 'scale(1.05)';
+                this.style.transition = 'transform 0.2s ease';
             });
             
             bar.addEventListener('mouseleave', function() {
-                this.style.transform = 'scaleY(1)';
+                this.style.transform = 'scale(1)';
             });
         });
         
-        // Add click effects to show more details
-        chartBars.forEach(bar => {
-            bar.addEventListener('click', function() {
-                const count = this.dataset.count;
-                const label = this.querySelector('.mood-bar-label, .symptom-bar-label, .monthly-bar-label').textContent;
-                alert(`${label}: ${count} entries`);
-            });
+        // Add animation to insight cards
+        const insightCards = document.querySelectorAll('.insight-card');
+        insightCards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'all 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 200);
         });
     });
 </script>

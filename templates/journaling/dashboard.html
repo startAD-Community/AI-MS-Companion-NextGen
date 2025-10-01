@@ -586,10 +586,11 @@
                     <h3 class="entries-title">Recent Entries</h3>
                     <div class="filter-tabs">
                         <button class="filter-tab active" data-filter="all">All</button>
-                        <button class="filter-tab" data-filter="text">Text</button>
-                        <button class="filter-tab" data-filter="voice">Voice</button>
-                        <button class="filter-tab" data-filter="image">Image</button>
-                        <button class="filter-tab" data-filter="mixed">Mixed</button>
+                        <button class="filter-tab" data-filter="text">📝 Text</button>
+                        <button class="filter-tab" data-filter="voice">🎤 Voice</button>
+                        <button class="filter-tab" data-filter="image">📷 Image</button>
+                        <button class="filter-tab" data-filter="mixed">🔄 Mixed</button>
+                        <button class="filter-tab" data-filter="symptoms">🤕 With Symptoms</button>
                     </div>
                 </div>
                 
@@ -610,6 +611,11 @@
                                     {% elif entry.entry_type == 'voice' %}🎤 Voice Entry
                                     {% elif entry.entry_type == 'image' %}📷 Image Entry
                                     {% elif entry.entry_type == 'mixed' %}🔄 Mixed Entry
+                                    {% endif %}
+                                    {% if entry.symptom_severity %}
+                                        <span style="background: #e53e3e; color: white; padding: 0.25rem 0.5rem; border-radius: 10px; font-size: 0.7rem; margin-left: 0.5rem;">
+                                            🤕 {{ entry.symptom_severity }}/10
+                                        </span>
                                     {% endif %}
                                 </div>
                                 
@@ -748,7 +754,14 @@
                 
                 // Show/hide entries based on filter
                 entryCards.forEach(card => {
-                    if (filter === 'all' || card.dataset.type === filter) {
+                    const entryType = card.dataset.type;
+                    const hasSymptoms = card.querySelector('.entry-type-badge span[style*="background: #e53e3e"]');
+                    
+                    if (filter === 'all') {
+                        card.style.display = 'block';
+                    } else if (filter === 'symptoms') {
+                        card.style.display = hasSymptoms ? 'block' : 'none';
+                    } else if (entryType === filter) {
                         card.style.display = 'block';
                     } else {
                         card.style.display = 'none';
