@@ -8,7 +8,7 @@ ENVIRONMENT=production
 DEBUG=False
 SECRET_KEY=your-super-secret-key-here-32-characters-minimum
 ENCRYPTION_KEY=your-32-character-encryption-key-here
-ALLOWED_HOSTS=*.railway.app,*.up.railway.app,healthcheck.railway.app,yourdomain.com
+ALLOWED_HOSTS=*.railway.app,*.up.railway.app,healthcheck.railway.app,nextgen-production1.up.railway.app,yourdomain.com
 ```
 
 ### **MinIO File Storage** (REQUIRED)
@@ -51,7 +51,8 @@ LANGCHAIN_TRACING_V2=True
 
 ### **Security** (RECOMMENDED)
 ```
-CORS_ALLOWED_ORIGINS=https://yourdomain.com,https://*.railway.app,https://*.up.railway.app
+CORS_ALLOWED_ORIGINS=https://nextgen-production1.up.railway.app,https://*.railway.app,https://*.up.railway.app
+CSRF_TRUSTED_ORIGINS=https://nextgen-production1.up.railway.app,https://*.railway.app,https://*.up.railway.app
 CORS_ALLOW_CREDENTIALS=True
 SESSION_COOKIE_SECURE=True
 SESSION_COOKIE_HTTPONLY=True

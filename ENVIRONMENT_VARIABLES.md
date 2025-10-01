@@ -100,8 +100,11 @@ LOG_LEVEL=INFO
 ### **Security & Compliance** (REQUIRED)
 ```bash
 # CORS Settings
-CORS_ALLOWED_ORIGINS=https://yourdomain.com,https://*.railway.app,https://*.up.railway.app
+CORS_ALLOWED_ORIGINS=https://nextgen-production1.up.railway.app,https://*.railway.app,https://*.up.railway.app
 CORS_ALLOW_CREDENTIALS=True
+
+# CSRF Settings
+CSRF_TRUSTED_ORIGINS=https://nextgen-production1.up.railway.app,https://*.railway.app,https://*.up.railway.app
 
 # Session Security
 SESSION_COOKIE_SECURE=True

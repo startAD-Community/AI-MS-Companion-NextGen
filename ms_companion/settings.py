@@ -55,6 +55,34 @@ if os.getenv('ENVIRONMENT') == 'production':
     print(f"DEBUG: RAILWAY_PUBLIC_DOMAIN = {os.getenv('RAILWAY_PUBLIC_DOMAIN')}")
     print(f"DEBUG: HOSTNAME = {os.getenv('HOSTNAME')}")
 
+# CSRF Configuration
+# Parse CSRF_TRUSTED_ORIGINS from environment variable
+CSRF_TRUSTED_ORIGINS_STR = os.getenv('CSRF_TRUSTED_ORIGINS', 'https://nextgen-production1.up.railway.app,https://*.railway.app,https://*.up.railway.app')
+CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in CSRF_TRUSTED_ORIGINS_STR.split(',') if origin.strip()]
+
+# Add Railway-specific origins if we're in production
+if os.getenv('ENVIRONMENT') == 'production' or os.getenv('RAILWAY_PUBLIC_DOMAIN'):
+    # Add the specific Railway domain if it exists
+    railway_domain = os.getenv('RAILWAY_PUBLIC_DOMAIN')
+    if railway_domain:
+        https_origin = f"https://{railway_domain}"
+        if https_origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(https_origin)
+    
+    # Add common Railway patterns
+    railway_origins = [
+        'https://*.railway.app',
+        'https://*.up.railway.app',
+        'https://nextgen-production1.up.railway.app'
+    ]
+    for origin in railway_origins:
+        if origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(origin)
+
+# Debug: Print CSRF_TRUSTED_ORIGINS in production
+if os.getenv('ENVIRONMENT') == 'production':
+    print(f"DEBUG: CSRF_TRUSTED_ORIGINS = {CSRF_TRUSTED_ORIGINS}")
+
 # Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -224,10 +252,27 @@ REST_FRAMEWORK = {
 }
 
 # CORS Configuration
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-]
+# Parse CORS_ALLOWED_ORIGINS from environment variable
+CORS_ALLOWED_ORIGINS_STR = os.getenv('CORS_ALLOWED_ORIGINS', 'http://localhost:3000,http://127.0.0.1:3000,https://nextgen-production1.up.railway.app,https://*.railway.app,https://*.up.railway.app')
+CORS_ALLOWED_ORIGINS = [origin.strip() for origin in CORS_ALLOWED_ORIGINS_STR.split(',') if origin.strip()]
+
+# Add Railway-specific origins if we're in production
+if os.getenv('ENVIRONMENT') == 'production' or os.getenv('RAILWAY_PUBLIC_DOMAIN'):
+    railway_domain = os.getenv('RAILWAY_PUBLIC_DOMAIN')
+    if railway_domain:
+        https_origin = f"https://{railway_domain}"
+        if https_origin not in CORS_ALLOWED_ORIGINS:
+            CORS_ALLOWED_ORIGINS.append(https_origin)
+    
+    # Add common Railway patterns
+    railway_origins = [
+        'https://*.railway.app',
+        'https://*.up.railway.app',
+        'https://nextgen-production1.up.railway.app'
+    ]
+    for origin in railway_origins:
+        if origin not in CORS_ALLOWED_ORIGINS:
+            CORS_ALLOWED_ORIGINS.append(origin)
 
 CORS_ALLOW_CREDENTIALS = True
 
