@@ -1,3 +1,3 @@
 from django.contrib import admin
-
-# Register your models here.
+# Note: data_security app only contains field classes, not models
+# Audit logging is handled by middleware

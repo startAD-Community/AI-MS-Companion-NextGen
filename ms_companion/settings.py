@@ -79,21 +79,38 @@ WSGI_APPLICATION = 'ms_companion.wsgi.application'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 # Database configuration based on environment
-if os.getenv('ENVIRONMENT') == 'production' or os.getenv('DB_ENGINE'):
+# Check if we're in production or if database environment variables are set
+IS_PRODUCTION = os.getenv('ENVIRONMENT') == 'production'
+HAS_DB_ENV_VARS = any([
+    os.getenv('DB_ENGINE'),
+    os.getenv('DB_NAME'),
+    os.getenv('DB_HOST'),
+    os.getenv('DATABASE_URL')  # Railway provides this
+])
+
+if IS_PRODUCTION or HAS_DB_ENV_VARS:
     # Production/Staging database configuration
-    DATABASES = {
-        'default': {
-            'ENGINE': os.getenv('DB_ENGINE', 'django.db.backends.postgresql'),
-            'NAME': os.getenv('DB_NAME', 'ms_companion'),
-            'USER': os.getenv('DB_USER', 'postgres'),
-            'PASSWORD': os.getenv('DB_PASSWORD', 'password'),
-            'HOST': os.getenv('DB_HOST', 'localhost'),
-            'PORT': os.getenv('DB_PORT', '5432'),
-            'OPTIONS': {
-                'sslmode': os.getenv('DB_SSLMODE', 'prefer'),
-            } if os.getenv('DB_ENGINE') == 'django.db.backends.postgresql' else {}
+    if os.getenv('DATABASE_URL'):
+        # Railway provides DATABASE_URL, parse it
+        import dj_database_url
+        DATABASES = {
+            'default': dj_database_url.parse(os.getenv('DATABASE_URL'))
         }
-    }
+    else:
+        # Manual database configuration
+        DATABASES = {
+            'default': {
+                'ENGINE': os.getenv('DB_ENGINE', 'django.db.backends.postgresql'),
+                'NAME': os.getenv('DB_NAME', 'ms_companion'),
+                'USER': os.getenv('DB_USER', 'postgres'),
+                'PASSWORD': os.getenv('DB_PASSWORD', 'password'),
+                'HOST': os.getenv('DB_HOST', 'localhost'),
+                'PORT': os.getenv('DB_PORT', '5432'),
+                'OPTIONS': {
+                    'sslmode': os.getenv('DB_SSLMODE', 'prefer'),
+                } if os.getenv('DB_ENGINE') == 'django.db.backends.postgresql' else {}
+            }
+        }
 else:
     # Development database configuration (SQLite)
     DATABASES = {
@@ -211,46 +228,107 @@ EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@mscompanion.com')
 
 # Logging Configuration
-LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'formatters': {
-        'verbose': {
-            'format': '{levelname} {asctime} {module} {process:d} {thread:d} {message}',
-            'style': '{',
+import logging
+import os
+
+# Create logs directory if it doesn't exist
+LOGS_DIR = BASE_DIR / 'logs'
+try:
+    LOGS_DIR.mkdir(exist_ok=True)
+except (OSError, PermissionError):
+    # If we can't create the directory, use a fallback
+    LOGS_DIR = BASE_DIR
+
+# Determine if we're in production
+IS_PRODUCTION = os.getenv('ENVIRONMENT') == 'production'
+
+# Configure logging based on environment
+if IS_PRODUCTION:
+    # Production logging - console only for Railway
+    LOGGING = {
+        'version': 1,
+        'disable_existing_loggers': False,
+        'formatters': {
+            'verbose': {
+                'format': '{levelname} {asctime} {module} {process:d} {thread:d} {message}',
+                'style': '{',
+            },
+            'simple': {
+                'format': '{levelname} {message}',
+                'style': '{',
+            },
         },
-        'simple': {
-            'format': '{levelname} {message}',
-            'style': '{',
+        'handlers': {
+            'console': {
+                'level': 'INFO',
+                'class': 'logging.StreamHandler',
+                'formatter': 'verbose',
+            },
         },
-    },
-    'handlers': {
-        'file': {
-            'level': 'INFO',
-            'class': 'logging.FileHandler',
-            'filename': BASE_DIR / 'logs' / 'django.log',
-            'formatter': 'verbose',
+        'loggers': {
+            'django': {
+                'handlers': ['console'],
+                'level': 'INFO',
+                'propagate': True,
+            },
+            'audit': {
+                'handlers': ['console'],
+                'level': 'INFO',
+                'propagate': False,
+            },
         },
-        'audit_file': {
-            'level': 'INFO',
-            'class': 'logging.FileHandler',
-            'filename': BASE_DIR / 'logs' / 'audit.log',
-            'formatter': 'verbose',
+    }
+else:
+    # Development logging - console and file
+    LOGGING = {
+        'version': 1,
+        'disable_existing_loggers': False,
+        'formatters': {
+            'verbose': {
+                'format': '{levelname} {asctime} {module} {process:d} {thread:d} {message}',
+                'style': '{',
+            },
+            'simple': {
+                'format': '{levelname} {message}',
+                'style': '{',
+            },
         },
-    },
-    'loggers': {
-        'django': {
-            'handlers': ['file'],
-            'level': 'INFO',
-            'propagate': True,
+        'handlers': {
+            'console': {
+                'level': 'INFO',
+                'class': 'logging.StreamHandler',
+                'formatter': 'simple',
+            },
+            'file': {
+                'level': 'INFO',
+                'class': 'logging.handlers.RotatingFileHandler',
+                'filename': LOGS_DIR / 'django.log',
+                'maxBytes': 1024*1024*5,  # 5 MB
+                'backupCount': 5,
+                'formatter': 'verbose',
+            },
+            'audit_file': {
+                'level': 'INFO',
+                'class': 'logging.handlers.RotatingFileHandler',
+                'filename': LOGS_DIR / 'audit.log',
+                'maxBytes': 1024*1024*5,  # 5 MB
+                'backupCount': 5,
+                'formatter': 'verbose',
+            },
         },
-        'audit': {
-            'handlers': ['audit_file'],
-            'level': 'INFO',
-            'propagate': False,
+        'loggers': {
+            'django': {
+                'handlers': ['console', 'file'],
+                'level': 'INFO',
+                'propagate': True,
+            },
+            'audit': {
+                'handlers': ['console', 'audit_file'],
+                'level': 'INFO',
+                'propagate': False,
+            },
         },
-    },
-}
+    }
 
 # Data Retention Settings (UAE Health Data Law + HIPAA)
 HEALTH_DATA_RETENTION_YEARS = 25
@@ -272,6 +350,25 @@ else:
             'LOCATION': 'unique-snowflake',
         }
     }
+
+# File Storage Configuration
+# Use MinIO for production, local storage for development
+if os.getenv('MINIO_ENDPOINT'):
+    # MinIO S3-compatible storage for production
+    DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+    AWS_ACCESS_KEY_ID = os.getenv('MINIO_ACCESS_KEY')
+    AWS_SECRET_ACCESS_KEY = os.getenv('MINIO_SECRET_KEY')
+    AWS_STORAGE_BUCKET_NAME = os.getenv('MINIO_BUCKET_NAME', 'ms-companion-files')
+    AWS_S3_ENDPOINT_URL = os.getenv('MINIO_ENDPOINT')
+    AWS_S3_USE_SSL = os.getenv('MINIO_USE_HTTPS', 'True').lower() == 'true'
+    AWS_S3_FILE_OVERWRITE = False
+    AWS_DEFAULT_ACL = None
+    AWS_S3_CUSTOM_DOMAIN = None
+else:
+    # Local file storage for development
+    DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
+    MEDIA_ROOT = BASE_DIR / 'media'
+    MEDIA_URL = '/media/'
 
 # Celery Configuration (for async tasks)
 CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL', 'redis://127.0.0.1:6379/0')
