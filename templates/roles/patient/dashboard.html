@@ -1,0 +1,210 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Patient Dashboard - MS Companion{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-2">
+                                <i class="fas fa-user-circle me-2"></i>
+                                Welcome back, {{ user.first_name|default:user.username }}!
+                            </h2>
+                            <p class="mb-0">How are you feeling today? Let's track your health journey together.</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="d-flex flex-column align-items-end">
+                                <span class="badge bg-light text-dark fs-6 mb-2">
+                                    <i class="fas fa-calendar-check me-1"></i>
+                                    {{ journal_streak }} day streak
+                                </span>
+                                <small class="text-light">Keep it up!</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3">
+                <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+            </h4>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                        <a href="{% url 'journaling:dashboard' %}" class="btn btn-outline-primary btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-book-medical fa-2x mb-2"></i>
+                        <span class="fw-semibold">Log Symptoms</span>
+                        <small class="text-muted">Record how you're feeling</small>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'ai_companion:chat' %}" class="btn btn-outline-success btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-robot fa-2x mb-2"></i>
+                        <span class="fw-semibold">AI Companion</span>
+                        <small class="text-muted">Chat with your AI assistant</small>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="#" class="btn btn-outline-info btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-pills fa-2x mb-2"></i>
+                        <span class="fw-semibold">Medications</span>
+                        <small class="text-muted">Track your medications</small>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="#" class="btn btn-outline-warning btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-chart-line fa-2x mb-2"></i>
+                        <span class="fw-semibold">Health Trends</span>
+                        <small class="text-muted">View your progress</small>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Today's Status -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-heartbeat me-2 text-danger"></i>Today's Status
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if today_mood %}
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div class="mb-3">
+                                    <i class="fas fa-smile fa-2x text-{% if today_mood == '5' %}success{% elif today_mood == '4' %}success{% elif today_mood == '3' %}warning{% elif today_mood == '2' %}danger{% else %}danger{% endif %}"></i>
+                                    <h6 class="mt-2">Mood</h6>
+                                    <span class="badge bg-{% if today_mood == '5' %}success{% elif today_mood == '4' %}success{% elif today_mood == '3' %}warning{% elif today_mood == '2' %}danger{% else %}danger{% endif %} fs-6">
+                                        {{ today_mood_text }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="mb-3">
+                                    <i class="fas fa-bolt fa-2x text-{% if symptom_level == 'high' %}danger{% elif symptom_level == 'medium' %}warning{% else %}success{% endif %}"></i>
+                                    <h6 class="mt-2">Energy</h6>
+                                    <span class="badge bg-{% if symptom_level == 'high' %}danger{% elif symptom_level == 'medium' %}warning{% else %}success{% endif %} fs-6">
+                                        {{ symptom_level_text }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No entry for today</h6>
+                            <a href="{% url 'journaling:dashboard' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Log Today's Status
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2 text-info"></i>AI Insights
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-robot fa-2x text-primary me-3"></i>
+                        <div>
+                            <p class="mb-2">{{ ai_insights }}</p>
+                            <small class="text-muted">
+                                <i class="fas fa-comments me-1"></i>
+                                {{ ai_chat_count }} conversations this week
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Entries -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2 text-secondary"></i>Recent Journal Entries
+                    </h5>
+                    <a href="{% url 'journaling:dashboard' %}" class="btn btn-sm btn-outline-primary">
+                        View All
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if recent_entries %}
+                        <div class="list-group list-group-flush">
+                            {% for entry in recent_entries %}
+                                <div class="list-group-item d-flex justify-content-between align-items-start">
+                                    <div class="ms-2 me-auto">
+                                        <div class="fw-bold">
+                                            {{ entry.entry_date|date:"M d, Y" }}
+                                            <span class="badge bg-{% if entry.mood_level == '5' %}success{% elif entry.mood_level == '4' %}success{% elif entry.mood_level == '3' %}warning{% elif entry.mood_level == '2' %}danger{% else %}danger{% endif %} ms-2">
+                                                {{ entry.get_mood_level_display }}
+                                            </span>
+                                        </div>
+                                        <div class="text-muted small">
+                                            {{ entry.entry_text|truncatewords:20 }}
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">
+                                        {{ entry.created_at|timesince }} ago
+                                    </small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No journal entries yet</h6>
+                            <p class="text-muted small">Start tracking your health journey today!</p>
+                            <a href="{% url 'journaling:dashboard' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Create First Entry
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Health Tips -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-lightbulb me-2 text-warning"></i>Today's Health Tip
+                    </h5>
+                    <p class="card-text">
+                        <strong>Stay Hydrated:</strong> Proper hydration is crucial for MS patients. 
+                        Aim for 8-10 glasses of water daily to help manage fatigue and support overall health.
+                    </p>
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Tip provided by your AI health companion
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

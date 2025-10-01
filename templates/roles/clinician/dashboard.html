@@ -1,0 +1,279 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Clinician Dashboard - MS Companion{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-2">
+                                <i class="fas fa-user-md me-2"></i>
+                                Clinician Dashboard
+                            </h2>
+                            <p class="mb-0">Managing {{ patient_count }} patient{{ patient_count|pluralize }} with comprehensive MS care.</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="d-flex flex-column align-items-end">
+                                <span class="badge bg-light text-dark fs-6 mb-2">
+                                    <i class="fas fa-stethoscope me-1"></i>
+                                    {{ patient_count }} Patient{{ patient_count|pluralize }}
+                                </span>
+                                <small class="text-light">Under your care</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3">
+                <i class="fas fa-tasks me-2 text-primary"></i>Quick Actions
+            </h4>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <a href="#" class="btn btn-outline-primary btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-user-plus fa-2x mb-2"></i>
+                        <span class="fw-semibold">Add Patient</span>
+                        <small class="text-muted">Register new patient</small>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="#" class="btn btn-outline-success btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-calendar-check fa-2x mb-2"></i>
+                        <span class="fw-semibold">Appointments</span>
+                        <small class="text-muted">Schedule visits</small>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="#" class="btn btn-outline-info btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-prescription-bottle-alt fa-2x mb-2"></i>
+                        <span class="fw-semibold">Prescriptions</span>
+                        <small class="text-muted">Manage medications</small>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="#" class="btn btn-outline-warning btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-chart-line fa-2x mb-2"></i>
+                        <span class="fw-semibold">Analytics</span>
+                        <small class="text-muted">View patient trends</small>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient Overview -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users me-2 text-primary"></i>Patient Overview
+                    </h5>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-sm btn-outline-primary">All</button>
+                        <button type="button" class="btn btn-sm btn-outline-success">Active</button>
+                        <button type="button" class="btn btn-sm btn-outline-warning">Needs Attention</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if assigned_patients %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Patient</th>
+                                        <th>Last Entry</th>
+                                        <th>Mood</th>
+                                        <th>Symptoms</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for patient in assigned_patients|slice:":10" %}
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 35px; height: 35px;">
+                                                        <i class="fas fa-user"></i>
+                                                    </div>
+                                                    <div>
+                                                        <div class="fw-bold">{{ patient.first_name|default:patient.username }}</div>
+                                                        <small class="text-muted">{{ patient.email }}</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-secondary">2 days ago</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-success">Good</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-warning">Fatigue</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-success">Stable</span>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="#" class="btn btn-outline-primary">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    <a href="#" class="btn btn-outline-success">
+                                                        <i class="fas fa-comment"></i>
+                                                    </a>
+                                                    <a href="#" class="btn btn-outline-info">
+                                                        <i class="fas fa-chart-line"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-user-plus fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No patients assigned yet</h6>
+                            <p class="text-muted small">Start by adding patients to your care roster.</p>
+                            <a href="#" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Add First Patient
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity & Alerts -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2 text-secondary"></i>Recent Patient Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_entries %}
+                        <div class="list-group list-group-flush">
+                            {% for entry in recent_entries|slice:":5" %}
+                                <div class="list-group-item d-flex justify-content-between align-items-start">
+                                    <div class="ms-2 me-auto">
+                                        <div class="fw-bold">{{ entry.user.first_name|default:entry.user.username }}</div>
+                                        <div class="text-muted small">{{ entry.entry_text|truncatewords:15 }}</div>
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar me-1"></i>
+                                            {{ entry.entry_date|date:"M d, Y" }}
+                                        </small>
+                                    </div>
+                                    <span class="badge bg-{% if entry.mood_level == '5' %}success{% elif entry.mood_level == '4' %}success{% elif entry.mood_level == '3' %}warning{% elif entry.mood_level == '2' %}danger{% else %}danger{% endif %}">
+                                        {{ entry.get_mood_level_display }}
+                                    </span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No recent activity</h6>
+                            <p class="text-muted small">Patient activity will appear here.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2 text-warning"></i>Clinical Alerts
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>High Priority:</strong> Patient reports severe fatigue increase
+                    </div>
+                    <div class="alert alert-warning" role="alert">
+                        <i class="fas fa-clock me-2"></i>
+                        <strong>Follow-up:</strong> 3 patients due for check-up
+                    </div>
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-pills me-2"></i>
+                        <strong>Medication:</strong> New treatment protocol available
+                    </div>
+                    <div class="alert alert-success" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>Progress:</strong> 5 patients showing improvement
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clinical Resources -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-book-medical me-2 text-success"></i>Clinical Resources
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-graduation-cap fa-2x text-primary me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">MS Guidelines</h6>
+                                    <small class="text-muted">Latest treatment protocols</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-microscope fa-2x text-info me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">Research Updates</h6>
+                                    <small class="text-muted">Latest MS research</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-users fa-2x text-success me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">Peer Network</h6>
+                                    <small class="text-muted">Connect with colleagues</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-chart-bar fa-2x text-warning me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">Analytics</h6>
+                                    <small class="text-muted">Patient outcome data</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

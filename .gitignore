@@ -1,0 +1,32 @@
+# Python cache files (repetitive, no value)
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment variables (critical security)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Virtual environment (shouldn't be in repo)
+venv/
+.venv/
+env/
+
+# Database files (local development)
+db.sqlite3
+*.sqlite3
+
+# Logs (can be large and repetitive)
+*.log
+logs/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# IDE files (personal preference)
+.vscode/
+.idea/

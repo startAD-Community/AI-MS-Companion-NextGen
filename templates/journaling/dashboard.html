@@ -1,0 +1,269 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Journal Dashboard - MS Companion{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h2">
+                <i class="fas fa-book me-2"></i>My Journal
+            </h1>
+            <a href="{% url 'journaling:new_entry' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>New Entry
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-calendar-check fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">{{ total_entries|default:'0' }}</h5>
+                <p class="card-text text-muted">Total Entries</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-fire fa-2x text-warning mb-2"></i>
+                <h5 class="card-title">{{ current_streak|default:'0' }}</h5>
+                <p class="card-text text-muted">Day Streak</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-microphone fa-2x text-info mb-2"></i>
+                <h5 class="card-title">{{ voice_entries|default:'0' }}</h5>
+                <p class="card-text text-muted">Voice Entries</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-chart-line fa-2x text-success mb-2"></i>
+                <h5 class="card-title">{{ avg_mood|default:'0' }}</h5>
+                <p class="card-text text-muted">Avg Mood</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters and Search -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="date_from" class="form-label">From Date</label>
+                        <input type="date" class="form-control" id="date_from" name="date_from" 
+                               value="{{ request.GET.date_from }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="date_to" class="form-label">To Date</label>
+                        <input type="date" class="form-control" id="date_to" name="date_to" 
+                               value="{{ request.GET.date_to }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="mood_filter" class="form-label">Mood</label>
+                        <select class="form-select" id="mood_filter" name="mood_filter">
+                            <option value="">All Moods</option>
+                            <option value="1" {% if request.GET.mood_filter == '1' %}selected{% endif %}>Very Low</option>
+                            <option value="2" {% if request.GET.mood_filter == '2' %}selected{% endif %}>Low</option>
+                            <option value="3" {% if request.GET.mood_filter == '3' %}selected{% endif %}>Neutral</option>
+                            <option value="4" {% if request.GET.mood_filter == '4' %}selected{% endif %}>Good</option>
+                            <option value="5" {% if request.GET.mood_filter == '5' %}selected{% endif %}>Very Good</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="fas fa-search me-1"></i>Filter
+                        </button>
+                        <a href="{% url 'journaling:dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-1"></i>Clear
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-title">
+                    <i class="fas fa-chart-pie me-2"></i>Quick Insights
+                </h6>
+                <div class="small">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Most Common Mood:</span>
+                        <span class="fw-bold">{{ most_common_mood|default:'N/A' }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Avg Symptom Level:</span>
+                        <span class="fw-bold">{{ avg_symptom_level|default:'N/A' }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Last Entry:</span>
+                        <span class="fw-bold">{{ last_entry_date|default:'Never' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Journal Entries -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Journal Entries
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if entries %}
+                    {% for entry in entries %}
+                    <div class="border rounded p-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h6 class="mb-1">
+                                    {% if entry.title %}
+                                        {{ entry.title }}
+                                    {% else %}
+                                        Entry from {{ entry.entry_date }}
+                                    {% endif %}
+                                </h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>{{ entry.entry_date }} at {{ entry.entry_time }}
+                                    {% if entry.entry_type == 'voice' %}
+                                        <span class="ms-3">
+                                            <i class="fas fa-microphone me-1"></i>Voice Entry
+                                        </span>
+                                    {% endif %}
+                                </small>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" 
+                                        data-bs-toggle="dropdown">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{% url 'journaling:view_entry' entry.id %}">
+                                        <i class="fas fa-eye me-2"></i>View
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{% url 'journaling:edit_entry' entry.id %}">
+                                        <i class="fas fa-edit me-2"></i>Edit
+                                    </a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="{% url 'journaling:delete_entry' entry.id %}">
+                                        <i class="fas fa-trash me-2"></i>Delete
+                                    </a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-2">
+                            {% if entry.mood_level %}
+                            <div class="col-md-3">
+                                <small class="text-muted">Mood:</small>
+                                <div>
+                                    <i class="fas fa-smile mood-indicator mood-{{ entry.mood_level }}"></i>
+                                    {{ entry.get_mood_level_display }}
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if entry.energy_level %}
+                            <div class="col-md-3">
+                                <small class="text-muted">Energy:</small>
+                                <div>
+                                    <i class="fas fa-battery-{{ entry.energy_level|add:'1' }} me-1"></i>
+                                    {{ entry.get_energy_level_display }}
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if entry.symptom_severity %}
+                            <div class="col-md-3">
+                                <small class="text-muted">Symptoms:</small>
+                                <div>
+                                    <span class="symptom-indicator symptom-{% if entry.symptom_severity <= 3 %}low{% elif entry.symptom_severity <= 7 %}medium{% else %}high{% endif %}"></span>
+                                    {{ entry.symptom_severity }}/10
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <p class="mb-2">{{ entry.content|truncatewords:30 }}</p>
+                        
+                        {% if entry.tags %}
+                        <div class="mb-2">
+                            {% for tag in entry.tags %}
+                            <span class="badge bg-secondary me-1">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        {% if entry.ai_summary %}
+                        <div class="ai-message">
+                            <small class="text-muted">
+                                <i class="fas fa-robot me-1"></i>AI Summary:
+                            </small>
+                            <p class="mb-0 small">{{ entry.ai_summary|truncatewords:20 }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    
+                    <!-- Pagination -->
+                    {% if is_paginated %}
+                    <nav aria-label="Journal entries pagination">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1">&laquo; First</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                                </li>
+                            {% endif %}
+                            
+                            <li class="page-item active">
+                                <span class="page-link">
+                                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                                </span>
+                            </li>
+                            
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-book fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No journal entries yet</h5>
+                        <p class="text-muted">Start your health journey by creating your first journal entry.</p>
+                        <a href="{% url 'journaling:new_entry' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Create First Entry
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

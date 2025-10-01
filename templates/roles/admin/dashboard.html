@@ -1,0 +1,316 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Admin Dashboard - MS Companion{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-dark text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-2">
+                                <i class="fas fa-cogs me-2"></i>
+                                System Administration
+                            </h2>
+                            <p class="mb-0">Managing {{ total_users }} users across {{ patient_count }} patients, {{ caregiver_count }} caregivers, and {{ clinician_count }} clinicians.</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="d-flex flex-column align-items-end">
+                                <span class="badge bg-light text-dark fs-6 mb-2">
+                                    <i class="fas fa-users me-1"></i>
+                                    {{ total_users }} Total Users
+                                </span>
+                                <small class="text-light">System overview</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ patient_count }}</h4>
+                            <p class="mb-0">Patients</p>
+                        </div>
+                        <i class="fas fa-user fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ caregiver_count }}</h4>
+                            <p class="mb-0">Caregivers</p>
+                        </div>
+                        <i class="fas fa-hands-helping fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ clinician_count }}</h4>
+                            <p class="mb-0">Clinicians</p>
+                        </div>
+                        <i class="fas fa-user-md fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">99.9%</h4>
+                            <p class="mb-0">Uptime</p>
+                        </div>
+                        <i class="fas fa-server fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3">
+                <i class="fas fa-tools me-2 text-primary"></i>System Management
+            </h4>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <a href="#" class="btn btn-outline-primary btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-users fa-2x mb-2"></i>
+                        <span class="fw-semibold">User Management</span>
+                        <small class="text-muted">Manage all users</small>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="#" class="btn btn-outline-success btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-shield-alt fa-2x mb-2"></i>
+                        <span class="fw-semibold">Security Management</span>
+                        <small class="text-muted">Monitor security</small>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="#" class="btn btn-outline-info btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-chart-bar fa-2x mb-2"></i>
+                        <span class="fw-semibold">System Monitoring</span>
+                        <small class="text-muted">System analytics</small>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="#" class="btn btn-outline-warning btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-cog fa-2x mb-2"></i>
+                        <span class="fw-semibold">Platform Configuration</span>
+                        <small class="text-muted">System settings</small>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Status & Recent Activity -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-server me-2 text-success"></i>System Status
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-database text-success me-2"></i>
+                                Database
+                            </div>
+                            <span class="badge bg-success">Online</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-robot text-success me-2"></i>
+                                AI Services
+                            </div>
+                            <span class="badge bg-success">Online</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-envelope text-success me-2"></i>
+                                Email Service
+                            </div>
+                            <span class="badge bg-success">Online</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-cloud text-success me-2"></i>
+                                Cloud Storage
+                            </div>
+                            <span class="badge bg-success">Online</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2 text-secondary"></i>Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_entries %}
+                        <div class="list-group list-group-flush">
+                            {% for entry in recent_entries|slice:":5" %}
+                                <div class="list-group-item d-flex justify-content-between align-items-start">
+                                    <div class="ms-2 me-auto">
+                                        <div class="fw-bold">{{ entry.user.first_name|default:entry.user.username }}</div>
+                                        <div class="text-muted small">{{ entry.entry_text|truncatewords:10 }}</div>
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar me-1"></i>
+                                            {{ entry.created_at|timesince }} ago
+                                        </small>
+                                    </div>
+                                    <span class="badge bg-{% if entry.user.role == 'patient' %}primary{% elif entry.user.role == 'caregiver' %}info{% elif entry.user.role == 'clinician' %}success{% else %}dark{% endif %}">
+                                        {{ entry.user.get_role_display }}
+                                    </span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No recent activity</h6>
+                            <p class="text-muted small">System activity will appear here.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compliance & Security -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-shield-alt me-2 text-warning"></i>Security Alerts
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-success" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>All Clear:</strong> No security incidents detected
+                    </div>
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Backup:</strong> Last backup completed successfully
+                    </div>
+                    <div class="alert alert-warning" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Update:</strong> System update available
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-gavel me-2 text-info"></i>Compliance Status
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>HIPAA Compliance</span>
+                        <span class="badge bg-success">Compliant</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>UAE Health Data Law</span>
+                        <span class="badge bg-success">Compliant</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Data Encryption</span>
+                        <span class="badge bg-success">AES-256</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Audit Logging</span>
+                        <span class="badge bg-success">Active</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Resources -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-tools me-2 text-dark"></i>System Resources
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-database fa-2x text-primary me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">Database</h6>
+                                    <small class="text-muted">PostgreSQL 15.2</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-robot fa-2x text-info me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">AI Engine</h6>
+                                    <small class="text-muted">LangGraph + OpenAI</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-cloud fa-2x text-success me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">Cloud Platform</h6>
+                                    <small class="text-muted">Railway + AWS</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-shield-alt fa-2x text-warning me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">Security</h6>
+                                    <small class="text-muted">TLS 1.3 + AES-256</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

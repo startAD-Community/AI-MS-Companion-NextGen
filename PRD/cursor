@@ -1,0 +1,211 @@
+{
+  "project": "AI‑Powered MS Companion",
+  "description": "This file provides instructions and task tracking for the Cursor agent.  It maps each major module of the project to its PRD and defines actionable tasks with statuses and due dates.  Update this file regularly to reflect progress and to ensure that all requirements are implemented.",
+  "docs": {
+    "main": "main_prd.md",
+    "authentication": "authentication_prd.md",
+    "journaling": "journaling_prd.md",
+    "ai_companion": "ai_companion_prd.md",
+    "data": "data_prd.md",
+    "mapping": "prd_mapping.md",
+    "roles": {
+      "patient": {
+        "main": "roles/patient_prd.md",
+        "features": {
+          "dashboard": "roles/patient/features/dashboard_prd.md",
+          "journaling": "roles/patient/features/journaling_prd.md",
+          "ai_companion": "roles/patient/features/ai_companion_prd.md",
+          "medication_management": "roles/patient/features/medication_management_prd.md"
+        }
+      },
+      "caregiver": {
+        "main": "roles/caregiver_prd.md",
+        "features": {
+          "patient_monitoring": "roles/caregiver/features/patient_monitoring_prd.md",
+          "care_coordination": "roles/caregiver/features/care_coordination_prd.md"
+        }
+      },
+      "clinician": {
+        "main": "roles/clinician_prd.md",
+        "features": {
+          "patient_management": "roles/clinician/features/patient_management_prd.md",
+          "clinical_analytics": "roles/clinician/features/clinical_analytics_prd.md"
+        }
+      },
+      "admin": {
+        "main": "roles/admin_prd.md",
+        "features": {
+          "system_administration": "roles/admin/features/system_administration_prd.md",
+          "compliance_management": "roles/admin/features/compliance_management_prd.md"
+        }
+      },
+      "mapping": "roles/role_mapping.md"
+    }
+  },
+  "tasks": [
+    {
+      "id": "auth-setup",
+      "title": "Build authentication & profile module",
+      "description": "Implement sign‑up, email verification, login, password reset and basic profile management according to authentication_prd.md.  Use Django built‑ins for quick wins and follow security/compliance guidelines.",
+      "prd": "authentication_prd.md",
+      "status": "pending",
+      "due_date": "2025-12-01"
+    },
+    {
+      "id": "journal-mvp",
+      "title": "Develop journaling & logging MVP",
+      "description": "Create text and voice journaling with symptom categories, severity sliders, AI summarisation and basic charts as described in journaling_prd.md.",
+      "prd": "journaling_prd.md",
+      "status": "pending",
+      "due_date": "2025-12-15"
+    },
+    {
+      "id": "ai-chat-mvp",
+      "title": "Implement AI chat and nudges MVP",
+      "description": "Build a single‑agent conversational interface using retrieval‑augmented generation, integrate journaling summaries, and send daily motivational messages.  Refer to ai_companion_prd.md.",
+      "prd": "ai_companion_prd.md",
+      "status": "pending",
+      "due_date": "2025-12-20"
+    },
+    {
+      "id": "data-sec",
+      "title": "Set up data storage & compliance",
+      "description": "Configure databases, encryption (AES‑256 at rest, TLS 1.3 in transit), consent management and retention policies according to data_prd.md.",
+      "prd": "data_prd.md",
+      "status": "pending",
+      "due_date": "2025-11-30"
+    },
+    {
+      "id": "mapping-review",
+      "title": "Review PRD mapping",
+      "description": "Use prd_mapping.md to ensure all features are covered.  Update this .cursor file and mapping when new features or modules are added.",
+      "prd": "prd_mapping.md",
+      "status": "pending",
+      "due_date": "2025-10-31"
+    },
+    {
+      "id": "patient-dashboard",
+      "title": "Build Patient Dashboard & Core Features",
+      "description": "Implement patient-specific dashboard with journaling, symptom tracking, AI companion, and health management features according to roles/patient_prd.md.",
+      "prd": "roles/patient_prd.md",
+      "status": "in-progress",
+      "due_date": "2025-12-10"
+    },
+    {
+      "id": "caregiver-portal",
+      "title": "Develop Caregiver Portal",
+      "description": "Create caregiver-specific interface for patient monitoring, care coordination, and support resources according to roles/caregiver_prd.md.",
+      "prd": "roles/caregiver_prd.md",
+      "status": "pending",
+      "due_date": "2025-12-20"
+    },
+    {
+      "id": "clinician-portal",
+      "title": "Build Clinician Portal",
+      "description": "Implement clinician interface for patient management, clinical data analysis, and treatment planning according to roles/clinician_prd.md.",
+      "prd": "roles/clinician_prd.md",
+      "status": "pending",
+      "due_date": "2025-12-25"
+    },
+    {
+      "id": "admin-panel",
+      "title": "Create Admin Panel",
+      "description": "Build administrative interface for system management, compliance monitoring, and user support according to roles/admin_prd.md.",
+      "prd": "roles/admin_prd.md",
+      "status": "pending",
+      "due_date": "2025-12-30"
+    },
+    {
+      "id": "patient-dashboard-feature",
+      "title": "Implement Patient Dashboard Feature",
+      "description": "Build personalized dashboard with health overview, quick actions, AI insights, and recent entries according to roles/patient/features/dashboard_prd.md.",
+      "prd": "roles/patient/features/dashboard_prd.md",
+      "status": "completed",
+      "due_date": "2025-12-10"
+    },
+    {
+      "id": "patient-journaling-feature",
+      "title": "Implement Patient Journaling Feature",
+      "description": "Build comprehensive journaling system with text/voice entries, symptom tracking, and AI analysis according to roles/patient/features/journaling_prd.md.",
+      "prd": "roles/patient/features/journaling_prd.md",
+      "status": "in-progress",
+      "due_date": "2025-12-15"
+    },
+    {
+      "id": "patient-ai-companion-feature",
+      "title": "Implement Patient AI Companion Feature",
+      "description": "Build empathetic AI companion with 24/7 chat support, health education, and personalized insights according to roles/patient/features/ai_companion_prd.md.",
+      "prd": "roles/patient/features/ai_companion_prd.md",
+      "status": "pending",
+      "due_date": "2025-12-20"
+    },
+    {
+      "id": "patient-medication-feature",
+      "title": "Implement Patient Medication Management Feature",
+      "description": "Build medication tracking system with reminders, adherence monitoring, and side effect logging according to roles/patient/features/medication_management_prd.md.",
+      "prd": "roles/patient/features/medication_management_prd.md",
+      "status": "pending",
+      "due_date": "2025-12-25"
+    },
+    {
+      "id": "caregiver-monitoring-feature",
+      "title": "Implement Caregiver Patient Monitoring Feature",
+      "description": "Build real-time patient monitoring with alerts, health status tracking, and communication tools according to roles/caregiver/features/patient_monitoring_prd.md.",
+      "prd": "roles/caregiver/features/patient_monitoring_prd.md",
+      "status": "pending",
+      "due_date": "2025-12-22"
+    },
+    {
+      "id": "caregiver-coordination-feature",
+      "title": "Implement Caregiver Care Coordination Feature",
+      "description": "Build care coordination system with team management, task tracking, and provider communication according to roles/caregiver/features/care_coordination_prd.md.",
+      "prd": "roles/caregiver/features/care_coordination_prd.md",
+      "status": "pending",
+      "due_date": "2025-12-28"
+    },
+    {
+      "id": "clinician-management-feature",
+      "title": "Implement Clinician Patient Management Feature",
+      "description": "Build patient management system with roster, health data review, and treatment planning according to roles/clinician/features/patient_management_prd.md.",
+      "prd": "roles/clinician/features/patient_management_prd.md",
+      "status": "pending",
+      "due_date": "2025-12-26"
+    },
+    {
+      "id": "clinician-analytics-feature",
+      "title": "Implement Clinician Clinical Analytics Feature",
+      "description": "Build clinical analytics system with symptom trends, treatment effectiveness, and population health metrics according to roles/clinician/features/clinical_analytics_prd.md.",
+      "prd": "roles/clinician/features/clinical_analytics_prd.md",
+      "status": "pending",
+      "due_date": "2025-12-30"
+    },
+    {
+      "id": "admin-system-feature",
+      "title": "Implement Admin System Administration Feature",
+      "description": "Build system administration interface with user management, monitoring, and security controls according to roles/admin/features/system_administration_prd.md.",
+      "prd": "roles/admin/features/system_administration_prd.md",
+      "status": "pending",
+      "due_date": "2025-12-31"
+    },
+    {
+      "id": "admin-compliance-feature",
+      "title": "Implement Admin Compliance Management Feature",
+      "description": "Build compliance management system with regulatory monitoring, data protection, and audit reporting according to roles/admin/features/compliance_management_prd.md.",
+      "prd": "roles/admin/features/compliance_management_prd.md",
+      "status": "pending",
+      "due_date": "2026-01-05"
+    }
+  ],
+  "instructions": [
+    "Follow the 4-step development workflow: 1) Plan, 2) Build & Analyze, 3) Test, 4) Debug & Iterate",
+    "Before starting any task, read the associated PRD and feature PRDs to understand requirements, user stories and acceptance criteria.",
+    "Always test the build against PRD requirements and ensure feature alignment with role-specific needs.",
+    "After completing a task, update its status in this file (e.g., from 'pending' to 'in-progress' or 'done') and add any comments about what worked or what is missing.",
+    "If you encounter missing information or new requirements during implementation, update the relevant PRD and add a new task or subtask.",
+    "Periodically review the mapping in prd_mapping.md and role_mapping.md to ensure all modules remain aligned with the main PRD vision and roadmap.",
+    "Test all role-based templates and features to ensure they match their respective PRD requirements.",
+    "Keep data privacy and compliance considerations in mind for every task; consult data_prd.md when in doubt.",
+    "Always verify that implemented features work correctly and provide the expected user experience for each role."
+  ],
+  "last_updated": "2025-10-01"
+}

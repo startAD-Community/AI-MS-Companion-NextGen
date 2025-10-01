@@ -1,0 +1,487 @@
+{% extends 'base/base.html' %}
+
+{% block title %}AI Companion Chat - MS Companion{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-container {
+        height: 70vh;
+        overflow-y: auto;
+        border: 1px solid #dee2e6;
+        border-radius: 12px;
+        background: #f8f9fa;
+    }
+    
+    .message {
+        margin-bottom: 1rem;
+        animation: fadeIn 0.3s ease-in;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .user-message {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        color: white;
+        padding: 12px 16px;
+        border-radius: 18px 18px 4px 18px;
+        margin-left: 20%;
+        box-shadow: 0 2px 8px rgba(0,123,255,0.3);
+    }
+    
+    .ai-message {
+        background: white;
+        color: #333;
+        padding: 12px 16px;
+        border-radius: 18px 18px 18px 4px;
+        margin-right: 20%;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border-left: 4px solid #28a745;
+    }
+    
+    .typing-indicator {
+        display: none;
+        background: white;
+        padding: 12px 16px;
+        border-radius: 18px 18px 18px 4px;
+        margin-right: 20%;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .typing-dots {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #6c757d;
+        animation: typing 1.4s infinite ease-in-out;
+    }
+    
+    .typing-dots:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dots:nth-child(2) { animation-delay: -0.16s; }
+    
+    @keyframes typing {
+        0%, 80%, 100% { transform: scale(0); }
+        40% { transform: scale(1); }
+    }
+    
+    .chat-input {
+        border-radius: 25px;
+        border: 2px solid #dee2e6;
+        padding: 12px 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .chat-input:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+    }
+    
+    .send-btn {
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 1rem;
+    }
+    
+    .quick-action-btn {
+        background: #e9ecef;
+        border: 1px solid #dee2e6;
+        border-radius: 20px;
+        padding: 6px 12px;
+        font-size: 0.875rem;
+        color: #495057;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .quick-action-btn:hover {
+        background: #007bff;
+        color: white;
+        border-color: #007bff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h2">
+                <i class="fas fa-robot me-2"></i>AI Companion
+            </h1>
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="fas fa-cog me-1"></i>Settings
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#" id="clearChat">
+                        <i class="fas fa-trash me-2"></i>Clear Chat
+                    </a></li>
+                    <li><a class="dropdown-item" href="#" id="exportChat">
+                        <i class="fas fa-download me-2"></i>Export Chat
+                    </a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="#" id="aiSettings">
+                        <i class="fas fa-cog me-2"></i>AI Settings
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-comments me-2"></i>Chat with Your AI Companion
+                </h5>
+                <small class="text-muted">Your AI companion is here to help with MS-related questions, motivation, and support.</small>
+            </div>
+            <div class="card-body p-0">
+                <!-- Quick Actions -->
+                <div class="p-3 border-bottom">
+                    <div class="quick-actions">
+                        <a href="#" class="quick-action-btn" data-message="How are you feeling today?">
+                            <i class="fas fa-heart me-1"></i>How are you feeling?
+                        </a>
+                        <a href="#" class="quick-action-btn" data-message="Tell me about MS symptoms">
+                            <i class="fas fa-heartbeat me-1"></i>MS Symptoms
+                        </a>
+                        <a href="#" class="quick-action-btn" data-message="Give me some motivation">
+                            <i class="fas fa-lightbulb me-1"></i>Motivation
+                        </a>
+                        <a href="#" class="quick-action-btn" data-message="What exercises can I do?">
+                            <i class="fas fa-dumbbell me-1"></i>Exercises
+                        </a>
+                        <a href="#" class="quick-action-btn" data-message="Tell me about treatments">
+                            <i class="fas fa-pills me-1"></i>Treatments
+                        </a>
+                        <a href="#" class="quick-action-btn" data-message="Help me with my journal">
+                            <i class="fas fa-book me-1"></i>Journal Help
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Chat Messages -->
+                <div class="chat-container p-3" id="chatMessages">
+                    {% if messages %}
+                        {% for message in messages %}
+                        <div class="message">
+                            {% if message.message_type == 'user' %}
+                                <div class="user-message">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            {{ message.content }}
+                                        </div>
+                                        <small class="ms-2 opacity-75">
+                                            {{ message.created_at|date:"H:i" }}
+                                        </small>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="ai-message">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <i class="fas fa-robot me-2 text-success"></i>
+                                                <strong>AI Companion</strong>
+                                            </div>
+                                            {{ message.content|linebreaks }}
+                                        </div>
+                                        <div class="ms-2">
+                                            <small class="text-muted">{{ message.created_at|date:"H:i" }}</small>
+                                            {% if message.user_rating %}
+                                                <div class="mt-1">
+                                                    {% for i in "12345" %}
+                                                        <i class="fas fa-star {% if forloop.counter <= message.user_rating %}text-warning{% else %}text-muted{% endif %}"></i>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-robot fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Welcome to your AI Companion!</h5>
+                            <p class="text-muted">I'm here to help you with MS-related questions, provide motivation, and support your health journey.</p>
+                            <p class="text-muted">Start by asking me anything or use the quick actions above!</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Typing Indicator -->
+                <div class="typing-indicator p-3" id="typingIndicator">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-robot me-2 text-success"></i>
+                        <strong>AI Companion</strong>
+                        <div class="ms-2">
+                            <span class="typing-dots"></span>
+                            <span class="typing-dots"></span>
+                            <span class="typing-dots"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Chat Input -->
+                <div class="p-3 border-top">
+                    <form id="chatForm" class="d-flex">
+                        {% csrf_token %}
+                        <input type="text" class="form-control chat-input me-2" id="messageInput" 
+                               placeholder="Type your message here..." autocomplete="off" required>
+                        <button type="submit" class="btn btn-primary send-btn" id="sendBtn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                    <div class="mt-2">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Press Enter to send, Shift+Enter for new line
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- AI Insights -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>AI Insights
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="ai-message">
+                    <p class="mb-0 small">
+                        Based on your recent journal entries, I notice you've been tracking your symptoms regularly. 
+                        Keep up the great work! Remember to stay hydrated and get enough rest.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Tips -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-tips me-2"></i>Quick Tips
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="small">
+                    <div class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Regular exercise can help manage MS symptoms
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Stress management is crucial for MS patients
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Keep a consistent sleep schedule
+                    </div>
+                    <div class="mb-0">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Stay connected with your healthcare team
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Topics -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-history me-2"></i>Recent Topics
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="small">
+                    <div class="mb-2">
+                        <a href="#" class="text-decoration-none" data-message="Tell me about fatigue management">
+                            <i class="fas fa-tired me-1"></i>Fatigue Management
+                        </a>
+                    </div>
+                    <div class="mb-2">
+                        <a href="#" class="text-decoration-none" data-message="What are the best exercises for MS?">
+                            <i class="fas fa-dumbbell me-1"></i>MS Exercises
+                        </a>
+                    </div>
+                    <div class="mb-2">
+                        <a href="#" class="text-decoration-none" data-message="How to manage stress with MS?">
+                            <i class="fas fa-spa me-1"></i>Stress Management
+                        </a>
+                    </div>
+                    <div class="mb-0">
+                        <a href="#" class="text-decoration-none" data-message="Tell me about MS medications">
+                            <i class="fas fa-pills me-1"></i>MS Medications
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chatForm = document.getElementById('chatForm');
+    const messageInput = document.getElementById('messageInput');
+    const chatMessages = document.getElementById('chatMessages');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const sendBtn = document.getElementById('sendBtn');
+    
+    // Auto-scroll to bottom
+    function scrollToBottom() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    // Show typing indicator
+    function showTyping() {
+        typingIndicator.style.display = 'block';
+        scrollToBottom();
+    }
+    
+    // Hide typing indicator
+    function hideTyping() {
+        typingIndicator.style.display = 'none';
+    }
+    
+    // Add message to chat
+    function addMessage(content, isUser = true) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message';
+        
+        const time = new Date().toLocaleTimeString('en-US', { 
+            hour: '2-digit', 
+            minute: '2-digit',
+            hour12: false 
+        });
+        
+        if (isUser) {
+            messageDiv.innerHTML = `
+                <div class="user-message">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">${content}</div>
+                        <small class="ms-2 opacity-75">${time}</small>
+                    </div>
+                </div>
+            `;
+        } else {
+            messageDiv.innerHTML = `
+                <div class="ai-message">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-robot me-2 text-success"></i>
+                                <strong>AI Companion</strong>
+                            </div>
+                            ${content.replace(/\n/g, '<br>')}
+                        </div>
+                        <small class="ms-2 text-muted">${time}</small>
+                    </div>
+                </div>
+            `;
+        }
+        
+        chatMessages.appendChild(messageDiv);
+        scrollToBottom();
+    }
+    
+    // Handle form submission
+    chatForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const message = messageInput.value.trim();
+        if (!message) return;
+        
+        // Add user message
+        addMessage(message, true);
+        
+        // Clear input and disable send button
+        messageInput.value = '';
+        sendBtn.disabled = true;
+        
+        // Show typing indicator
+        showTyping();
+        
+        // Send message to server
+        fetch('{% url "ai_companion:send_message" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({
+                message: message
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideTyping();
+            sendBtn.disabled = false;
+            
+            if (data.success) {
+                addMessage(data.response, false);
+            } else {
+                addMessage('Sorry, I encountered an error. Please try again.', false);
+            }
+        })
+        .catch(error => {
+            hideTyping();
+            sendBtn.disabled = false;
+            addMessage('Sorry, I encountered an error. Please try again.', false);
+            console.error('Error:', error);
+        });
+    });
+    
+    // Handle quick action buttons
+    document.querySelectorAll('.quick-action-btn, .recent-topic').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const message = this.getAttribute('data-message');
+            if (message) {
+                messageInput.value = message;
+                messageInput.focus();
+            }
+        });
+    });
+    
+    // Handle Enter key (Shift+Enter for new line)
+    messageInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            chatForm.dispatchEvent(new Event('submit'));
+        }
+    });
+    
+    // Auto-focus input
+    messageInput.focus();
+    
+    // Scroll to bottom on load
+    scrollToBottom();
+});
+</script>
+{% endblock %}

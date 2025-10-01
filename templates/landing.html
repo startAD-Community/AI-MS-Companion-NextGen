@@ -1,0 +1,525 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}AI-Powered MS Companion - Your Personal Health Assistant{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 120px 0;
+        position: relative;
+        overflow: hidden;
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+    }
+    
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><radialGradient id="a" cx="50%" cy="50%"><stop offset="0%" stop-color="%23ffffff" stop-opacity="0.1"/><stop offset="100%" stop-color="%23ffffff" stop-opacity="0"/></radialGradient></defs><circle cx="200" cy="200" r="100" fill="url(%23a)"/><circle cx="800" cy="300" r="150" fill="url(%23a)"/><circle cx="400" cy="700" r="120" fill="url(%23a)"/></svg>');
+        opacity: 0.3;
+    }
+    
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+    
+    .feature-tabs {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+        overflow: hidden;
+        margin-top: -80px;
+        position: relative;
+        z-index: 3;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+    
+    .tab-nav {
+        background: #f8f9fa;
+        border-bottom: 1px solid #e9ecef;
+        display: flex;
+        flex-wrap: wrap;
+    }
+    
+    .tab-nav .nav-link {
+        flex: 1;
+        text-align: center;
+        padding: 20px 15px;
+        border: none;
+        background: transparent;
+        color: #6c757d;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+    
+    .tab-nav .nav-link.active {
+        background: white;
+        color: var(--primary-color);
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .tab-nav .nav-link:hover {
+        color: var(--primary-color);
+        background: rgba(102, 126, 234, 0.1);
+    }
+    
+    .tab-content {
+        padding: 60px 40px;
+    }
+    
+    .feature-card {
+        text-align: center;
+        padding: 30px 20px;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 20px;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+    }
+    
+    .stats-section {
+        background: #f8f9fa;
+        padding: 80px 0;
+    }
+    
+    .stat-item {
+        text-align: center;
+        padding: 20px;
+    }
+    
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        display: block;
+    }
+    
+    .cta-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 80px 0;
+        text-align: center;
+    }
+    
+    .cta-buttons {
+        margin-top: 30px;
+    }
+    
+    .cta-buttons .btn {
+        margin: 0 10px;
+        padding: 15px 30px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 50px;
+        min-width: 180px;
+    }
+    
+    .testimonial-section {
+        padding: 80px 0;
+        background: white;
+    }
+    
+    .testimonial-card {
+        background: #f8f9fa;
+        padding: 40px;
+        border-radius: 15px;
+        text-align: center;
+        margin: 20px 0;
+    }
+    
+    .testimonial-text {
+        font-size: 1.2rem;
+        font-style: italic;
+        margin-bottom: 20px;
+        color: #495057;
+    }
+    
+    .testimonial-author {
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+    
+    @media (max-width: 768px) {
+        .hero-section {
+            padding: 60px 0;
+        }
+        
+        .tab-nav {
+            flex-direction: column;
+        }
+        
+        .tab-nav .nav-link {
+            flex: none;
+        }
+        
+        .cta-buttons .btn {
+            display: block;
+            margin: 10px auto;
+            width: 100%;
+            max-width: 300px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-content text-center">
+            <div class="mb-4">
+                <span class="badge bg-light text-primary px-3 py-2 rounded-pill fw-semibold">
+                    <i class="fas fa-rocket me-2"></i>MVP - Early Access
+                </span>
+            </div>
+            <h1 class="display-4 fw-bold mb-4">
+                AI-Powered MS Companion
+            </h1>
+            <p class="lead mb-4">
+                A comprehensive platform for Multiple Sclerosis management with intelligent tracking, 
+                AI support, and care coordination tools.
+            </p>
+            <div class="cta-buttons">
+                <a href="{% url 'register' %}" class="btn btn-light btn-lg">
+                    <i class="fas fa-user-plus me-2"></i>Join Early Access
+                </a>
+                <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Feature Tabs Section -->
+<section class="feature-tabs">
+    <div class="container">
+        <div class="tab-nav nav nav-tabs" id="featureTabs" role="tablist">
+            <button class="nav-link active" id="patients-tab" data-bs-toggle="tab" data-bs-target="#patients" type="button" role="tab">
+                <i class="fas fa-user me-2"></i>For Patients
+            </button>
+            <button class="nav-link" id="caregivers-tab" data-bs-toggle="tab" data-bs-target="#caregivers" type="button" role="tab">
+                <i class="fas fa-heart me-2"></i>For Caregivers
+            </button>
+            <button class="nav-link" id="clinicians-tab" data-bs-toggle="tab" data-bs-target="#clinicians" type="button" role="tab">
+                <i class="fas fa-stethoscope me-2"></i>For Clinicians
+            </button>
+            <button class="nav-link" id="organizations-tab" data-bs-toggle="tab" data-bs-target="#organizations" type="button" role="tab">
+                <i class="fas fa-building me-2"></i>For Organizations
+            </button>
+        </div>
+        
+        <div class="tab-content" id="featureTabsContent">
+            <!-- Patients Tab -->
+            <div class="tab-pane fade show active" id="patients" role="tabpanel">
+                <div class="row">
+                    <div class="col-12 text-center mb-5">
+                        <h2 class="h1 mb-3">Empowering MS Patients</h2>
+                        <p class="lead">Take control of your health journey with our comprehensive MS management platform</p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-book-medical"></i>
+                            </div>
+                            <h4>Symptom Tracking</h4>
+                            <p>Log daily symptoms, mood, and energy levels with AI-powered insights and pattern recognition.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <h4>AI Companion</h4>
+                            <p>24/7 empathetic AI support, personalized health education, and motivational guidance.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-pills"></i>
+                            </div>
+                            <h4>Medication Management</h4>
+                            <p>Track medications, set reminders, monitor side effects, and share data with your healthcare team.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Caregivers Tab -->
+            <div class="tab-pane fade" id="caregivers" role="tabpanel">
+                <div class="row">
+                    <div class="col-12 text-center mb-5">
+                        <h2 class="h1 mb-3">Supporting Caregivers</h2>
+                        <p class="lead">Stay connected and provide the best care for your loved ones with MS</p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-heartbeat"></i>
+                            </div>
+                            <h4>Patient Monitoring</h4>
+                            <p>Real-time health status tracking, alerts for concerning symptoms, and medication adherence monitoring.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h4>Care Coordination</h4>
+                            <p>Manage care teams, coordinate with healthcare providers, and track treatment plans.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-comments"></i>
+                            </div>
+                            <h4>Communication Hub</h4>
+                            <p>Secure messaging with patients and healthcare providers, plus access to support resources.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Clinicians Tab -->
+            <div class="tab-pane fade" id="clinicians" role="tabpanel">
+                <div class="row">
+                    <div class="col-12 text-center mb-5">
+                        <h2 class="h1 mb-3">Clinical Excellence</h2>
+                        <p class="lead">Enhance patient care with comprehensive clinical tools and data-driven insights</p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-user-md"></i>
+                            </div>
+                            <h4>Patient Management</h4>
+                            <p>Comprehensive patient roster, health data review, and treatment planning tools.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <h4>Clinical Analytics</h4>
+                            <p>Advanced analytics for symptom trends, treatment effectiveness, and population health insights.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-prescription"></i>
+                            </div>
+                            <h4>Treatment Planning</h4>
+                            <p>Create and modify treatment plans, track outcomes, and coordinate with care teams.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Organizations Tab -->
+            <div class="tab-pane fade" id="organizations" role="tabpanel">
+                <div class="row">
+                    <div class="col-12 text-center mb-5">
+                        <h2 class="h1 mb-3">Healthcare Organizations</h2>
+                        <p class="lead">Comprehensive platform management and compliance monitoring for healthcare institutions</p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <h4>System Administration</h4>
+                            <p>User management, system monitoring, security controls, and platform configuration.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <h4>Compliance Management</h4>
+                            <p>HIPAA compliance monitoring, data protection, audit reporting, and regulatory adherence.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <h4>Analytics & Reporting</h4>
+                            <p>Comprehensive reporting, user analytics, and system performance monitoring.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Platform Features Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2 class="h1 mb-3">Platform Capabilities</h2>
+                <p class="lead">Built with modern technology and healthcare standards</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-3 col-sm-6">
+                <div class="stat-item">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h5>HIPAA Compliant</h5>
+                    <p class="text-muted">Enterprise-grade security and data protection</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stat-item">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h5>AI-Powered</h5>
+                    <p class="text-muted">Intelligent insights and personalized support</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stat-item">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h5>Mobile-First</h5>
+                    <p class="text-muted">Responsive design for all devices</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stat-item">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h5>Multi-Role</h5>
+                    <p class="text-muted">Patients, caregivers, clinicians, and admins</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Technology Stack Section -->
+<section class="testimonial-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2 class="h1 mb-3">Built with Modern Technology</h2>
+                <p class="lead">Leveraging cutting-edge tools for healthcare innovation</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <div class="feature-icon mb-3">
+                        <i class="fab fa-python"></i>
+                    </div>
+                    <h5>Django & Python</h5>
+                    <p class="text-muted">Robust backend with Django REST Framework for scalable API development</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h5>AI & LangChain</h5>
+                    <p class="text-muted">Advanced AI integration with LangGraph for intelligent health assistance</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h5>Secure Data</h5>
+                    <p class="text-muted">AES-256 encryption, HIPAA compliance, and 25-year data retention</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <h2 class="h1 mb-4">Ready to Experience the Future of MS Care?</h2>
+        <p class="lead mb-4">Join our early access program and help shape the future of Multiple Sclerosis management</p>
+        <div class="cta-buttons">
+            <a href="{% url 'register' %}" class="btn btn-light btn-lg">
+                <i class="fas fa-rocket me-2"></i>Join Early Access
+            </a>
+            <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg">
+                <i class="fas fa-sign-in-alt me-2"></i>Sign In
+            </a>
+        </div>
+        <div class="mt-4">
+            <small class="text-light opacity-75">
+                <i class="fas fa-info-circle me-1"></i>
+                Currently in MVP phase - Your feedback helps us improve
+            </small>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize Bootstrap tabs
+    var triggerTabList = [].slice.call(document.querySelectorAll('#featureTabs button'))
+    triggerTabList.forEach(function (triggerEl) {
+        var tabTrigger = new bootstrap.Tab(triggerEl)
+        
+        triggerEl.addEventListener('click', function (event) {
+            event.preventDefault()
+            tabTrigger.show()
+        })
+    })
+</script>
+{% endblock %}
