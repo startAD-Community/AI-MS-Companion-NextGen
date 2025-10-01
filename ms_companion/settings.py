@@ -20,7 +20,40 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-616v=#$bos=#v#4q&n(tvy(4hy
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
 
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1,0.0.0.0,*.railway.app,*.up.railway.app,healthcheck.railway.app').split(',')
+# Parse ALLOWED_HOSTS from environment variable
+ALLOWED_HOSTS_STR = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1,0.0.0.0,*.railway.app,*.up.railway.app,healthcheck.railway.app,nextgen-production1.up.railway.app')
+ALLOWED_HOSTS = [host.strip() for host in ALLOWED_HOSTS_STR.split(',') if host.strip()]
+
+# Add Railway-specific domains if we're in production
+if os.getenv('ENVIRONMENT') == 'production' or os.getenv('RAILWAY_PUBLIC_DOMAIN'):
+    # Add the specific Railway domain if it exists
+    railway_domain = os.getenv('RAILWAY_PUBLIC_DOMAIN')
+    if railway_domain and railway_domain not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(railway_domain)
+    
+    # Add common Railway patterns
+    railway_patterns = [
+        '*.railway.app',
+        '*.up.railway.app', 
+        'healthcheck.railway.app',
+        'railway.app'
+    ]
+    for pattern in railway_patterns:
+        if pattern not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(pattern)
+
+# Fallback: If we're on Railway but no specific domain is set, allow all Railway domains
+if os.getenv('RAILWAY_ENVIRONMENT') or 'railway' in os.getenv('HOSTNAME', '').lower():
+    if '*.railway.app' not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append('*.railway.app')
+    if '*.up.railway.app' not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append('*.up.railway.app')
+
+# Debug: Print ALLOWED_HOSTS in production for troubleshooting
+if os.getenv('ENVIRONMENT') == 'production':
+    print(f"DEBUG: ALLOWED_HOSTS = {ALLOWED_HOSTS}")
+    print(f"DEBUG: RAILWAY_PUBLIC_DOMAIN = {os.getenv('RAILWAY_PUBLIC_DOMAIN')}")
+    print(f"DEBUG: HOSTNAME = {os.getenv('HOSTNAME')}")
 
 # Application definition
 INSTALLED_APPS = [

@@ -13,7 +13,7 @@ SECRET_KEY=your-super-secret-key-here-32-characters-minimum
 ENCRYPTION_KEY=your-32-character-encryption-key-here
 
 # Hosts
-ALLOWED_HOSTS=*.railway.app,*.up.railway.app,healthcheck.railway.app,yourdomain.com,localhost,127.0.0.1
+ALLOWED_HOSTS=*.railway.app,*.up.railway.app,healthcheck.railway.app,nextgen-production1.up.railway.app,yourdomain.com,localhost,127.0.0.1
 
 # Database (Railway provides DATABASE_URL automatically)
 # DATABASE_URL=postgresql://user:password@host:port/database
