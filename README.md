@@ -197,21 +197,6 @@ MS Companion is a revolutionary digital health platform designed specifically fo
 
 ---
 
-## 🌟 **Success Stories**
-
-> *"MS Companion has transformed how I manage my MS. The AI assistant helps me understand my symptoms better, and the community support is incredible."*
-> 
-> **— Sarah M., MS Patient**
-
-> *"As a neurologist, having access to my patients' daily health data has improved our treatment decisions significantly."*
-> 
-> **— Dr. Michael Chen, Neurologist**
-
-> *"The caregiver features help me stay connected to my husband's health journey and coordinate with his care team."*
-> 
-> **— Jennifer L., Caregiver**
-
----
 
 ## 🔮 **What's Coming Next**
 
