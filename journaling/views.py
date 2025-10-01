@@ -11,7 +11,7 @@ from django.core.paginator import Paginator
 from django.db.models import Avg, Count
 from django.db import models
 from django.utils import timezone
-from .models import JournalEntry, SymptomCategory
+from .models import JournalEntry, SymptomCategory, Medication, MedicationLog
 import json
 
 
@@ -504,3 +504,316 @@ def analytics(request):
     }
     
     return render(request, 'journaling/analytics.html', context)
+
+
+# Medication Management Views
+
+@login_required
+def medication_dashboard(request):
+    """Medication dashboard showing current medications and recent logs."""
+    # Get active medications
+    medications = Medication.objects.filter(user=request.user, is_active=True).order_by('-created_at')
+    
+    # Get today's dose status for each medication
+    for medication in medications:
+        medication.dose_status = medication.get_today_dose_status()
+    
+    # Get recent logs for all medications
+    recent_logs = MedicationLog.objects.filter(
+        user=request.user
+    ).order_by('-actual_time')[:10]
+    
+    # Get today's scheduled doses (simplified for now)
+    today = timezone.now().date()
+    today_logs = MedicationLog.objects.filter(
+        user=request.user,
+        actual_time__date=today
+    ).order_by('-actual_time')
+    
+    # Calculate overall daily statistics
+    total_scheduled = sum(med.dose_status['scheduled_count'] for med in medications)
+    total_taken = sum(med.dose_status['taken_count'] for med in medications)
+    total_missed = sum(med.dose_status['missed_count'] for med in medications)
+    total_remaining = sum(med.dose_status['remaining_count'] for med in medications)
+    
+    context = {
+        'medications': medications,
+        'recent_logs': recent_logs,
+        'today_logs': today_logs,
+        'daily_stats': {
+            'total_scheduled': total_scheduled,
+            'total_taken': total_taken,
+            'total_missed': total_missed,
+            'total_remaining': total_remaining,
+        }
+    }
+    
+    return render(request, 'journaling/medication_dashboard.html', context)
+
+
+@login_required
+def medication_add(request):
+    """Add a new medication."""
+    if request.method == 'POST':
+        try:
+            # Create medication from form data
+            medication = Medication.objects.create(
+                user=request.user,
+                name=request.POST.get('name'),
+                dosage=request.POST.get('dosage'),
+                form=request.POST.get('form'),
+                frequency=request.POST.get('frequency'),
+                times=json.loads(request.POST.get('times', '[]')),
+                days_of_week=json.loads(request.POST.get('days_of_week', '[]')) if request.POST.get('days_of_week') else None,
+                instructions=request.POST.get('instructions', ''),
+                prescriber_name=request.POST.get('prescriber_name', ''),
+                prescription_date=request.POST.get('prescription_date') or None,
+                start_date=request.POST.get('start_date'),
+                end_date=request.POST.get('end_date') or None,
+                is_active=request.POST.get('is_active') == 'on'
+            )
+            
+            messages.success(request, f'Medication "{medication.name}" added successfully!')
+            return redirect('journaling:medication_dashboard')
+            
+        except Exception as e:
+            messages.error(request, f'Error adding medication: {str(e)}')
+    
+    context = {
+        'forms': Medication.Form.choices,
+        'frequencies': Medication.Frequency.choices,
+    }
+    
+    return render(request, 'journaling/medication_add.html', context)
+
+
+@login_required
+def medication_edit(request, medication_id):
+    """Edit an existing medication."""
+    medication = get_object_or_404(Medication, id=medication_id, user=request.user)
+    
+    if request.method == 'POST':
+        try:
+            medication.name = request.POST.get('name')
+            medication.dosage = request.POST.get('dosage')
+            medication.form = request.POST.get('form')
+            medication.frequency = request.POST.get('frequency')
+            medication.times = json.loads(request.POST.get('times', '[]'))
+            medication.days_of_week = json.loads(request.POST.get('days_of_week', '[]')) if request.POST.get('days_of_week') else None
+            medication.instructions = request.POST.get('instructions', '')
+            medication.prescriber_name = request.POST.get('prescriber_name', '')
+            medication.prescription_date = request.POST.get('prescription_date') or None
+            medication.start_date = request.POST.get('start_date')
+            medication.end_date = request.POST.get('end_date') or None
+            medication.is_active = request.POST.get('is_active') == 'on'
+            medication.save()
+            
+            messages.success(request, f'Medication "{medication.name}" updated successfully!')
+            return redirect('journaling:medication_dashboard')
+            
+        except Exception as e:
+            messages.error(request, f'Error updating medication: {str(e)}')
+    
+    context = {
+        'medication': medication,
+        'forms': Medication.Form.choices,
+        'frequencies': Medication.Frequency.choices,
+    }
+    
+    return render(request, 'journaling/medication_edit.html', context)
+
+
+@login_required
+def medication_delete(request, medication_id):
+    """Delete a medication."""
+    medication = get_object_or_404(Medication, id=medication_id, user=request.user)
+    
+    if request.method == 'POST':
+        medication_name = medication.name
+        medication.delete()
+        messages.success(request, f'Medication "{medication_name}" deleted successfully!')
+        return redirect('journaling:medication_dashboard')
+    
+    context = {
+        'medication': medication,
+    }
+    
+    return render(request, 'journaling/medication_delete.html', context)
+
+
+@login_required
+def medication_detail(request, medication_id):
+    """View medication details and logs."""
+    medication = get_object_or_404(Medication, id=medication_id, user=request.user)
+    
+    # Get logs for this medication
+    logs = MedicationLog.objects.filter(medication=medication).order_by('-actual_time')
+    
+    # Filter by log type
+    log_type_filter = request.GET.get('log_type')
+    if log_type_filter:
+        logs = logs.filter(log_type=log_type_filter)
+    
+    # Pagination
+    paginator = Paginator(logs, 20)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    
+    # Statistics
+    total_logs = logs.count()
+    doses_taken = logs.filter(log_type='dose_taken').count()
+    doses_missed = logs.filter(log_type='dose_missed').count()
+    side_effects = logs.filter(log_type='side_effect').count()
+    
+    # Calculate adherence rate
+    total_doses = doses_taken + doses_missed
+    adherence_rate = (doses_taken / total_doses * 100) if total_doses > 0 else 0
+    
+    context = {
+        'medication': medication,
+        'page_obj': page_obj,
+        'log_type_filter': log_type_filter,
+        'total_logs': total_logs,
+        'doses_taken': doses_taken,
+        'doses_missed': doses_missed,
+        'side_effects': side_effects,
+        'adherence_rate': round(adherence_rate, 1),
+        'log_types': MedicationLog.LogType.choices,
+    }
+    
+    return render(request, 'journaling/medication_detail.html', context)
+
+
+@login_required
+def medication_log_dose(request, medication_id):
+    """Log a dose taken for a medication."""
+    medication = get_object_or_404(Medication, id=medication_id, user=request.user)
+    
+    if request.method == 'POST':
+        try:
+            log_type = request.POST.get('log_type', 'dose_taken')
+            notes = request.POST.get('notes', '')
+            custom_time = request.POST.get('custom_time')
+            
+            # Determine the actual time for logging
+            if custom_time:
+                try:
+                    # Parse custom time (format: YYYY-MM-DDTHH:MM)
+                    actual_time = timezone.datetime.fromisoformat(custom_time)
+                except ValueError:
+                    actual_time = timezone.now()
+            else:
+                actual_time = timezone.now()
+            
+            # Check if dose time is within scheduled time margin
+            is_valid_time, scheduled_time = medication.is_dose_time_valid(actual_time)
+            
+            # Create log entry
+            log = MedicationLog.objects.create(
+                medication=medication,
+                user=request.user,
+                log_type=log_type,
+                notes=notes,
+                actual_time=actual_time,
+                scheduled_time=scheduled_time
+            )
+            
+            # Show appropriate message based on timing
+            if log_type == 'dose_taken':
+                if is_valid_time:
+                    messages.success(request, f'Dose of "{medication.name}" logged successfully at the scheduled time!')
+                else:
+                    messages.warning(request, f'Dose of "{medication.name}" logged, but it was outside the scheduled time window (±15 minutes).')
+            else:
+                messages.success(request, f'Missed dose of "{medication.name}" logged successfully!')
+            
+            return redirect('journaling:medication_detail', medication_id=medication.id)
+            
+        except Exception as e:
+            messages.error(request, f'Error logging dose: {str(e)}')
+    
+    # Get today's dose status and scheduled times
+    dose_status = medication.get_today_dose_status()
+    scheduled_times = dose_status['scheduled_times']
+    
+    # Convert scheduled times to JavaScript-friendly format
+    scheduled_times_js = [time.isoformat() for time in scheduled_times]
+    
+    context = {
+        'medication': medication,
+        'dose_status': dose_status,
+        'scheduled_times': scheduled_times,
+        'scheduled_times_js': scheduled_times_js,
+    }
+    
+    return render(request, 'journaling/medication_log_dose.html', context)
+
+
+@login_required
+def medication_log_side_effect(request, medication_id):
+    """Log a side effect for a medication."""
+    medication = get_object_or_404(Medication, id=medication_id, user=request.user)
+    
+    if request.method == 'POST':
+        try:
+            description = request.POST.get('description', '')
+            severity = request.POST.get('severity')
+            duration = request.POST.get('duration', '')
+            notes = request.POST.get('notes', '')
+            
+            # Create side effect log
+            log = MedicationLog.objects.create(
+                medication=medication,
+                user=request.user,
+                log_type='side_effect',
+                side_effect_description=description,
+                side_effect_severity=int(severity) if severity else None,
+                side_effect_duration=duration,
+                notes=notes,
+                actual_time=timezone.now()
+            )
+            
+            messages.success(request, f'Side effect for "{medication.name}" logged successfully!')
+            return redirect('journaling:medication_detail', medication_id=medication.id)
+            
+        except Exception as e:
+            messages.error(request, f'Error logging side effect: {str(e)}')
+    
+    context = {
+        'medication': medication,
+    }
+    
+    return render(request, 'journaling/medication_log_side_effect.html', context)
+
+
+@login_required
+def medication_log_effectiveness(request, medication_id):
+    """Log effectiveness rating for a medication."""
+    medication = get_object_or_404(Medication, id=medication_id, user=request.user)
+    
+    if request.method == 'POST':
+        try:
+            rating = request.POST.get('rating')
+            notes = request.POST.get('notes', '')
+            
+            # Create effectiveness log
+            log = MedicationLog.objects.create(
+                medication=medication,
+                user=request.user,
+                log_type='effectiveness',
+                effectiveness_rating=int(rating) if rating else None,
+                notes=notes,
+                actual_time=timezone.now()
+            )
+            
+            messages.success(request, f'Effectiveness rating for "{medication.name}" logged successfully!')
+            return redirect('journaling:medication_detail', medication_id=medication.id)
+            
+        except Exception as e:
+            messages.error(request, f'Error logging effectiveness: {str(e)}')
+    
+    context = {
+        'medication': medication,
+    }
+    
+    return render(request, 'journaling/medication_log_effectiveness.html', context)
