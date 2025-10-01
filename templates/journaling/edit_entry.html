@@ -1,0 +1,1054 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% load journaling_extras %}
+
+{% block title %}Edit Journal Entry{% endblock %}
+
+{% block extra_css %}
+<style>
+    .journal-entry-form {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .form-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+    
+    .form-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+    
+    .form-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-header p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+    
+    .form-content {
+        padding: 3rem;
+    }
+    
+    .form-section {
+        margin-bottom: 3rem;
+        padding: 2rem;
+        background: #f8fafc;
+        border-radius: 15px;
+        border-left: 5px solid #667eea;
+    }
+    
+    .section-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    
+    .section-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        color: white;
+        font-size: 1.5rem;
+    }
+    
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin: 0;
+    }
+    
+    .section-description {
+        color: #718096;
+        margin-top: 0.5rem;
+        font-size: 0.95rem;
+    }
+    
+    .entry-type-selector {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .entry-type-card {
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 15px;
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+    
+    .entry-type-card:hover {
+        border-color: #667eea;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.15);
+    }
+    
+    .entry-type-card.selected {
+        border-color: #667eea;
+        background: linear-gradient(135deg, #e6f3ff 0%, #f0f8ff 100%);
+    }
+    
+    .entry-type-card input[type="radio"] {
+        display: none;
+    }
+    
+    .entry-type-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        color: #667eea;
+    }
+    
+    .entry-type-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+    }
+    
+    .entry-type-desc {
+        font-size: 0.9rem;
+        color: #718096;
+    }
+    
+    .form-group {
+        margin-bottom: 2rem;
+    }
+    
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .rich-text-editor {
+        min-height: 200px;
+        resize: vertical;
+        font-family: inherit;
+    }
+    
+    .mood-energy-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .mood-energy-card {
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 15px;
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .mood-energy-card:hover {
+        border-color: #667eea;
+        transform: translateY(-2px);
+    }
+    
+    .mood-energy-card.selected {
+        border-color: #667eea;
+        background: linear-gradient(135deg, #e6f3ff 0%, #f0f8ff 100%);
+    }
+    
+    .mood-energy-card input[type="radio"] {
+        display: none;
+    }
+    
+    .mood-energy-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .mood-energy-label {
+        font-weight: 600;
+        color: #2d3748;
+        font-size: 0.9rem;
+    }
+    
+    .ms-tracking-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .ms-tracking-item {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .ms-tracking-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .ms-tracking-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        color: white;
+        font-size: 1.2rem;
+    }
+    
+    .ms-tracking-title {
+        font-weight: 600;
+        color: #2d3748;
+        margin: 0;
+    }
+    
+    .ms-tracking-desc {
+        color: #718096;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+    }
+    
+    .severity-slider {
+        width: 100%;
+        height: 8px;
+        border-radius: 4px;
+        background: #e2e8f0;
+        outline: none;
+        -webkit-appearance: none;
+        margin-bottom: 0.5rem;
+    }
+    
+    .severity-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #667eea;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+    }
+    
+    .severity-slider::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #667eea;
+        cursor: pointer;
+        border: none;
+        box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+    }
+    
+    .severity-value {
+        text-align: center;
+        font-weight: 600;
+        color: #667eea;
+        font-size: 1.1rem;
+    }
+    
+    .severity-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: #718096;
+        margin-top: 0.5rem;
+    }
+    
+    .file-upload-area {
+        border: 2px dashed #cbd5e0;
+        border-radius: 15px;
+        padding: 3rem;
+        text-align: center;
+        background: #f7fafc;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .file-upload-area:hover {
+        border-color: #667eea;
+        background: #e6f3ff;
+    }
+    
+    .file-upload-area.dragover {
+        border-color: #667eea;
+        background: #e6f3ff;
+    }
+    
+    .file-upload-icon {
+        font-size: 3rem;
+        color: #cbd5e0;
+        margin-bottom: 1rem;
+    }
+    
+    .file-upload-text {
+        font-size: 1.1rem;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+    
+    .file-upload-hint {
+        font-size: 0.9rem;
+        color: #718096;
+    }
+    
+    .file-preview {
+        margin-top: 1rem;
+        padding: 1rem;
+        background: white;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .file-preview img {
+        max-width: 100%;
+        max-height: 200px;
+        border-radius: 8px;
+    }
+    
+    .voice-recording {
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 15px;
+        padding: 2rem;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .voice-recording.recording {
+        border-color: #e53e3e;
+        background: #fed7d7;
+    }
+    
+    .voice-controls {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        align-items: center;
+        margin-top: 1rem;
+    }
+    
+    .voice-btn {
+        padding: 1rem 2rem;
+        border: none;
+        border-radius: 50px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+    }
+    
+    .voice-btn.record {
+        background: #e53e3e;
+        color: white;
+    }
+    
+    .voice-btn.record:hover {
+        background: #c53030;
+        transform: translateY(-2px);
+    }
+    
+    .voice-btn.stop {
+        background: #718096;
+        color: white;
+    }
+    
+    .voice-btn.stop:hover {
+        background: #4a5568;
+    }
+    
+    .voice-btn.play {
+        background: #38a169;
+        color: white;
+    }
+    
+    .voice-btn.play:hover {
+        background: #2f855a;
+    }
+    
+    .voice-timer {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #4a5568;
+        margin: 0 1rem;
+    }
+    
+    .tags-input {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        min-height: 60px;
+        align-items: center;
+        background: white;
+    }
+    
+    .tag {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+    }
+    
+    .tag-remove {
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+    
+    .tag-input {
+        border: none;
+        outline: none;
+        flex: 1;
+        min-width: 150px;
+        font-size: 1rem;
+        background: transparent;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 3rem;
+        padding-top: 2rem;
+        border-top: 2px solid #e2e8f0;
+    }
+    
+    .btn-save {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 1rem 3rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .btn-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-cancel {
+        background: #e2e8f0;
+        border: none;
+        color: #4a5568;
+        padding: 1rem 3rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-cancel:hover {
+        background: #cbd5e0;
+        color: #4a5568;
+        text-decoration: none;
+    }
+    
+    .current-media {
+        background: #f7fafc;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .current-media-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+    }
+    
+    .current-media-title i {
+        margin-right: 0.5rem;
+        color: #667eea;
+    }
+    
+    .current-image {
+        text-align: center;
+    }
+    
+    .current-image img {
+        max-width: 100%;
+        max-height: 300px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .current-audio {
+        text-align: center;
+    }
+    
+    .current-audio audio {
+        width: 100%;
+        margin-top: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="journal-entry-form">
+    <div class="form-container">
+        <!-- Header -->
+        <div class="form-header">
+            <h1>✏️ Edit Journal Entry</h1>
+            <p>Update your MS journey tracking and insights</p>
+        </div>
+        
+        <div class="form-content">
+            <form method="post" enctype="multipart/form-data" class="journal-form" id="journalForm">
+                {% csrf_token %}
+                
+                <!-- Step 1: Entry Type & Basic Info -->
+                <div class="form-section" id="step1">
+                    <div class="section-header">
+                        <div class="section-icon">📝</div>
+                        <div>
+                            <h3 class="section-title">Entry Type & Basic Information</h3>
+                            <p class="section-description">Update your entry type and content</p>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-type-selector">
+                        <div class="entry-type-card {% if entry.entry_type == 'text' %}selected{% endif %}" data-type="text">
+                            <input type="radio" name="entry_type" value="text" id="entry_text" {% if entry.entry_type == 'text' %}checked{% endif %}>
+                            <div class="entry-type-icon">📝</div>
+                            <div class="entry-type-title">Text Entry</div>
+                            <div class="entry-type-desc">Write your thoughts and experiences</div>
+                        </div>
+                        <div class="entry-type-card {% if entry.entry_type == 'voice' %}selected{% endif %}" data-type="voice">
+                            <input type="radio" name="entry_type" value="voice" id="entry_voice" {% if entry.entry_type == 'voice' %}checked{% endif %}>
+                            <div class="entry-type-icon">🎤</div>
+                            <div class="entry-type-title">Voice Entry</div>
+                            <div class="entry-type-desc">Record your voice when typing is difficult</div>
+                        </div>
+                        <div class="entry-type-card {% if entry.entry_type == 'image' %}selected{% endif %}" data-type="image">
+                            <input type="radio" name="entry_type" value="image" id="entry_image" {% if entry.entry_type == 'image' %}checked{% endif %}>
+                            <div class="entry-type-icon">📷</div>
+                            <div class="entry-type-title">Image Entry</div>
+                            <div class="entry-type-desc">Share photos of your day or symptoms</div>
+                        </div>
+                        <div class="entry-type-card {% if entry.entry_type == 'mixed' %}selected{% endif %}" data-type="mixed">
+                            <input type="radio" name="entry_type" value="mixed" id="entry_mixed" {% if entry.entry_type == 'mixed' %}checked{% endif %}>
+                            <div class="entry-type-icon">🔄</div>
+                            <div class="entry-type-title">Mixed Entry</div>
+                            <div class="entry-type-desc">Combine text, voice, and images</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="title" class="form-label">Entry Title</label>
+                        <input type="text" class="form-control" id="title" name="title" value="{{ entry.title }}" placeholder="Give your entry a meaningful title...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="content" class="form-label">Content</label>
+                        <textarea class="form-control rich-text-editor" id="content" name="content" placeholder="Write about your day, symptoms, thoughts, or anything you'd like to remember...">{{ entry.content }}</textarea>
+                    </div>
+                </div>
+
+                <!-- Current Media Display -->
+                {% if entry.image_file or entry.audio_file %}
+                    <div class="current-media" style="background: #f7fafc; border-radius: 15px; padding: 2rem; margin-bottom: 2rem; border: 2px solid #e2e8f0;">
+                        <div class="current-media-title" style="font-size: 1.2rem; font-weight: 600; color: #2d3748; margin-bottom: 1.5rem; display: flex; align-items: center;">
+                            <i class="fas fa-file me-2" style="color: #667eea;"></i>
+                            Current Media Files
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                            {% if entry.image_file %}
+                                <div class="current-image" style="text-align: center;">
+                                    <div style="font-weight: 600; color: #4a5568; margin-bottom: 1rem; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-image me-2" style="color: #667eea;"></i>
+                                        Current Image
+                                    </div>
+                                    <img src="{{ entry.image_file.url }}" alt="Current Image" style="max-width: 100%; max-height: 200px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); object-fit: contain;">
+                                    {% if entry.image_caption %}
+                                        <p style="margin-top: 1rem; color: #4a5568; font-style: italic; font-size: 0.9rem;">{{ entry.image_caption }}</p>
+                                    {% endif %}
+                                    <div style="margin-top: 1rem;">
+                                        <a href="{{ entry.image_file.url }}" target="_blank" style="color: #667eea; text-decoration: none; font-size: 0.9rem;">
+                                            <i class="fas fa-external-link-alt me-1"></i>View Full Size
+                                        </a>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            {% if entry.audio_file %}
+                                <div class="current-audio" style="text-align: center;">
+                                    <div style="font-weight: 600; color: #4a5568; margin-bottom: 1rem; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-microphone me-2" style="color: #667eea;"></i>
+                                        Current Audio Recording
+                                    </div>
+                                    <audio controls style="width: 100%; height: 40px; border-radius: 8px;">
+                                        <source src="{{ entry.audio_file.url }}" type="audio/webm">
+                                        <source src="{{ entry.audio_file.url }}" type="audio/mpeg">
+                                        <source src="{{ entry.audio_file.url }}" type="audio/wav">
+                                        Your browser does not support the audio element.
+                                    </audio>
+                                    {% if entry.audio_duration %}
+                                        <div style="margin-top: 0.5rem; color: #718096; font-size: 0.9rem;">
+                                            Duration: {{ entry.audio_duration }} seconds
+                                        </div>
+                                    {% endif %}
+                                    <div style="margin-top: 1rem;">
+                                        <a href="{{ entry.audio_file.url }}" target="_blank" style="color: #667eea; text-decoration: none; font-size: 0.9rem;">
+                                            <i class="fas fa-download me-1"></i>Download Audio
+                                        </a>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Step 2: Mood & Energy -->
+                <div class="form-section" id="step2">
+                    <div class="section-header">
+                        <div class="section-icon">❤️</div>
+                        <div>
+                            <h3 class="section-title">Mood & Energy Levels</h3>
+                            <p class="section-description">How are you feeling today?</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mood-energy-grid">
+                        <div class="mood-energy-card {% if entry.mood_level == '1' %}selected{% endif %}" data-value="1">
+                            <input type="radio" name="mood_level" value="1" id="mood_1" {% if entry.mood_level == '1' %}checked{% endif %}>
+                            <div class="mood-energy-icon">😢</div>
+                            <div class="mood-energy-label">Very Low</div>
+                        </div>
+                        <div class="mood-energy-card {% if entry.mood_level == '2' %}selected{% endif %}" data-value="2">
+                            <input type="radio" name="mood_level" value="2" id="mood_2" {% if entry.mood_level == '2' %}checked{% endif %}>
+                            <div class="mood-energy-icon">😔</div>
+                            <div class="mood-energy-label">Low</div>
+                        </div>
+                        <div class="mood-energy-card {% if entry.mood_level == '3' %}selected{% endif %}" data-value="3">
+                            <input type="radio" name="mood_level" value="3" id="mood_3" {% if entry.mood_level == '3' %}checked{% endif %}>
+                            <div class="mood-energy-icon">😐</div>
+                            <div class="mood-energy-label">Neutral</div>
+                        </div>
+                        <div class="mood-energy-card {% if entry.mood_level == '4' %}selected{% endif %}" data-value="4">
+                            <input type="radio" name="mood_level" value="4" id="mood_4" {% if entry.mood_level == '4' %}checked{% endif %}>
+                            <div class="mood-energy-icon">😊</div>
+                            <div class="mood-energy-label">Good</div>
+                        </div>
+                        <div class="mood-energy-card {% if entry.mood_level == '5' %}selected{% endif %}" data-value="5">
+                            <input type="radio" name="mood_level" value="5" id="mood_5" {% if entry.mood_level == '5' %}checked{% endif %}>
+                            <div class="mood-energy-icon">😄</div>
+                            <div class="mood-energy-label">Very Good</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mood-energy-grid">
+                        <div class="mood-energy-card {% if entry.energy_level == '1' %}selected{% endif %}" data-value="1">
+                            <input type="radio" name="energy_level" value="1" id="energy_1" {% if entry.energy_level == '1' %}checked{% endif %}>
+                            <div class="mood-energy-icon">🔋</div>
+                            <div class="mood-energy-label">Very Low</div>
+                        </div>
+                        <div class="mood-energy-card {% if entry.energy_level == '2' %}selected{% endif %}" data-value="2">
+                            <input type="radio" name="energy_level" value="2" id="energy_2" {% if entry.energy_level == '2' %}checked{% endif %}>
+                            <div class="mood-energy-icon">🔋</div>
+                            <div class="mood-energy-label">Low</div>
+                        </div>
+                        <div class="mood-energy-card {% if entry.energy_level == '3' %}selected{% endif %}" data-value="3">
+                            <input type="radio" name="energy_level" value="3" id="energy_3" {% if entry.energy_level == '3' %}checked{% endif %}>
+                            <div class="mood-energy-icon">🔋</div>
+                            <div class="mood-energy-label">Neutral</div>
+                        </div>
+                        <div class="mood-energy-card {% if entry.energy_level == '4' %}selected{% endif %}" data-value="4">
+                            <input type="radio" name="energy_level" value="4" id="energy_4" {% if entry.energy_level == '4' %}checked{% endif %}>
+                            <div class="mood-energy-icon">🔋</div>
+                            <div class="mood-energy-label">High</div>
+                        </div>
+                        <div class="mood-energy-card {% if entry.energy_level == '5' %}selected{% endif %}" data-value="5">
+                            <input type="radio" name="energy_level" value="5" id="energy_5" {% if entry.energy_level == '5' %}checked{% endif %}>
+                            <div class="mood-energy-icon">🔋</div>
+                            <div class="mood-energy-label">Very High</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: MS-Specific Tracking -->
+                <div class="form-section" id="step3">
+                    <div class="section-header">
+                        <div class="section-icon">🧠</div>
+                        <div>
+                            <h3 class="section-title">MS-Specific Tracking</h3>
+                            <p class="section-description">Track important MS-related factors</p>
+                        </div>
+                    </div>
+                    
+                    <div class="ms-tracking-grid">
+                        <div class="ms-tracking-item">
+                            <div class="ms-tracking-header">
+                                <div class="ms-tracking-icon">🚶</div>
+                                <h4 class="ms-tracking-title">Mobility Level</h4>
+                            </div>
+                            <p class="ms-tracking-desc">How well can you move around today?</p>
+                            <input type="range" class="severity-slider" name="mobility_level" min="1" max="10" value="{{ entry.mobility_level|default:5 }}">
+                            <div class="severity-value" id="mobility_value">{{ entry.mobility_level|default:5 }}/10</div>
+                            <div class="severity-labels">
+                                <span>Very Poor</span>
+                                <span>Excellent</span>
+                            </div>
+                        </div>
+                        
+                        <div class="ms-tracking-item">
+                            <div class="ms-tracking-header">
+                                <div class="ms-tracking-icon">🧠</div>
+                                <h4 class="ms-tracking-title">Cognitive Fog</h4>
+                            </div>
+                            <p class="ms-tracking-desc">How clear is your thinking today?</p>
+                            <input type="range" class="severity-slider" name="cognitive_fog" min="1" max="10" value="{{ entry.cognitive_fog|default:5 }}">
+                            <div class="severity-value" id="cognitive_fog_value">{{ entry.cognitive_fog|default:5 }}/10</div>
+                            <div class="severity-labels">
+                                <span>Very Foggy</span>
+                                <span>Very Clear</span>
+                            </div>
+                        </div>
+                        
+                        <div class="ms-tracking-item">
+                            <div class="ms-tracking-header">
+                                <div class="ms-tracking-icon">😴</div>
+                                <h4 class="ms-tracking-title">Sleep Quality</h4>
+                            </div>
+                            <p class="ms-tracking-desc">How well did you sleep last night?</p>
+                            <input type="range" class="severity-slider" name="sleep_quality" min="1" max="10" value="{{ entry.sleep_quality|default:5 }}">
+                            <div class="severity-value" id="sleep_quality_value">{{ entry.sleep_quality|default:5 }}/10</div>
+                            <div class="severity-labels">
+                                <span>Very Poor</span>
+                                <span>Excellent</span>
+                            </div>
+                        </div>
+                        
+                        <div class="ms-tracking-item">
+                            <div class="ms-tracking-header">
+                                <div class="ms-tracking-icon">😰</div>
+                                <h4 class="ms-tracking-title">Stress Level</h4>
+                            </div>
+                            <p class="ms-tracking-desc">How stressed do you feel today?</p>
+                            <input type="range" class="severity-slider" name="stress_level" min="1" max="10" value="{{ entry.stress_level|default:5 }}">
+                            <div class="severity-value" id="stress_level_value">{{ entry.stress_level|default:5 }}/10</div>
+                            <div class="severity-labels">
+                                <span>Very Low</span>
+                                <span>Very High</span>
+                            </div>
+                        </div>
+                        
+                        <div class="ms-tracking-item">
+                            <div class="ms-tracking-header">
+                                <div class="ms-tracking-icon">🌤️</div>
+                                <h4 class="ms-tracking-title">Weather Impact</h4>
+                            </div>
+                            <p class="ms-tracking-desc">How is the weather affecting your symptoms?</p>
+                            <input type="range" class="severity-slider" name="weather_impact" min="1" max="10" value="{{ entry.weather_impact|default:5 }}">
+                            <div class="severity-value" id="weather_impact_value">{{ entry.weather_impact|default:5 }}/10</div>
+                            <div class="severity-labels">
+                                <span>No Impact</span>
+                                <span>Severe Impact</span>
+                            </div>
+                        </div>
+                        
+                        <div class="ms-tracking-item">
+                            <div class="ms-tracking-header">
+                                <div class="ms-tracking-icon">💊</div>
+                                <h4 class="ms-tracking-title">Medication Effectiveness</h4>
+                            </div>
+                            <p class="ms-tracking-desc">How effective are your medications today?</p>
+                            <input type="range" class="severity-slider" name="medication_effectiveness" min="1" max="10" value="{{ entry.medication_effectiveness|default:5 }}">
+                            <div class="severity-value" id="medication_effectiveness_value">{{ entry.medication_effectiveness|default:5 }}/10</div>
+                            <div class="severity-labels">
+                                <span>Not Effective</span>
+                                <span>Very Effective</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Media & Additional Info -->
+                <div class="form-section" id="step4">
+                    <div class="section-header">
+                        <div class="section-icon">📎</div>
+                        <div>
+                            <h3 class="section-title">Media & Additional Information</h3>
+                            <p class="section-description">Update photos, voice recordings, or other media</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Image Upload -->
+                    <div class="form-group" id="image-upload-section" style="display: {% if entry.entry_type == 'image' or entry.entry_type == 'mixed' %}block{% else %}none{% endif %};">
+                        <label class="form-label">Update Image</label>
+                        <div class="file-upload-area" id="image-upload-area">
+                            <div class="file-upload-icon">📷</div>
+                            <div class="file-upload-text">Click to upload or drag and drop</div>
+                            <div class="file-upload-hint">PNG, JPG, GIF up to 10MB</div>
+                            <input type="file" id="image_file" name="image_file" accept="image/*" style="display: none;">
+                        </div>
+                        <div class="file-preview" id="image-preview" style="display: none;"></div>
+                        <div class="form-group">
+                            <label for="image_caption" class="form-label">Image Caption</label>
+                            <input type="text" class="form-control" id="image_caption" name="image_caption" value="{{ entry.image_caption }}" placeholder="Describe what's in the image...">
+                        </div>
+                    </div>
+                    
+                    <!-- Voice Recording -->
+                    <div class="form-group" id="voice-recording-section" style="display: {% if entry.entry_type == 'voice' or entry.entry_type == 'mixed' %}block{% else %}none{% endif %};">
+                        <label class="form-label">Update Voice Recording</label>
+                        <div class="voice-recording" id="voice-recording">
+                            <div class="voice-timer" id="voice-timer">00:00</div>
+                            <div class="voice-controls">
+                                <button type="button" class="voice-btn record" id="record-btn">
+                                    🎤 Start Recording
+                                </button>
+                                <button type="button" class="voice-btn stop" id="stop-btn" style="display: none;">
+                                    ⏹️ Stop
+                                </button>
+                                <button type="button" class="voice-btn play" id="play-btn" style="display: none;">
+                                    ▶️ Play
+                                </button>
+                            </div>
+                            <input type="file" id="audio_file" name="audio_file" accept="audio/*" style="display: none;">
+                            <div id="audio-preview" style="display: none; margin-top: 1rem;"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tags -->
+                    <div class="form-group">
+                        <label class="form-label">Tags</label>
+                        <div class="tags-input" id="tags-input">
+                            {% for tag in entry.tags %}
+                                <div class="tag">
+                                    {{ tag }}
+                                    <span class="tag-remove" onclick="removeTag('{{ tag }}')">&times;</span>
+                                </div>
+                            {% endfor %}
+                            <input type="text" class="tag-input" id="tag-input" placeholder="Type a tag and press Enter...">
+                        </div>
+                        <input type="hidden" id="tags" name="tags" value="{{ entry.tags|default:'[]' }}">
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <a href="{% url 'journaling:view_entry' entry.id %}" class="btn-cancel">
+                        ❌ Cancel
+                    </a>
+                    <button type="submit" class="btn-save">
+                        ✅ Update Entry
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Entry type selection
+        const entryTypeCards = document.querySelectorAll('.entry-type-card');
+        entryTypeCards.forEach(card => {
+            card.addEventListener('click', function() {
+                entryTypeCards.forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                this.querySelector('input[type="radio"]').checked = true;
+                
+                // Show/hide relevant sections
+                const entryType = this.dataset.type;
+                const imageSection = document.getElementById('image-upload-section');
+                const voiceSection = document.getElementById('voice-recording-section');
+                
+                if (entryType === 'image' || entryType === 'mixed') {
+                    imageSection.style.display = 'block';
+                } else {
+                    imageSection.style.display = 'none';
+                }
+                
+                if (entryType === 'voice' || entryType === 'mixed') {
+                    voiceSection.style.display = 'block';
+                } else {
+                    voiceSection.style.display = 'none';
+                }
+            });
+        });
+
+        // Mood and Energy selection
+        const moodEnergyCards = document.querySelectorAll('.mood-energy-card');
+        moodEnergyCards.forEach(card => {
+            card.addEventListener('click', function() {
+                const radio = this.querySelector('input[type="radio"]');
+                const group = radio.name;
+                
+                // Remove selected class from all cards in the same group
+                document.querySelectorAll(`input[name="${group}"]`).forEach(input => {
+                    input.closest('.mood-energy-card').classList.remove('selected');
+                });
+                
+                // Add selected class to clicked card
+                this.classList.add('selected');
+                radio.checked = true;
+            });
+        });
+
+        // MS tracking sliders
+        const sliders = document.querySelectorAll('.severity-slider');
+        sliders.forEach(slider => {
+            const valueDisplay = slider.parentElement.querySelector('.severity-value');
+            slider.addEventListener('input', function() {
+                valueDisplay.textContent = this.value + '/10';
+            });
+        });
+
+        // Image upload
+        const imageUploadArea = document.getElementById('image-upload-area');
+        const imageFileInput = document.getElementById('image_file');
+        const imagePreview = document.getElementById('image-preview');
+        
+        imageUploadArea.addEventListener('click', () => imageFileInput.click());
+        
+        imageFileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                    imagePreview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Drag and drop for images
+        imageUploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('dragover');
+        });
+        
+        imageUploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+        });
+        
+        imageUploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                imageFileInput.files = files;
+                imageFileInput.dispatchEvent(new Event('change'));
+            }
+        });
+
+        // Voice recording will be handled by voice-recorder.js
+        // The VoiceRecorder class will auto-initialize
+
+        // Tags functionality
+        const tagsInput = document.getElementById('tags-input');
+        const tagInput = document.getElementById('tag-input');
+        const tagsHidden = document.getElementById('tags');
+        let tags = {{ entry.tags|default:'[]'|safe }};
+        
+        tagInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const tag = this.value.trim();
+                if (tag && !tags.includes(tag)) {
+                    tags.push(tag);
+                    addTag(tag);
+                    this.value = '';
+                    updateTagsHidden();
+                }
+            }
+        });
+        
+        function addTag(tag) {
+            const tagElement = document.createElement('div');
+            tagElement.className = 'tag';
+            tagElement.innerHTML = `
+                ${tag}
+                <span class="tag-remove" onclick="removeTag('${tag}')">&times;</span>
+            `;
+            tagsInput.insertBefore(tagElement, tagInput);
+        }
+        
+        function removeTag(tag) {
+            tags = tags.filter(t => t !== tag);
+            updateTagsHidden();
+            const tagElements = document.querySelectorAll('.tag');
+            tagElements.forEach(el => {
+                if (el.textContent.trim().startsWith(tag)) {
+                    el.remove();
+                }
+            });
+        }
+        
+        function updateTagsHidden() {
+            tagsHidden.value = JSON.stringify(tags);
+        }
+        
+        // Make removeTag globally available
+        window.removeTag = removeTag;
+    });
+</script>
+{% endblock %}

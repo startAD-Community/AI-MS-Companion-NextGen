@@ -1,0 +1,760 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% load journaling_extras %}
+
+{% block title %}{{ entry.title|default:"Journal Entry" }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .entry-detail {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+    }
+    
+    .entry-header {
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .entry-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+    }
+    
+    .entry-meta {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+        color: #718096;
+        font-size: 0.9rem;
+    }
+    
+    .entry-content {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        color: #4a5568;
+        margin-bottom: 2rem;
+    }
+    
+    .entry-metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .metric-card {
+        background: #f7fafc;
+        border-radius: 10px;
+        padding: 1.5rem;
+        text-align: center;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .metric-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .metric-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.25rem;
+    }
+    
+    .metric-label {
+        font-size: 0.9rem;
+        color: #718096;
+    }
+    
+    .mood-1 { color: #e53e3e; }
+    .mood-2 { color: #d53f8c; }
+    .mood-3 { color: #d69e2e; }
+    .mood-4 { color: #38a169; }
+    .mood-5 { color: #3182ce; }
+    
+    .energy-1 { color: #e53e3e; }
+    .energy-2 { color: #d53f8c; }
+    .energy-3 { color: #d69e2e; }
+    .energy-4 { color: #38a169; }
+    .energy-5 { color: #3182ce; }
+    
+    .symptoms-section {
+        background: #f7fafc;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .symptoms-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+    }
+    
+    .symptoms-title i {
+        margin-right: 0.5rem;
+        color: #e53e3e;
+    }
+    
+    .symptom-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .symptom-item:last-child {
+        border-bottom: none;
+    }
+    
+    .symptom-name {
+        font-weight: 500;
+        color: #4a5568;
+    }
+    
+    .symptom-severity {
+        background: #667eea;
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    
+    .tags-section {
+        margin-bottom: 2rem;
+    }
+    
+    .tags-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+    }
+    
+    .tags-title i {
+        margin-right: 0.5rem;
+        color: #667eea;
+    }
+    
+    .tags-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .tag {
+        background: #667eea;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .entry-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e2e8f0;
+    }
+    
+    .btn-action {
+        padding: 0.75rem 1.5rem;
+        border-radius: 50px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-edit {
+        background: #667eea;
+        color: white;
+    }
+    
+    .btn-edit:hover {
+        background: #5a67d8;
+        color: white;
+        transform: translateY(-1px);
+    }
+    
+    .btn-delete {
+        background: #e53e3e;
+        color: white;
+    }
+    
+    .btn-delete:hover {
+        background: #c53030;
+        color: white;
+        transform: translateY(-1px);
+    }
+    
+    .btn-back {
+        background: #e2e8f0;
+        color: #4a5568;
+    }
+    
+    .btn-back:hover {
+        background: #cbd5e0;
+        color: #4a5568;
+    }
+    
+    .ai-insights {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .ai-insights-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+    }
+    
+    .ai-insights-title i {
+        margin-right: 0.5rem;
+    }
+    
+    .ai-insight {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .ai-insight:last-child {
+        margin-bottom: 0;
+    }
+    
+    .ai-insight-title {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    .ai-insight-content {
+        opacity: 0.9;
+        line-height: 1.6;
+    }
+    
+    .voice-player {
+        background: #f7fafc;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+    
+    .voice-player-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .voice-player-title i {
+        margin-right: 0.5rem;
+        color: #667eea;
+    }
+    
+    .voice-controls {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .voice-btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 50px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    
+    .voice-btn.play {
+        background-color: #38a169;
+        color: white;
+    }
+    
+    .voice-btn.play:hover {
+        background-color: #2f855a;
+    }
+    
+    .voice-btn.pause {
+        background-color: #d69e2e;
+        color: white;
+    }
+    
+    .voice-btn.pause:hover {
+        background-color: #b7791f;
+    }
+    
+    .voice-duration {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #4a5568;
+        margin: 0 1rem;
+    }
+    
+    .detail-item {
+        margin-bottom: 0.75rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .detail-item:last-child {
+        border-bottom: none;
+    }
+    
+    .mood-indicator, .energy-indicator {
+        font-weight: 600;
+        padding: 0.25rem 0.5rem;
+        border-radius: 8px;
+        background: #f7fafc;
+    }
+    
+    .mood-1, .energy-1 { color: #dc3545; }
+    .mood-2, .energy-2 { color: #fd7e14; }
+    .mood-3, .energy-3 { color: #ffc107; }
+    .mood-4, .energy-4 { color: #20c997; }
+    .mood-5, .energy-5 { color: #28a745; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Journal Entry</h1>
+            <p class="text-muted mb-0">View your journal entry details</p>
+        </div>
+        <a href="{% url 'journaling:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Journal
+        </a>
+    </div>
+
+    <div class="entry-detail">
+        <!-- Entry Header -->
+        <div class="entry-header">
+            <h1 class="entry-title">{{ entry.title|default:"Untitled Entry" }}</h1>
+            <div class="entry-meta">
+                <span><i class="fas fa-calendar me-1"></i>{{ entry.entry_date|date:"F d, Y" }}</span>
+                <span><i class="fas fa-clock me-1"></i>{{ entry.entry_time|time:"g:i A" }}</span>
+                <span><i class="fas fa-edit me-1"></i>{{ entry.get_entry_type_display }}</span>
+                {% if entry.updated_at %}
+                    <span><i class="fas fa-sync me-1"></i>Updated {{ entry.updated_at|timesince }} ago</span>
+                {% endif %}
+            </div>
+            <div class="entry-type-badge" style="margin-top: 1rem;">
+                <span class="badge {% if entry.entry_type == 'text' %}bg-primary{% elif entry.entry_type == 'voice' %}bg-warning{% elif entry.entry_type == 'image' %}bg-info{% elif entry.entry_type == 'mixed' %}bg-success{% endif %}" style="font-size: 0.9rem; padding: 0.5rem 1rem;">
+                    {% if entry.entry_type == 'text' %}📝 Text Entry
+                    {% elif entry.entry_type == 'voice' %}🎤 Voice Entry
+                    {% elif entry.entry_type == 'image' %}📷 Image Entry
+                    {% elif entry.entry_type == 'mixed' %}🔄 Mixed Entry
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+
+        <!-- Voice Player (if voice entry) -->
+        {% if entry.audio_file %}
+            <div class="voice-player" style="background: #f7fafc; border-radius: 15px; padding: 2rem; margin-bottom: 2rem;">
+                <div class="voice-player-title" style="font-size: 1.2rem; font-weight: 600; color: #2d3748; margin-bottom: 1rem; display: flex; align-items: center;">
+                    <i class="fas fa-microphone me-2" style="color: #667eea;"></i>
+                    Voice Recording
+                </div>
+                <div class="voice-controls" style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                    <button class="voice-btn play" id="playBtn" style="background: #38a169; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 500;">
+                        <i class="fas fa-play me-2"></i>Play
+                    </button>
+                    <button class="voice-btn pause" id="pauseBtn" style="background: #d69e2e; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 500; display: none;">
+                        <i class="fas fa-pause me-2"></i>Pause
+                    </button>
+                    <div class="voice-duration" id="voiceDuration" style="font-size: 1.1rem; font-weight: 600; color: #4a5568;">00:00</div>
+                </div>
+                <audio id="voiceAudio" controls style="width: 100%; height: 40px; border-radius: 8px;">
+                    <source src="{{ entry.audio_file.url }}" type="audio/webm">
+                    <source src="{{ entry.audio_file.url }}" type="audio/mpeg">
+                    <source src="{{ entry.audio_file.url }}" type="audio/wav">
+                    Your browser does not support the audio element.
+                </audio>
+                {% if entry.audio_duration %}
+                    <div style="margin-top: 0.5rem; color: #718096; font-size: 0.9rem;">
+                        Duration: {{ entry.audio_duration }} seconds
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <!-- Image Display (if image entry) -->
+        {% if entry.image_file %}
+            <div class="image-section" style="background: #f7fafc; border-radius: 15px; padding: 2rem; margin-bottom: 2rem;">
+                <div class="image-title" style="font-size: 1.2rem; font-weight: 600; color: #2d3748; margin-bottom: 1rem; display: flex; align-items: center;">
+                    <i class="fas fa-image me-2" style="color: #667eea;"></i>
+                    Image
+                </div>
+                <div class="image-container" style="text-align: center;">
+                    <img src="{{ entry.image_file.url }}" alt="Journal Image" style="max-width: 100%; max-height: 500px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); object-fit: contain;">
+                    {% if entry.image_caption %}
+                        <div class="image-caption" style="margin-top: 1rem; color: #4a5568; font-style: italic; font-size: 1rem;">
+                            {{ entry.image_caption }}
+                        </div>
+                    {% endif %}
+                    <div style="margin-top: 1rem;">
+                        <a href="{{ entry.image_file.url }}" target="_blank" style="color: #667eea; text-decoration: none; font-weight: 500;">
+                            <i class="fas fa-external-link-alt me-1"></i>View Full Size
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Entry Content -->
+        <div class="entry-content">
+            {{ entry.content|linebreaks }}
+        </div>
+
+        <!-- Entry Metrics -->
+        <div class="entry-metrics">
+            {% if entry.mood_level %}
+                <div class="metric-card">
+                    <div class="metric-icon mood-{{ entry.mood_level }}">
+                        {% if entry.mood_level == '1' %}😢
+                        {% elif entry.mood_level == '2' %}😔
+                        {% elif entry.mood_level == '3' %}😐
+                        {% elif entry.mood_level == '4' %}😊
+                        {% elif entry.mood_level == '5' %}😄
+                        {% endif %}
+                    </div>
+                    <div class="metric-value mood-{{ entry.mood_level }}">{{ entry.get_mood_level_display }}</div>
+                    <div class="metric-label">Mood Level</div>
+                </div>
+            {% endif %}
+            
+            {% if entry.energy_level %}
+                <div class="metric-card">
+                    <div class="metric-icon energy-{{ entry.energy_level }}">
+                        🔋
+                    </div>
+                    <div class="metric-value energy-{{ entry.energy_level }}">{{ entry.get_energy_level_display }}</div>
+                    <div class="metric-label">Energy Level</div>
+                </div>
+            {% endif %}
+            
+            {% if entry.symptom_severity %}
+                <div class="metric-card">
+                    <div class="metric-icon" style="color: #e53e3e;">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <div class="metric-value" style="color: #e53e3e;">{{ entry.symptom_severity }}/10</div>
+                    <div class="metric-label">Symptom Severity</div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- MS-Specific Tracking -->
+        {% if entry.mobility_level or entry.cognitive_fog or entry.sleep_quality or entry.stress_level or entry.weather_impact or entry.medication_effectiveness %}
+            <div class="symptoms-section">
+                <div class="symptoms-title">
+                    <i class="fas fa-brain"></i>
+                    MS-Specific Tracking
+                </div>
+                <div class="ms-tracking-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    {% if entry.mobility_level %}
+                        <div class="symptom-item">
+                            <span class="symptom-name">🚶 Mobility Level</span>
+                            <span class="symptom-severity">{{ entry.mobility_level }}/10</span>
+                        </div>
+                    {% endif %}
+                    {% if entry.cognitive_fog %}
+                        <div class="symptom-item">
+                            <span class="symptom-name">🧠 Cognitive Fog</span>
+                            <span class="symptom-severity">{{ entry.cognitive_fog }}/10</span>
+                        </div>
+                    {% endif %}
+                    {% if entry.sleep_quality %}
+                        <div class="symptom-item">
+                            <span class="symptom-name">😴 Sleep Quality</span>
+                            <span class="symptom-severity">{{ entry.sleep_quality }}/10</span>
+                        </div>
+                    {% endif %}
+                    {% if entry.stress_level %}
+                        <div class="symptom-item">
+                            <span class="symptom-name">😰 Stress Level</span>
+                            <span class="symptom-severity">{{ entry.stress_level }}/10</span>
+                        </div>
+                    {% endif %}
+                    {% if entry.weather_impact %}
+                        <div class="symptom-item">
+                            <span class="symptom-name">🌤️ Weather Impact</span>
+                            <span class="symptom-severity">{{ entry.weather_impact }}/10</span>
+                        </div>
+                    {% endif %}
+                    {% if entry.medication_effectiveness %}
+                        <div class="symptom-item">
+                            <span class="symptom-name">💊 Medication Effectiveness</span>
+                            <span class="symptom-severity">{{ entry.medication_effectiveness }}/10</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Comprehensive Details Section -->
+        <div class="comprehensive-details" style="background: #f8fafc; border-radius: 15px; padding: 2rem; margin: 2rem 0;">
+            <h3 style="color: #2d3748; margin-bottom: 1.5rem; display: flex; align-items: center;">
+                <i class="fas fa-info-circle me-2" style="color: #667eea;"></i>
+                Entry Details
+            </h3>
+            
+            <div class="details-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+                <!-- Basic Information -->
+                <div class="detail-section">
+                    <h5 style="color: #4a5568; margin-bottom: 1rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Basic Information</h5>
+                    <div class="detail-item">
+                        <strong>Entry Type:</strong> {{ entry.get_entry_type_display }}
+                    </div>
+                    <div class="detail-item">
+                        <strong>Created:</strong> {{ entry.created_at|date:"F d, Y" }} at {{ entry.created_at|time:"g:i A" }}
+                    </div>
+                    {% if entry.updated_at != entry.created_at %}
+                        <div class="detail-item">
+                            <strong>Last Updated:</strong> {{ entry.updated_at|date:"F d, Y" }} at {{ entry.updated_at|time:"g:i A" }}
+                        </div>
+                    {% endif %}
+                    {% if entry.symptom_severity %}
+                        <div class="detail-item">
+                            <strong>Overall Symptom Severity:</strong> {{ entry.symptom_severity }}/10
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Mood & Energy -->
+                <div class="detail-section">
+                    <h5 style="color: #4a5568; margin-bottom: 1rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Mood & Energy</h5>
+                    {% if entry.mood_level %}
+                        <div class="detail-item">
+                            <strong>Mood Level:</strong> 
+                            <span class="mood-indicator mood-{{ entry.mood_level }}">
+                                {% if entry.mood_level == '1' %}😢 Very Low
+                                {% elif entry.mood_level == '2' %}😔 Low
+                                {% elif entry.mood_level == '3' %}😐 Neutral
+                                {% elif entry.mood_level == '4' %}😊 Good
+                                {% elif entry.mood_level == '5' %}😄 Very Good
+                                {% endif %}
+                            </span>
+                        </div>
+                    {% endif %}
+                    {% if entry.energy_level %}
+                        <div class="detail-item">
+                            <strong>Energy Level:</strong> 
+                            <span class="energy-indicator energy-{{ entry.energy_level }}">
+                                {% if entry.energy_level == '1' %}🔋 Very Low
+                                {% elif entry.energy_level == '2' %}🔋 Low
+                                {% elif entry.energy_level == '3' %}🔋 Neutral
+                                {% elif entry.energy_level == '4' %}🔋 High
+                                {% elif entry.energy_level == '5' %}🔋 Very High
+                                {% endif %}
+                            </span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Media Files -->
+                {% if entry.image_file or entry.audio_file %}
+                    <div class="detail-section">
+                        <h5 style="color: #4a5568; margin-bottom: 1rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Media Files</h5>
+                        {% if entry.image_file %}
+                            <div class="detail-item">
+                                <strong>Image:</strong> 
+                                <a href="{{ entry.image_file.url }}" target="_blank" style="color: #667eea; text-decoration: none;">
+                                    <i class="fas fa-image me-1"></i>View Image
+                                </a>
+                                {% if entry.image_caption %}
+                                    <br><small style="color: #718096; font-style: italic;">{{ entry.image_caption }}</small>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                        {% if entry.audio_file %}
+                            <div class="detail-item">
+                                <strong>Audio:</strong> 
+                                <a href="{{ entry.audio_file.url }}" target="_blank" style="color: #667eea; text-decoration: none;">
+                                    <i class="fas fa-volume-up me-1"></i>Download Audio
+                                </a>
+                                {% if entry.audio_duration %}
+                                    <br><small style="color: #718096;">Duration: {{ entry.audio_duration }} seconds</small>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <!-- Tags -->
+                {% if entry.tags %}
+                    <div class="detail-section">
+                        <h5 style="color: #4a5568; margin-bottom: 1rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Tags</h5>
+                        <div class="tags-display">
+                            {% for tag in entry.tags %}
+                                <span class="tag-badge" style="display: inline-block; background: #667eea; color: white; padding: 0.25rem 0.75rem; border-radius: 15px; font-size: 0.8rem; margin: 0.25rem;">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Symptoms Section -->
+        {% if entry.symptoms %}
+            <div class="symptoms-section">
+                <div class="symptoms-title">
+                    <i class="fas fa-heartbeat"></i>
+                    Symptom Details
+                </div>
+                {% for symptom, severity in entry.symptoms.items %}
+                    <div class="symptom-item">
+                        <span class="symptom-name">{{ symptom|title }}</span>
+                        <span class="symptom-severity">{{ severity }}/10</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Tags Section -->
+        {% if entry.tags %}
+            <div class="tags-section">
+                <div class="tags-title">
+                    <i class="fas fa-tags"></i>
+                    Tags
+                </div>
+                <div class="tags-list">
+                    {% for tag in entry.tags %}
+                        <span class="tag">{{ tag }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- AI Insights (placeholder) -->
+        <div class="ai-insights">
+            <div class="ai-insights-title">
+                <i class="fas fa-robot"></i>
+                AI Insights
+            </div>
+            <div class="ai-insight">
+                <div class="ai-insight-title">Pattern Recognition</div>
+                <div class="ai-insight-content">
+                    Based on your entry, I notice you're tracking your symptoms consistently. 
+                    This is great for identifying patterns and triggers over time.
+                </div>
+            </div>
+            <div class="ai-insight">
+                <div class="ai-insight-title">Recommendation</div>
+                <div class="ai-insight-content">
+                    Consider noting any specific activities or environmental factors that 
+                    might be influencing your symptoms today.
+                </div>
+            </div>
+        </div>
+
+        <!-- Entry Actions -->
+        <div class="entry-actions">
+            <a href="{% url 'journaling:dashboard' %}" class="btn-action btn-back">
+                <i class="fas fa-arrow-left me-2"></i>Back to Journal
+            </a>
+            <a href="{% url 'journaling:edit_entry' entry.id %}" class="btn-action btn-edit">
+                <i class="fas fa-edit me-2"></i>Edit Entry
+            </a>
+            <a href="{% url 'journaling:delete_entry' entry.id %}" class="btn-action btn-delete">
+                <i class="fas fa-trash me-2"></i>Delete Entry
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Voice player functionality
+        const playBtn = document.getElementById('playBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const voiceAudio = document.getElementById('voiceAudio');
+        const voiceDuration = document.getElementById('voiceDuration');
+        
+        if (playBtn && voiceAudio) {
+            playBtn.addEventListener('click', function() {
+                voiceAudio.play();
+                playBtn.style.display = 'none';
+                pauseBtn.style.display = 'inline-block';
+            });
+            
+            pauseBtn.addEventListener('click', function() {
+                voiceAudio.pause();
+                playBtn.style.display = 'inline-block';
+                pauseBtn.style.display = 'none';
+            });
+            
+            voiceAudio.addEventListener('loadedmetadata', function() {
+                const duration = voiceAudio.duration;
+                const minutes = Math.floor(duration / 60);
+                const seconds = Math.floor(duration % 60);
+                if (voiceDuration) {
+                    voiceDuration.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }
+            });
+            
+            voiceAudio.addEventListener('ended', function() {
+                playBtn.style.display = 'inline-block';
+                pauseBtn.style.display = 'none';
+            });
+            
+            voiceAudio.addEventListener('error', function(e) {
+                console.error('Audio error:', e);
+                console.error('Audio src:', this.src);
+            });
+        }
+        
+        // Handle all audio elements on the page
+        const allAudioElements = document.querySelectorAll('audio');
+        allAudioElements.forEach(audio => {
+            audio.addEventListener('loadedmetadata', function() {
+                console.log('Audio loaded successfully:', this.src);
+            });
+            
+            audio.addEventListener('error', function(e) {
+                console.error('Audio error:', e);
+                console.error('Audio src:', this.src);
+            });
+        });
+    });
+</script>
+{% endblock %}

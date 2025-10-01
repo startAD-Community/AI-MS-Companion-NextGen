@@ -21,7 +21,7 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-616v=#$bos=#v#4q&n(tvy(4hy
 DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
 
 # Parse ALLOWED_HOSTS from environment variable
-ALLOWED_HOSTS_STR = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1,0.0.0.0,*.railway.app,*.up.railway.app,healthcheck.railway.app,nextgen-production1.up.railway.app')
+ALLOWED_HOSTS_STR = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1,0.0.0.0,*.railway.app,*.up.railway.app,healthcheck.railway.app,nextgen-production1.up.railway.app,testserver')
 ALLOWED_HOSTS = [host.strip() for host in ALLOWED_HOSTS_STR.split(',') if host.strip()]
 
 # Add Railway-specific domains if we're in production

@@ -17,6 +17,8 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
 from rest_framework.authtoken.views import obtain_auth_token
 from . import views
 
@@ -47,3 +49,7 @@ urlpatterns = [
     path("clinician/", views.clinician_dashboard, name="clinician_dashboard"),
     path("admin-dashboard/", views.admin_dashboard, name="admin_dashboard"),
 ]
+
+# Serve media files during development
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

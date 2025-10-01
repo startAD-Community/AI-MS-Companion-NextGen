@@ -128,7 +128,7 @@
       "title": "Implement Patient Journaling Feature",
       "description": "Build comprehensive journaling system with text/voice entries, symptom tracking, and AI analysis according to roles/patient/features/journaling_prd.md.",
       "prd": "roles/patient/features/journaling_prd.md",
-      "status": "in-progress",
+      "status": "completed",
       "due_date": "2025-12-15"
     },
     {

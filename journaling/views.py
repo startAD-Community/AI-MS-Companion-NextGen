@@ -39,6 +39,8 @@ def dashboard(request):
     # Statistics
     total_entries = JournalEntry.objects.filter(user=request.user).count()
     voice_entries = JournalEntry.objects.filter(user=request.user, entry_type='voice').count()
+    image_entries = JournalEntry.objects.filter(user=request.user, entry_type='image').count()
+    mixed_entries = JournalEntry.objects.filter(user=request.user, entry_type='mixed').count()
     
     # Calculate streak
     current_streak = 0
@@ -68,6 +70,11 @@ def dashboard(request):
         mood_choices = dict(JournalEntry.MoodLevel.choices)
         most_common_mood = mood_choices.get(mood_level, 'N/A')
     
+    # Recent mood and energy
+    recent_entry = JournalEntry.objects.filter(user=request.user).first()
+    recent_mood = recent_entry.mood_level if recent_entry else None
+    recent_mood_display = recent_entry.get_mood_level_display() if recent_entry and recent_entry.mood_level else None
+    
     # Last entry date
     last_entry = JournalEntry.objects.filter(user=request.user).first()
     last_entry_date = last_entry.entry_date if last_entry else None
@@ -77,8 +84,12 @@ def dashboard(request):
         'total_entries': total_entries,
         'current_streak': current_streak,
         'voice_entries': voice_entries,
+        'image_entries': image_entries,
+        'mixed_entries': mixed_entries,
         'avg_mood': round(avg_mood, 1) if avg_mood else 0,
         'most_common_mood': most_common_mood,
+        'recent_mood': recent_mood,
+        'recent_mood_display': recent_mood_display,
         'last_entry_date': last_entry_date,
         'is_paginated': page_obj.has_other_pages(),
         'page_obj': page_obj,
@@ -113,7 +124,24 @@ def new_entry(request):
                 tags=json.loads(tags) if tags else None,
                 entry_date=timezone.now().date(),
                 entry_time=timezone.now().time(),
+                # MS-specific fields
+                mobility_level=int(request.POST.get('mobility_level')) if request.POST.get('mobility_level') else None,
+                cognitive_fog=int(request.POST.get('cognitive_fog')) if request.POST.get('cognitive_fog') else None,
+                sleep_quality=int(request.POST.get('sleep_quality')) if request.POST.get('sleep_quality') else None,
+                stress_level=int(request.POST.get('stress_level')) if request.POST.get('stress_level') else None,
+                weather_impact=int(request.POST.get('weather_impact')) if request.POST.get('weather_impact') else None,
+                medication_effectiveness=int(request.POST.get('medication_effectiveness')) if request.POST.get('medication_effectiveness') else None,
             )
+            
+            # Handle file uploads
+            if 'image_file' in request.FILES:
+                entry.image_file = request.FILES['image_file']
+                entry.image_caption = request.POST.get('image_caption', '')
+            
+            if 'audio_file' in request.FILES:
+                entry.audio_file = request.FILES['audio_file']
+            
+            entry.save()
             
             messages.success(request, 'Journal entry created successfully!')
             return redirect('journaling:view_entry', entry.id)
@@ -160,6 +188,23 @@ def edit_entry(request, entry_id):
             entry.symptom_severity = int(request.POST.get('symptom_severity')) if request.POST.get('symptom_severity') else None
             entry.symptoms = json.loads(request.POST.get('symptoms', '{}'))
             entry.tags = json.loads(request.POST.get('tags', '[]'))
+            
+            # Update MS-specific fields
+            entry.mobility_level = int(request.POST.get('mobility_level')) if request.POST.get('mobility_level') else None
+            entry.cognitive_fog = int(request.POST.get('cognitive_fog')) if request.POST.get('cognitive_fog') else None
+            entry.sleep_quality = int(request.POST.get('sleep_quality')) if request.POST.get('sleep_quality') else None
+            entry.stress_level = int(request.POST.get('stress_level')) if request.POST.get('stress_level') else None
+            entry.weather_impact = int(request.POST.get('weather_impact')) if request.POST.get('weather_impact') else None
+            entry.medication_effectiveness = int(request.POST.get('medication_effectiveness')) if request.POST.get('medication_effectiveness') else None
+            
+            # Handle file uploads
+            if 'image_file' in request.FILES:
+                entry.image_file = request.FILES['image_file']
+                entry.image_caption = request.POST.get('image_caption', '')
+            
+            if 'audio_file' in request.FILES:
+                entry.audio_file = request.FILES['audio_file']
+            
             entry.save()
             
             messages.success(request, 'Journal entry updated successfully!')

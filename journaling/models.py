@@ -21,6 +21,7 @@ class JournalEntry(models.Model):
     class EntryType(models.TextChoices):
         TEXT = 'text', 'Text Entry'
         VOICE = 'voice', 'Voice Entry'
+        IMAGE = 'image', 'Image Entry'
         MIXED = 'mixed', 'Mixed Entry'
     
     class MoodLevel(models.TextChoices):
@@ -72,6 +73,18 @@ class JournalEntry(models.Model):
         validators=[MinValueValidator(0.0), MaxValueValidator(1.0)]
     )
     
+    # Image support (if applicable)
+    image_file = models.ImageField(
+        upload_to='journal_images/%Y/%m/%d/',
+        blank=True,
+        null=True,
+        help_text="Image file for image entries"
+    )
+    image_caption = EncryptedTextField(
+        blank=True,
+        help_text="Caption or description for the image"
+    )
+    
     # Mood and energy tracking
     mood_level = models.CharField(
         max_length=1,
@@ -109,6 +122,44 @@ class JournalEntry(models.Model):
         blank=True,
         null=True,
         help_text="Treatments or medications taken"
+    )
+    
+    # MS-specific tracking
+    mobility_level = models.PositiveIntegerField(
+        blank=True,
+        null=True,
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+        help_text="Mobility level (1-10, 10 being best)"
+    )
+    cognitive_fog = models.PositiveIntegerField(
+        blank=True,
+        null=True,
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+        help_text="Cognitive fog level (1-10, 1 being worst)"
+    )
+    sleep_quality = models.PositiveIntegerField(
+        blank=True,
+        null=True,
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+        help_text="Sleep quality (1-10, 10 being best)"
+    )
+    stress_level = models.PositiveIntegerField(
+        blank=True,
+        null=True,
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+        help_text="Stress level (1-10, 10 being highest)"
+    )
+    weather_impact = models.PositiveIntegerField(
+        blank=True,
+        null=True,
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+        help_text="Weather impact on symptoms (1-10, 10 being worst)"
+    )
+    medication_effectiveness = models.PositiveIntegerField(
+        blank=True,
+        null=True,
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+        help_text="Medication effectiveness (1-10, 10 being most effective)"
     )
     
     # Tags and categories

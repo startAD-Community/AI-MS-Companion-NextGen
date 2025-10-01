@@ -1,0 +1,473 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Symptom Tracking{% endblock %}
+
+{% block extra_css %}
+<style>
+    .symptoms-dashboard {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+    }
+    
+    .symptoms-header {
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .symptoms-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+    }
+    
+    .symptoms-subtitle {
+        color: #718096;
+        font-size: 1.1rem;
+    }
+    
+    .symptom-categories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .symptom-category-card {
+        background: #f7fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 15px;
+        padding: 1.5rem;
+        transition: all 0.2s ease;
+    }
+    
+    .symptom-category-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .category-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .category-name {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .category-icon {
+        font-size: 1.5rem;
+        color: #667eea;
+    }
+    
+    .category-description {
+        color: #718096;
+        margin-bottom: 1rem;
+        line-height: 1.5;
+    }
+    
+    .severity-tracker {
+        margin-bottom: 1rem;
+    }
+    
+    .severity-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+    
+    .severity-text {
+        font-weight: 500;
+        color: #4a5568;
+    }
+    
+    .severity-value {
+        font-weight: 600;
+        color: #667eea;
+    }
+    
+    .severity-slider {
+        width: 100%;
+        height: 8px;
+        border-radius: 4px;
+        background: #e2e8f0;
+        outline: none;
+        -webkit-appearance: none;
+    }
+    
+    .severity-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #667eea;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    .severity-slider::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #667eea;
+        cursor: pointer;
+        border: none;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    .severity-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: #718096;
+        margin-top: 0.5rem;
+    }
+    
+    .recent-entries {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+    }
+    
+    .recent-entries-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+    }
+    
+    .recent-entries-title i {
+        margin-right: 0.5rem;
+        color: #667eea;
+    }
+    
+    .entry-item {
+        background: #f7fafc;
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border-left: 4px solid #667eea;
+    }
+    
+    .entry-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .entry-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+    
+    .entry-date {
+        font-weight: 500;
+        color: #4a5568;
+    }
+    
+    .entry-severity {
+        background: #667eea;
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    
+    .entry-symptoms {
+        color: #718096;
+        font-size: 0.9rem;
+    }
+    
+    .symptom-item {
+        display: inline-block;
+        background: #e2e8f0;
+        color: #4a5568;
+        padding: 0.25rem 0.5rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        margin-right: 0.5rem;
+        margin-bottom: 0.25rem;
+    }
+    
+    .no-entries {
+        text-align: center;
+        padding: 3rem;
+        color: #718096;
+    }
+    
+    .no-entries i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        color: #cbd5e0;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 0.75rem 2rem;
+        border-radius: 50px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-secondary {
+        background: #e2e8f0;
+        border: none;
+        color: #4a5568;
+        padding: 0.75rem 2rem;
+        border-radius: 50px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-secondary:hover {
+        background: #cbd5e0;
+        color: #4a5568;
+        text-decoration: none;
+    }
+    
+    .severity-indicator {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 0.5rem;
+    }
+    
+    .severity-0 { background-color: #e2e8f0; }
+    .severity-1 { background-color: #fed7d7; }
+    .severity-2 { background-color: #fbb6ce; }
+    .severity-3 { background-color: #faf089; }
+    .severity-4 { background-color: #c6f6d5; }
+    .severity-5 { background-color: #bee3f8; }
+    .severity-6 { background-color: #90cdf4; }
+    .severity-7 { background-color: #63b3ed; }
+    .severity-8 { background-color: #4299e1; }
+    .severity-9 { background-color: #3182ce; }
+    .severity-10 { background-color: #2b6cb0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Symptom Tracking</h1>
+            <p class="text-muted mb-0">Monitor and track your MS symptoms over time</p>
+        </div>
+        <a href="{% url 'journaling:new_entry' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>New Entry
+        </a>
+    </div>
+
+    <!-- Symptom Categories -->
+    <div class="symptoms-dashboard">
+        <div class="symptoms-header">
+            <h2 class="symptoms-title">Track Your Symptoms</h2>
+            <p class="symptoms-subtitle">
+                Rate the severity of each symptom category to help identify patterns and triggers.
+            </p>
+        </div>
+        
+        <div class="symptom-categories-grid">
+            {% for category in symptom_categories %}
+                <div class="symptom-category-card">
+                    <div class="category-header">
+                        <div class="category-name">{{ category.name }}</div>
+                        <div class="category-icon">
+                            {% if category.name == 'Fatigue' %}😴
+                            {% elif category.name == 'Pain' %}🤕
+                            {% elif category.name == 'Cognitive Issues' %}🧠
+                            {% elif category.name == 'Mobility' %}🚶
+                            {% elif category.name == 'Vision' %}👁️
+                            {% elif category.name == 'Sensory' %}🤲
+                            {% elif category.name == 'Emotional' %}😔
+                            {% elif category.name == 'Sleep' %}🌙
+                            {% else %}📊
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="category-description">
+                        {{ category.description }}
+                    </div>
+                    
+                    <div class="severity-tracker">
+                        <div class="severity-label">
+                            <span class="severity-text">Current Severity</span>
+                            <span class="severity-value" id="severity_{{ category.id }}_value">0/10</span>
+                        </div>
+                        <input type="range" 
+                               class="severity-slider" 
+                               id="severity_{{ category.id }}" 
+                               min="0" 
+                               max="10" 
+                               value="0"
+                               data-category="{{ category.name }}">
+                        <div class="severity-labels">
+                            <span>None</span>
+                            <span>Mild</span>
+                            <span>Moderate</span>
+                            <span>Severe</span>
+                            <span>Extreme</span>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="action-buttons">
+            <button type="button" class="btn-secondary" id="saveSymptoms">
+                <i class="fas fa-save me-2"></i>Save Current Ratings
+            </button>
+            <a href="{% url 'journaling:new_entry' %}" class="btn-primary">
+                <i class="fas fa-plus me-2"></i>Create Journal Entry
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Entries with Symptoms -->
+    <div class="recent-entries">
+        <h3 class="recent-entries-title">
+            <i class="fas fa-history"></i>
+            Recent Symptom Entries
+        </h3>
+        
+        {% if entries_with_symptoms %}
+            {% for entry in entries_with_symptoms %}
+                <div class="entry-item">
+                    <div class="entry-header">
+                        <span class="entry-date">{{ entry.entry_date }} at {{ entry.entry_time|time:"g:i A" }}</span>
+                        <span class="entry-severity">
+                            <span class="severity-indicator severity-{{ entry.symptom_severity }}"></span>
+                            {{ entry.symptom_severity }}/10
+                        </span>
+                    </div>
+                    <div class="entry-symptoms">
+                        {% if entry.symptoms %}
+                            {% for symptom, severity in entry.symptoms.items %}
+                                <span class="symptom-item">
+                                    {{ symptom|title }}: {{ severity }}/10
+                                </span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-entries">
+                <i class="fas fa-chart-line"></i>
+                <h4>No symptom entries yet</h4>
+                <p>Start tracking your symptoms by creating a journal entry.</p>
+                <a href="{% url 'journaling:new_entry' %}" class="btn-primary">
+                    <i class="fas fa-plus me-2"></i>Create First Entry
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Severity sliders
+        const severitySliders = document.querySelectorAll('.severity-slider');
+        severitySliders.forEach(slider => {
+            const valueDisplay = document.getElementById(slider.id + '_value');
+            
+            slider.addEventListener('input', function() {
+                valueDisplay.textContent = this.value + '/10';
+                
+                // Update severity indicator
+                const severityIndicator = this.closest('.symptom-category-card').querySelector('.severity-indicator');
+                if (severityIndicator) {
+                    severityIndicator.className = 'severity-indicator severity-' + this.value;
+                }
+            });
+        });
+        
+        // Save symptoms button
+        const saveSymptomsBtn = document.getElementById('saveSymptoms');
+        if (saveSymptomsBtn) {
+            saveSymptomsBtn.addEventListener('click', function() {
+                const symptoms = {};
+                severitySliders.forEach(slider => {
+                    const category = slider.dataset.category;
+                    const severity = parseInt(slider.value);
+                    if (severity > 0) {
+                        symptoms[category] = severity;
+                    }
+                });
+                
+                // Store in localStorage for now (in a real app, this would be saved to the server)
+                localStorage.setItem('currentSymptoms', JSON.stringify(symptoms));
+                
+                // Show success message
+                this.innerHTML = '<i class="fas fa-check me-2"></i>Saved!';
+                this.style.background = '#38a169';
+                
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fas fa-save me-2"></i>Save Current Ratings';
+                    this.style.background = '';
+                }, 2000);
+            });
+        }
+        
+        // Load saved symptoms from localStorage
+        const savedSymptoms = localStorage.getItem('currentSymptoms');
+        if (savedSymptoms) {
+            const symptoms = JSON.parse(savedSymptoms);
+            severitySliders.forEach(slider => {
+                const category = slider.dataset.category;
+                if (symptoms[category]) {
+                    slider.value = symptoms[category];
+                    const valueDisplay = document.getElementById(slider.id + '_value');
+                    valueDisplay.textContent = symptoms[category] + '/10';
+                    
+                    const severityIndicator = slider.closest('.symptom-category-card').querySelector('.severity-indicator');
+                    if (severityIndicator) {
+                        severityIndicator.className = 'severity-indicator severity-' + symptoms[category];
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
