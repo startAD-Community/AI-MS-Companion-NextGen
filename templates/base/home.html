@@ -1,0 +1,283 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Home - MS Companion{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h2">Welcome back, {{ user.first_name|default:user.username }}!</h1>
+            <div class="text-muted">
+                <i class="fas fa-calendar me-1"></i>
+                {{ today|date:"F d, Y" }}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user.is_authenticated %}
+    <!-- Dashboard for authenticated users -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1">Today's Mood</h6>
+                        <div class="h4 mb-0">
+                            <i class="fas fa-smile mood-indicator mood-{{ today_mood|default:'3' }}"></i>
+                            {{ today_mood_text|default:'Neutral' }}
+                        </div>
+                    </div>
+                    <i class="fas fa-heart fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1">Symptom Level</h6>
+                        <div class="h4 mb-0">
+                            <span class="symptom-indicator symptom-{{ symptom_level|default:'medium' }}"></span>
+                            {{ symptom_level_text|default:'Medium' }}
+                        </div>
+                    </div>
+                    <i class="fas fa-heartbeat fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1">Journal Streak</h6>
+                        <div class="h4 mb-0">{{ journal_streak|default:'0' }} days</div>
+                    </div>
+                    <i class="fas fa-fire fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1">AI Chats</h6>
+                        <div class="h4 mb-0">{{ ai_chat_count|default:'0' }}</div>
+                    </div>
+                    <i class="fas fa-robot fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3">Quick Actions</h4>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-plus-circle fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">New Journal Entry</h5>
+                            <p class="card-text">Record your thoughts, symptoms, and experiences for today.</p>
+                            <a href="{% url 'journaling:new_entry' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Start Writing
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-robot fa-3x text-secondary mb-3"></i>
+                            <h5 class="card-title">Chat with AI</h5>
+                            <p class="card-text">Get personalized support and guidance from your AI companion.</p>
+                            <a href="{% url 'ai_companion:chat' %}" class="btn btn-secondary">
+                                <i class="fas fa-comments me-1"></i>Start Chat
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-chart-line fa-3x text-success mb-3"></i>
+                            <h5 class="card-title">View Analytics</h5>
+                            <p class="card-text">Track your progress and identify patterns in your health data.</p>
+                            <a href="{% url 'journaling:analytics' %}" class="btn btn-success">
+                                <i class="fas fa-chart-bar me-1"></i>View Insights
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Journal Entries
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_entries %}
+                        {% for entry in recent_entries %}
+                        <div class="d-flex align-items-center mb-3 p-3 border rounded">
+                            <div class="me-3">
+                                <i class="fas fa-book fa-2x text-primary"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">{{ entry.title|default:'Untitled Entry' }}</h6>
+                                <p class="text-muted mb-1">{{ entry.content|truncatewords:20 }}</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>{{ entry.entry_date }}
+                                    {% if entry.mood_level %}
+                                        <span class="ms-3">
+                                            <i class="fas fa-smile me-1"></i>Mood: {{ entry.get_mood_level_display }}
+                                        </span>
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-book fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No journal entries yet. Start your first entry!</p>
+                            <a href="{% url 'journaling:new_entry' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Create First Entry
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>AI Insights
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if ai_insights %}
+                        <div class="ai-message">
+                            <p class="mb-0">{{ ai_insights }}</p>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-robot fa-2x text-muted mb-2"></i>
+                            <p class="text-muted small">AI insights will appear here based on your journal entries.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bell me-2"></i>Reminders
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-pills me-2 text-primary"></i>
+                        <span>Take morning medication</span>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-dumbbell me-2 text-success"></i>
+                        <span>Physical therapy session</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-book me-2 text-info"></i>
+                        <span>Evening journal entry</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <!-- Landing page for non-authenticated users -->
+    <div class="container-fluid">
+        <!-- Hero Section -->
+        <div class="row min-vh-100 align-items-center">
+            <div class="col-lg-6">
+                <div class="px-4 py-5">
+                    <h1 class="display-3 fw-bold text-dark mb-4">
+                        Welcome to <span class="text-primary">MS Companion</span>
+                    </h1>
+                    <p class="lead text-muted mb-4">
+                        Your AI-powered health assistant for managing Multiple Sclerosis. 
+                        Track symptoms, journal your experiences, and get personalized support 
+                        from our intelligent companion.
+                    </p>
+                    <p class="text-muted mb-5">
+                        Join thousands of users who are taking control of their MS journey 
+                        with the help of cutting-edge AI technology.
+                    </p>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <a class="btn btn-primary btn-lg px-4 py-3" href="{% url 'register' %}" role="button">
+                            <i class="fas fa-rocket me-2"></i>Get Started Free
+                        </a>
+                        <a class="btn btn-outline-primary btn-lg px-4 py-3" href="{% url 'login' %}" role="button">
+                            <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="text-center">
+                    <div class="position-relative">
+                        <div class="bg-primary rounded-4 p-5 shadow-lg">
+                            <i class="fas fa-brain fa-5x text-white mb-4"></i>
+                            <h3 class="text-white fw-bold">AI-Powered Support</h3>
+                            <p class="text-white-50">24/7 intelligent assistance for your MS journey</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-5">Why Choose MS Companion?</h2>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">AI-Powered Insights</h5>
+                    <p class="card-text">Get personalized recommendations and insights based on your health data and journal entries.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-shield-alt fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Privacy First</h5>
+                    <p class="card-text">Your data is encrypted and secure. We follow HIPAA and UAE Health Data Law compliance standards.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-chart-line fa-3x text-info mb-3"></i>
+                    <h5 class="card-title">Track Progress</h5>
+                    <p class="card-text">Monitor your symptoms, mood, and treatment effectiveness with detailed analytics and reports.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

@@ -27,7 +27,8 @@ Daily voice/text entries for symptoms, mood, and triggers, with AI summaries and
 - Scale: async transcription/summaries; mobile-optimised; offline drafts
 
 ## Data Model (high-level)
-- JournalEntry (text, symptom_fields JSON, mood/energy, tags, audio, transcript, ai_summary)
+- JournalEntry (text, mood/energy, tags, audio, transcript, ai_summary, optional symptom linking)
+- SymptomEntry (dedicated symptom tracking, can link to journal entries)
 - ReminderSetting
 - ShareLink
 

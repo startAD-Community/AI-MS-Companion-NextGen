@@ -1,0 +1,48 @@
+[build]
+builder = "NIXPACKS"
+
+[deploy]
+startCommand = "python manage.py migrate && python manage.py collectstatic --noinput && gunicorn ms_companion.wsgi:application --bind 0.0.0.0:$PORT"
+healthcheckPath = "/"
+healthcheckTimeout = 100
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10
+
+[env]
+ENVIRONMENT = "production"
+DEBUG = "False"
+DJANGO_SETTINGS_MODULE = "ms_companion.settings"
+
+# Database will be provided by Railway PostgreSQL addon
+# DB_ENGINE = "django.db.backends.postgresql"
+# DB_NAME = "railway"
+# DB_USER = "postgres"
+# DB_PASSWORD = "password"
+# DB_HOST = "localhost"
+# DB_PORT = "5432"
+
+# Allowed hosts for Railway
+ALLOWED_HOSTS = "*.railway.app,localhost,127.0.0.1"
+
+# Security settings for production
+SECRET_KEY = "your-production-secret-key-here"
+ENCRYPTION_KEY = "your-32-character-encryption-key-here"
+
+# Email configuration (configure with your email provider)
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = "587"
+EMAIL_USE_TLS = "True"
+EMAIL_HOST_USER = "your-email@gmail.com"
+EMAIL_HOST_PASSWORD = "your-app-password"
+
+# AI Configuration (add your API keys)
+# OPENAI_API_KEY = "your-openai-api-key"
+# LANGCHAIN_API_KEY = "your-langchain-api-key"
+# LANGCHAIN_PROJECT = "ms-companion"
+# LANGCHAIN_TRACING_V2 = "True"
+
+# Cache configuration (Redis for production)
+# REDIS_URL = "redis://localhost:6379/1"
+# CELERY_BROKER_URL = "redis://localhost:6379/0"
+# CELERY_RESULT_BACKEND = "redis://localhost:6379/0"

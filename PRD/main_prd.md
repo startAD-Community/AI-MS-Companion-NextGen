@@ -41,9 +41,30 @@ An AI companion for people with MS to unify: adaptive routines, voice/text journ
 - Audit & risk management
 
 ## Mapping of Detailed PRDs
+
+### Core Module PRDs
 - authentication_prd.md
 - journaling_prd.md
 - ai_companion_prd.md
 - data_prd.md
 - prd_mapping.md
+
+### Role-Based PRDs
+- roles/patient_prd.md
+- roles/caregiver_prd.md
+- roles/clinician_prd.md
+- roles/admin_prd.md
+- roles/role_mapping.md
+
+### Feature-Specific PRDs
+- roles/patient/features/ (4 features)
+- roles/caregiver/features/ (2 features)
+- roles/clinician/features/ (2 features)
+- roles/admin/features/ (2 features)
+
+## Development Workflow
+1. **Plan** - Read PRDs, understand requirements, create implementation plan
+2. **Build & Analyze** - Implement features, analyze against PRD requirements
+3. **Test** - Test functionality, verify PRD alignment, check role-specific needs
+4. **Debug & Iterate** - Fix issues, replan if needed, ensure working delivery
 

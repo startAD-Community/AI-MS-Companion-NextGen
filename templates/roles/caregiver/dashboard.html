@@ -1,0 +1,279 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Caregiver Dashboard - MS Companion{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-2">
+                                <i class="fas fa-hands-helping me-2"></i>
+                                Caregiver Dashboard
+                            </h2>
+                            <p class="mb-0">Supporting {{ patient_count }} patient{{ patient_count|pluralize }} in their MS journey.</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="d-flex flex-column align-items-end">
+                                <span class="badge bg-light text-dark fs-6 mb-2">
+                                    <i class="fas fa-users me-1"></i>
+                                    {{ patient_count }} Patient{{ patient_count|pluralize }}
+                                </span>
+                                <span class="badge bg-warning text-dark fs-6">
+                                    <i class="fas fa-hourglass-half me-1"></i>
+                                    {{ pending_count|default:0 }} Pending
+                                </span>
+                                <small class="text-light">Active connections</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3">
+                <i class="fas fa-tasks me-2 text-primary"></i>Quick Actions
+            </h4>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'caregiver_add_patient' %}" class="btn btn-outline-primary btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-user-plus fa-2x mb-2"></i>
+                        <span class="fw-semibold">Add Patient</span>
+                        <small class="text-muted">Connect with a new patient</small>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="#" class="btn btn-outline-success btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-calendar-check fa-2x mb-2"></i>
+                        <span class="fw-semibold">Appointments</span>
+                        <small class="text-muted">Manage medical visits</small>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="#" class="btn btn-outline-info btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-pills fa-2x mb-2"></i>
+                        <span class="fw-semibold">Medications</span>
+                        <small class="text-muted">Track patient medications</small>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="#" class="btn btn-outline-warning btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-bell fa-2x mb-2"></i>
+                        <span class="fw-semibold">Alerts</span>
+                        <small class="text-muted">View patient alerts</small>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient Overview -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users me-2 text-primary"></i>Your Patients
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if linked_patients %}
+                        <div class="row">
+                            {% for link in linked_patients %}
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    <div class="card border-start border-4 border-primary">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                                    <i class="fas fa-user"></i>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-0">{{ link.patient.first_name|default:link.patient.username }}</h6>
+                                                    <small class="text-muted">{{ link.patient.email }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="row text-center">
+                                                <div class="col-4">
+                                                    <div class="text-primary fw-bold">5</div>
+                                                    <small class="text-muted">Days Active</small>
+                                                </div>
+                                                <div class="col-4">
+                                                    <div class="text-success fw-bold">Good</div>
+                                                    <small class="text-muted">Status</small>
+                                                </div>
+                                                <div class="col-4">
+                                                    <div class="text-info fw-bold">3</div>
+                                                    <small class="text-muted">Alerts</small>
+                                                </div>
+                                            </div>
+                                            <div class="mt-3 d-flex gap-2">
+                                                <a href="#" class="btn btn-sm btn-outline-primary w-100">
+                                                    <i class="fas fa-eye me-1"></i>View Details
+                                                </a>
+                                                <form method="post" action="{% url 'caregiver_remove_patient' link.id %}" class="w-100">
+                                                    {% csrf_token %}
+                                                    <button class="btn btn-sm btn-outline-danger w-100" type="submit" 
+                                                            onclick="return confirm('Are you sure you want to remove {{ link.patient.first_name }} {{ link.patient.last_name }} from your patient list? This action cannot be undone.');">
+                                                        <i class="fas fa-user-minus me-1"></i>Remove Patient
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-user-plus fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No patients connected yet</h6>
+                            <p class="text-muted small">Connect with patients to start providing care support.</p>
+                            <a href="{% url 'caregiver_add_patient' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Add First Patient
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if pending_links %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-hourglass-half me-2 text-warning"></i>Pending Requests
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% for link in pending_links %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold">{{ link.patient.first_name|default:link.patient.username }}</div>
+                                <small class="text-muted">{{ link.patient.email }}</small>
+                            </div>
+                            <span class="badge bg-warning">Awaiting patient approval</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Activity -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2 text-secondary"></i>Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-start">
+                            <div class="ms-2 me-auto">
+                                <div class="fw-bold">Sarah logged symptoms</div>
+                                <small class="text-muted">Fatigue level: Medium</small>
+                            </div>
+                            <small class="text-muted">2 hours ago</small>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-start">
+                            <div class="ms-2 me-auto">
+                                <div class="fw-bold">John missed medication</div>
+                                <small class="text-muted">Morning dose not taken</small>
+                            </div>
+                            <small class="text-muted">4 hours ago</small>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-start">
+                            <div class="ms-2 me-auto">
+                                <div class="fw-bold">Mike's appointment reminder</div>
+                                <small class="text-muted">Neurologist visit tomorrow</small>
+                            </div>
+                            <small class="text-muted">1 day ago</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2 text-warning"></i>Alerts & Notifications
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>John's medication:</strong> Missed morning dose
+                    </div>
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Sarah's appointment:</strong> Upcoming in 2 days
+                    </div>
+                    <div class="alert alert-success" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>Mike's progress:</strong> Consistent journaling streak
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Care Resources -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-book me-2 text-info"></i>Caregiver Resources
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-graduation-cap fa-2x text-primary me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">MS Care Education</h6>
+                                    <small class="text-muted">Learn about MS caregiving</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-users fa-2x text-success me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">Support Groups</h6>
+                                    <small class="text-muted">Connect with other caregivers</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-phone fa-2x text-warning me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">Crisis Support</h6>
+                                    <small class="text-muted">Emergency resources</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

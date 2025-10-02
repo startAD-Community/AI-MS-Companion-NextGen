@@ -1,0 +1,230 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Delete Journal Entry{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delete-confirmation {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+    
+    .warning-icon {
+        font-size: 4rem;
+        color: #e53e3e;
+        margin-bottom: 1rem;
+    }
+    
+    .delete-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 1rem;
+    }
+    
+    .delete-message {
+        color: #718096;
+        margin-bottom: 2rem;
+        line-height: 1.6;
+    }
+    
+    .entry-preview {
+        background: #f7fafc;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        text-align: left;
+    }
+    
+    .entry-preview-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+    }
+    
+    .entry-preview-meta {
+        color: #718096;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+    }
+    
+    .entry-preview-content {
+        color: #4a5568;
+        line-height: 1.6;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .btn-delete {
+        background: #e53e3e;
+        border: none;
+        color: white;
+        padding: 0.75rem 2rem;
+        border-radius: 50px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-delete:hover {
+        background: #c53030;
+        color: white;
+        transform: translateY(-1px);
+        text-decoration: none;
+    }
+    
+    .btn-cancel {
+        background: #e2e8f0;
+        border: none;
+        color: #4a5568;
+        padding: 0.75rem 2rem;
+        border-radius: 50px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-cancel:hover {
+        background: #cbd5e0;
+        color: #4a5568;
+        text-decoration: none;
+    }
+    
+    .consequences {
+        background: #fef5e7;
+        border: 1px solid #f6e05e;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        text-align: left;
+    }
+    
+    .consequences-title {
+        font-weight: 600;
+        color: #d69e2e;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+    }
+    
+    .consequences-title i {
+        margin-right: 0.5rem;
+    }
+    
+    .consequences-list {
+        color: #744210;
+        margin: 0;
+        padding-left: 1.5rem;
+    }
+    
+    .consequences-list li {
+        margin-bottom: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Delete Journal Entry</h1>
+            <p class="text-muted mb-0">Confirm deletion of your journal entry</p>
+        </div>
+        <a href="{% url 'journaling:view_entry' entry.id %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Entry
+        </a>
+    </div>
+
+    <div class="delete-confirmation">
+        <!-- Warning Icon -->
+        <div class="warning-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        
+        <!-- Title -->
+        <h2 class="delete-title">Are you sure you want to delete this entry?</h2>
+        
+        <!-- Message -->
+        <p class="delete-message">
+            This action cannot be undone. Once deleted, this journal entry and all its data 
+            will be permanently removed from your account.
+        </p>
+        
+        <!-- Entry Preview -->
+        <div class="entry-preview">
+            <div class="entry-preview-title">
+                {{ entry.title|default:"Untitled Entry" }}
+            </div>
+            <div class="entry-preview-meta">
+                <i class="fas fa-calendar me-1"></i>{{ entry.entry_date }}
+                <i class="fas fa-clock me-2 ms-3"></i>{{ entry.entry_time|time:"g:i A" }}
+                <i class="fas fa-edit me-1 ms-3"></i>{{ entry.get_entry_type_display }}
+            </div>
+            <div class="entry-preview-content">
+                {{ entry.content|truncatewords:30|linebreaks }}
+            </div>
+        </div>
+        
+        <!-- Consequences -->
+        <div class="consequences">
+            <div class="consequences-title">
+                <i class="fas fa-info-circle"></i>
+                What will be deleted:
+            </div>
+            <ul class="consequences-list">
+                <li>Journal entry content and metadata</li>
+                <li>Mood and energy level data</li>
+                <li>Symptom tracking information</li>
+                <li>Tags and categorization</li>
+                {% if entry.entry_type == 'voice' or entry.entry_type == 'mixed' %}
+                    <li>Voice recording and transcription</li>
+                {% endif %}
+                <li>AI insights and analysis</li>
+            </ul>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="{% url 'journaling:view_entry' entry.id %}" class="btn-cancel">
+                <i class="fas fa-times me-2"></i>Cancel
+            </a>
+            <form method="post" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn-delete" onclick="return confirm('Are you absolutely sure? This action cannot be undone.')">
+                    <i class="fas fa-trash me-2"></i>Yes, Delete Entry
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add confirmation dialog for the delete button
+        const deleteButton = document.querySelector('.btn-delete');
+        if (deleteButton) {
+            deleteButton.addEventListener('click', function(e) {
+                if (!confirm('Are you absolutely sure you want to delete this journal entry? This action cannot be undone.')) {
+                    e.preventDefault();
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

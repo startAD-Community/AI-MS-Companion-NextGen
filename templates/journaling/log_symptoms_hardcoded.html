@@ -1,0 +1,920 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Log Symptoms - MS Companion{% endblock %}
+
+{% block extra_css %}
+<style>
+    .symptom-categories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .symptom-category-card {
+        background: #f7fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 15px;
+        padding: 1.5rem;
+        transition: all 0.2s ease;
+    }
+    
+    .symptom-category-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .symptom-category-card.has-severity {
+        border-color: #667eea;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+    }
+    
+    .category-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .category-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .category-icon {
+        font-size: 2rem;
+    }
+    
+    .category-name {
+        font-weight: 600;
+        color: #2d3748;
+        margin: 0;
+    }
+    
+    .category-desc {
+        color: #718096;
+        font-size: 0.9rem;
+        margin: 0.25rem 0 0 0;
+    }
+    
+    .severity-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #e2e8f0;
+        transition: all 0.3s ease;
+    }
+    
+    .severity-indicator.severity-0 { background: #e2e8f0; }
+    .severity-indicator.severity-1 { background: #48bb78; }
+    .severity-indicator.severity-2 { background: #68d391; }
+    .severity-indicator.severity-3 { background: #f6e05e; }
+    .severity-indicator.severity-4 { background: #f6ad55; }
+    .severity-indicator.severity-5 { background: #fc8181; }
+    .severity-indicator.severity-6 { background: #f56565; }
+    .severity-indicator.severity-7 { background: #e53e3e; }
+    .severity-indicator.severity-8 { background: #c53030; }
+    .severity-indicator.severity-9 { background: #9c2626; }
+    .severity-indicator.severity-10 { background: #742a2a; }
+    
+    .severity-controls {
+        margin-top: 1rem;
+    }
+    
+    .severity-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+    
+    .severity-text {
+        font-weight: 500;
+        color: #4a5568;
+    }
+    
+    .severity-value {
+        font-weight: 600;
+        color: #667eea;
+    }
+    
+    .severity-slider {
+        width: 100%;
+        height: 8px;
+        border-radius: 4px;
+        background: #e2e8f0;
+        outline: none;
+        -webkit-appearance: none;
+        opacity: 0.3;
+        transition: opacity 0.3s ease;
+    }
+    
+    .severity-slider:hover,
+    .severity-slider:focus {
+        opacity: 1;
+    }
+    
+    .severity-slider.active {
+        opacity: 1;
+    }
+    
+    .severity-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #667eea;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    .severity-slider::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #667eea;
+        cursor: pointer;
+        border: none;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    .severity-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 0.5rem;
+        font-size: 0.8rem;
+        color: #718096;
+    }
+    
+    .ms-tracking-section {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-top: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .ms-tracking-title {
+        color: #2d3748;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .ms-tracking-subtitle {
+        color: #718096;
+        margin-bottom: 1.5rem;
+    }
+    
+    .ms-tracking-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .ms-tracking-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .ms-tracking-label {
+        font-weight: 500;
+        color: #4a5568;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .ms-tracking-slider {
+        width: 100%;
+        height: 6px;
+        border-radius: 3px;
+        background: #e2e8f0;
+        outline: none;
+        -webkit-appearance: none;
+    }
+    
+    .ms-tracking-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #667eea;
+        cursor: pointer;
+    }
+    
+    .ms-tracking-value {
+        font-weight: 600;
+        color: #667eea;
+        text-align: center;
+    }
+    
+    .form-actions {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-top: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .back-button {
+        background: #e2e8f0;
+        color: #4a5568;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+    }
+    
+    .back-button:hover {
+        background: #cbd5e0;
+        color: #2d3748;
+        text-decoration: none;
+    }
+    
+    .submit-button {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+    }
+    
+    .submit-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 15px rgba(102, 126, 234, 0.3);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">
+                <i class="fas fa-plus-circle text-primary me-2"></i>
+                Log Your Symptoms
+            </h1>
+            <p class="text-muted mb-0">Track your MS symptoms to identify patterns and triggers</p>
+        </div>
+        <a href="{% url 'journaling:symptoms' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Symptoms
+        </a>
+    </div>
+
+    <form method="post" id="symptomForm">
+        {% csrf_token %}
+        
+        <!-- Symptom Categories -->
+        <div class="symptoms-header" style="text-align: center; margin-bottom: 2rem;">
+            <h2 style="color: #2d3748; margin-bottom: 0.5rem;">Track Your Symptoms</h2>
+            <p style="color: #718096; margin: 0;">
+                Rate the severity of each MS symptom category to help identify patterns and triggers.
+            </p>
+        </div>
+        
+        <div class="symptom-categories-grid">
+            <!-- Hardcoded MS Symptom Categories for Production Stability -->
+            <div class="symptom-category-card">
+                <div class="category-header">
+                    <div class="category-info">
+                        <span class="category-icon" style="color: #f56565;">😴</span>
+                        <div>
+                            <h6 class="category-name">Fatigue</h6>
+                            <small class="category-desc">General tiredness and lack of energy</small>
+                        </div>
+                    </div>
+                    <div class="severity-indicator severity-0"></div>
+                </div>
+                <div class="severity-controls">
+                    <div class="severity-label">
+                        <span class="severity-text">Current Severity</span>
+                        <span class="severity-value" id="severity_fatigue_value">0/10</span>
+                    </div>
+                    <input type="range" 
+                           class="severity-slider" 
+                           id="severity_fatigue" 
+                           name="symptom_fatigue"
+                           min="0" 
+                           max="10" 
+                           value="0"
+                           data-category="Fatigue"
+                           style="background: linear-gradient(to right, #e2e8f0 0%, #f56565 100%);">
+                    <div class="severity-labels">
+                        <span>None</span>
+                        <span>Mild</span>
+                        <span>Moderate</span>
+                        <span>Severe</span>
+                        <span>Extreme</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="symptom-category-card">
+                <div class="category-header">
+                    <div class="category-info">
+                        <span class="category-icon" style="color: #e53e3e;">🦵</span>
+                        <div>
+                            <h6 class="category-name">Mobility Issues</h6>
+                            <small class="category-desc">Walking, balance, and coordination problems</small>
+                        </div>
+                    </div>
+                    <div class="severity-indicator severity-0"></div>
+                </div>
+                <div class="severity-controls">
+                    <div class="severity-label">
+                        <span class="severity-text">Current Severity</span>
+                        <span class="severity-value" id="severity_mobility_value">0/10</span>
+                    </div>
+                    <input type="range" 
+                           class="severity-slider" 
+                           id="severity_mobility" 
+                           name="symptom_mobility"
+                           min="0" 
+                           max="10" 
+                           value="0"
+                           data-category="Mobility Issues"
+                           style="background: linear-gradient(to right, #e2e8f0 0%, #e53e3e 100%);">
+                    <div class="severity-labels">
+                        <span>None</span>
+                        <span>Mild</span>
+                        <span>Moderate</span>
+                        <span>Severe</span>
+                        <span>Extreme</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="symptom-category-card">
+                <div class="category-header">
+                    <div class="category-info">
+                        <span class="category-icon" style="color: #9f7aea;">🧠</span>
+                        <div>
+                            <h6 class="category-name">Cognitive Fog</h6>
+                            <small class="category-desc">Memory, concentration, and thinking difficulties</small>
+                        </div>
+                    </div>
+                    <div class="severity-indicator severity-0"></div>
+                </div>
+                <div class="severity-controls">
+                    <div class="severity-label">
+                        <span class="severity-text">Current Severity</span>
+                        <span class="severity-value" id="severity_cognitive_value">0/10</span>
+                    </div>
+                    <input type="range" 
+                           class="severity-slider" 
+                           id="severity_cognitive" 
+                           name="symptom_cognitive"
+                           min="0" 
+                           max="10" 
+                           value="0"
+                           data-category="Cognitive Fog"
+                           style="background: linear-gradient(to right, #e2e8f0 0%, #9f7aea 100%);">
+                    <div class="severity-labels">
+                        <span>None</span>
+                        <span>Mild</span>
+                        <span>Moderate</span>
+                        <span>Severe</span>
+                        <span>Extreme</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="symptom-category-card">
+                <div class="category-header">
+                    <div class="category-info">
+                        <span class="category-icon" style="color: #ed8936;">💪</span>
+                        <div>
+                            <h6 class="category-name">Muscle Weakness</h6>
+                            <small class="category-desc">Weakness in arms, legs, or other muscle groups</small>
+                        </div>
+                    </div>
+                    <div class="severity-indicator severity-0"></div>
+                </div>
+                <div class="severity-controls">
+                    <div class="severity-label">
+                        <span class="severity-text">Current Severity</span>
+                        <span class="severity-value" id="severity_weakness_value">0/10</span>
+                    </div>
+                    <input type="range" 
+                           class="severity-slider" 
+                           id="severity_weakness" 
+                           name="symptom_weakness"
+                           min="0" 
+                           max="10" 
+                           value="0"
+                           data-category="Muscle Weakness"
+                           style="background: linear-gradient(to right, #e2e8f0 0%, #ed8936 100%);">
+                    <div class="severity-labels">
+                        <span>None</span>
+                        <span>Mild</span>
+                        <span>Moderate</span>
+                        <span>Severe</span>
+                        <span>Extreme</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="symptom-category-card">
+                <div class="category-header">
+                    <div class="category-info">
+                        <span class="category-icon" style="color: #38b2ac;">👁️</span>
+                        <div>
+                            <h6 class="category-name">Vision Problems</h6>
+                            <small class="category-desc">Blurred vision, double vision, or eye pain</small>
+                        </div>
+                    </div>
+                    <div class="severity-indicator severity-0"></div>
+                </div>
+                <div class="severity-controls">
+                    <div class="severity-label">
+                        <span class="severity-text">Current Severity</span>
+                        <span class="severity-value" id="severity_vision_value">0/10</span>
+                    </div>
+                    <input type="range" 
+                           class="severity-slider" 
+                           id="severity_vision" 
+                           name="symptom_vision"
+                           min="0" 
+                           max="10" 
+                           value="0"
+                           data-category="Vision Problems"
+                           style="background: linear-gradient(to right, #e2e8f0 0%, #38b2ac 100%);">
+                    <div class="severity-labels">
+                        <span>None</span>
+                        <span>Mild</span>
+                        <span>Moderate</span>
+                        <span>Severe</span>
+                        <span>Extreme</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="symptom-category-card">
+                <div class="category-header">
+                    <div class="category-info">
+                        <span class="category-icon" style="color: #805ad5;">🤲</span>
+                        <div>
+                            <h6 class="category-name">Sensory Changes</h6>
+                            <small class="category-desc">Numbness, tingling, or burning sensations</small>
+                        </div>
+                    </div>
+                    <div class="severity-indicator severity-0"></div>
+                </div>
+                <div class="severity-controls">
+                    <div class="severity-label">
+                        <span class="severity-text">Current Severity</span>
+                        <span class="severity-value" id="severity_sensory_value">0/10</span>
+                    </div>
+                    <input type="range" 
+                           class="severity-slider" 
+                           id="severity_sensory" 
+                           name="symptom_sensory"
+                           min="0" 
+                           max="10" 
+                           value="0"
+                           data-category="Sensory Changes"
+                           style="background: linear-gradient(to right, #e2e8f0 0%, #805ad5 100%);">
+                    <div class="severity-labels">
+                        <span>None</span>
+                        <span>Mild</span>
+                        <span>Moderate</span>
+                        <span>Severe</span>
+                        <span>Extreme</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="symptom-category-card">
+                <div class="category-header">
+                    <div class="category-info">
+                        <span class="category-icon" style="color: #d69e2e;">😰</span>
+                        <div>
+                            <h6 class="category-name">Emotional Changes</h6>
+                            <small class="category-desc">Mood swings, anxiety, or depression</small>
+                        </div>
+                    </div>
+                    <div class="severity-indicator severity-0"></div>
+                </div>
+                <div class="severity-controls">
+                    <div class="severity-label">
+                        <span class="severity-text">Current Severity</span>
+                        <span class="severity-value" id="severity_emotional_value">0/10</span>
+                    </div>
+                    <input type="range" 
+                           class="severity-slider" 
+                           id="severity_emotional" 
+                           name="symptom_emotional"
+                           min="0" 
+                           max="10" 
+                           value="0"
+                           data-category="Emotional Changes"
+                           style="background: linear-gradient(to right, #e2e8f0 0%, #d69e2e 100%);">
+                    <div class="severity-labels">
+                        <span>None</span>
+                        <span>Mild</span>
+                        <span>Moderate</span>
+                        <span>Severe</span>
+                        <span>Extreme</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="symptom-category-card">
+                <div class="category-header">
+                    <div class="category-info">
+                        <span class="category-icon" style="color: #319795;">💤</span>
+                        <div>
+                            <h6 class="category-name">Sleep Issues</h6>
+                            <small class="category-desc">Difficulty sleeping or excessive sleepiness</small>
+                        </div>
+                    </div>
+                    <div class="severity-indicator severity-0"></div>
+                </div>
+                <div class="severity-controls">
+                    <div class="severity-label">
+                        <span class="severity-text">Current Severity</span>
+                        <span class="severity-value" id="severity_sleep_value">0/10</span>
+                    </div>
+                    <input type="range" 
+                           class="severity-slider" 
+                           id="severity_sleep" 
+                           name="symptom_sleep"
+                           min="0" 
+                           max="10" 
+                           value="0"
+                           data-category="Sleep Issues"
+                           style="background: linear-gradient(to right, #e2e8f0 0%, #319795 100%);">
+                    <div class="severity-labels">
+                        <span>None</span>
+                        <span>Mild</span>
+                        <span>Moderate</span>
+                        <span>Severe</span>
+                        <span>Extreme</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="symptom-category-card">
+                <div class="category-header">
+                    <div class="category-info">
+                        <span class="category-icon" style="color: #e53e3e;">💊</span>
+                        <div>
+                            <h6 class="category-name">Pain</h6>
+                            <small class="category-desc">Headaches, muscle pain, or nerve pain</small>
+                        </div>
+                    </div>
+                    <div class="severity-indicator severity-0"></div>
+                </div>
+                <div class="severity-controls">
+                    <div class="severity-label">
+                        <span class="severity-text">Current Severity</span>
+                        <span class="severity-value" id="severity_pain_value">0/10</span>
+                    </div>
+                    <input type="range" 
+                           class="severity-slider" 
+                           id="severity_pain" 
+                           name="symptom_pain"
+                           min="0" 
+                           max="10" 
+                           value="0"
+                           data-category="Pain"
+                           style="background: linear-gradient(to right, #e2e8f0 0%, #e53e3e 100%);">
+                    <div class="severity-labels">
+                        <span>None</span>
+                        <span>Mild</span>
+                        <span>Moderate</span>
+                        <span>Severe</span>
+                        <span>Extreme</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="symptom-category-card">
+                <div class="category-header">
+                    <div class="category-info">
+                        <span class="category-icon" style="color: #38a169;">🚽</span>
+                        <div>
+                            <h6 class="category-name">Bladder/Bowel Issues</h6>
+                            <small class="category-desc">Urinary or bowel control problems</small>
+                        </div>
+                    </div>
+                    <div class="severity-indicator severity-0"></div>
+                </div>
+                <div class="severity-controls">
+                    <div class="severity-label">
+                        <span class="severity-text">Current Severity</span>
+                        <span class="severity-value" id="severity_bladder_value">0/10</span>
+                    </div>
+                    <input type="range" 
+                           class="severity-slider" 
+                           id="severity_bladder" 
+                           name="symptom_bladder"
+                           min="0" 
+                           max="10" 
+                           value="0"
+                           data-category="Bladder/Bowel Issues"
+                           style="background: linear-gradient(to right, #e2e8f0 0%, #38a169 100%);">
+                    <div class="severity-labels">
+                        <span>None</span>
+                        <span>Mild</span>
+                        <span>Moderate</span>
+                        <span>Severe</span>
+                        <span>Extreme</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="symptom-category-card">
+                <div class="category-header">
+                    <div class="category-info">
+                        <span class="category-icon" style="color: #d53f8c;">🗣️</span>
+                        <div>
+                            <h6 class="category-name">Speech/Swallowing</h6>
+                            <small class="category-desc">Difficulty speaking or swallowing</small>
+                        </div>
+                    </div>
+                    <div class="severity-indicator severity-0"></div>
+                </div>
+                <div class="severity-controls">
+                    <div class="severity-label">
+                        <span class="severity-text">Current Severity</span>
+                        <span class="severity-value" id="severity_speech_value">0/10</span>
+                    </div>
+                    <input type="range" 
+                           class="severity-slider" 
+                           id="severity_speech" 
+                           name="symptom_speech"
+                           min="0" 
+                           max="10" 
+                           value="0"
+                           data-category="Speech/Swallowing"
+                           style="background: linear-gradient(to right, #e2e8f0 0%, #d53f8c 100%);">
+                    <div class="severity-labels">
+                        <span>None</span>
+                        <span>Mild</span>
+                        <span>Moderate</span>
+                        <span>Severe</span>
+                        <span>Extreme</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="symptom-category-card">
+                <div class="category-header">
+                    <div class="category-info">
+                        <span class="category-icon" style="color: #667eea;">🌡️</span>
+                        <div>
+                            <h6 class="category-name">Temperature Sensitivity</h6>
+                            <small class="category-desc">Heat or cold sensitivity affecting symptoms</small>
+                        </div>
+                    </div>
+                    <div class="severity-indicator severity-0"></div>
+                </div>
+                <div class="severity-controls">
+                    <div class="severity-label">
+                        <span class="severity-text">Current Severity</span>
+                        <span class="severity-value" id="severity_temperature_value">0/10</span>
+                    </div>
+                    <input type="range" 
+                           class="severity-slider" 
+                           id="severity_temperature" 
+                           name="symptom_temperature"
+                           min="0" 
+                           max="10" 
+                           value="0"
+                           data-category="Temperature Sensitivity"
+                           style="background: linear-gradient(to right, #e2e8f0 0%, #667eea 100%);">
+                    <div class="severity-labels">
+                        <span>None</span>
+                        <span>Mild</span>
+                        <span>Moderate</span>
+                        <span>Severe</span>
+                        <span>Extreme</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MS-Specific Tracking Fields -->
+        <div class="ms-tracking-section">
+            <h3 class="ms-tracking-title">
+                <i class="fas fa-heartbeat"></i>
+                MS-Specific Tracking
+            </h3>
+            <p class="ms-tracking-subtitle">
+                Track additional factors that may affect your MS symptoms.
+            </p>
+            
+            <div class="ms-tracking-grid">
+                <div class="ms-tracking-item">
+                    <label for="mobility_level" class="ms-tracking-label">
+                        <i class="fas fa-walking"></i>
+                        Mobility Level
+                    </label>
+                    <input type="range" 
+                           class="ms-tracking-slider" 
+                           id="mobility_level" 
+                           name="mobility_level"
+                           min="1" 
+                           max="10" 
+                           value="5">
+                    <span class="ms-tracking-value" id="mobility_level_value">5/10</span>
+                </div>
+                
+                <div class="ms-tracking-item">
+                    <label for="cognitive_fog" class="ms-tracking-label">
+                        <i class="fas fa-brain"></i>
+                        Cognitive Fog
+                    </label>
+                    <input type="range" 
+                           class="ms-tracking-slider" 
+                           id="cognitive_fog" 
+                           name="cognitive_fog"
+                           min="1" 
+                           max="10" 
+                           value="5">
+                    <span class="ms-tracking-value" id="cognitive_fog_value">5/10</span>
+                </div>
+                
+                <div class="ms-tracking-item">
+                    <label for="sleep_quality" class="ms-tracking-label">
+                        <i class="fas fa-bed"></i>
+                        Sleep Quality
+                    </label>
+                    <input type="range" 
+                           class="ms-tracking-slider" 
+                           id="sleep_quality" 
+                           name="sleep_quality"
+                           min="1" 
+                           max="10" 
+                           value="5">
+                    <span class="ms-tracking-value" id="sleep_quality_value">5/10</span>
+                </div>
+                
+                <div class="ms-tracking-item">
+                    <label for="stress_level" class="ms-tracking-label">
+                        <i class="fas fa-heart"></i>
+                        Stress Level
+                    </label>
+                    <input type="range" 
+                           class="ms-tracking-slider" 
+                           id="stress_level" 
+                           name="stress_level"
+                           min="1" 
+                           max="10" 
+                           value="5">
+                    <span class="ms-tracking-value" id="stress_level_value">5/10</span>
+                </div>
+                
+                <div class="ms-tracking-item">
+                    <label for="weather_impact" class="ms-tracking-label">
+                        <i class="fas fa-cloud-sun"></i>
+                        Weather Impact
+                    </label>
+                    <input type="range" 
+                           class="ms-tracking-slider" 
+                           id="weather_impact" 
+                           name="weather_impact"
+                           min="1" 
+                           max="10" 
+                           value="5">
+                    <span class="ms-tracking-value" id="weather_impact_value">5/10</span>
+                </div>
+                
+                <div class="ms-tracking-item">
+                    <label for="medication_effectiveness" class="ms-tracking-label">
+                        <i class="fas fa-pills"></i>
+                        Medication Effectiveness
+                    </label>
+                    <input type="range" 
+                           class="ms-tracking-slider" 
+                           id="medication_effectiveness" 
+                           name="medication_effectiveness"
+                           min="1" 
+                           max="10" 
+                           value="5">
+                    <span class="ms-tracking-value" id="medication_effectiveness_value">5/10</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Notes Section -->
+        <div class="ms-tracking-section">
+            <h3 class="ms-tracking-title">
+                <i class="fas fa-sticky-note"></i>
+                Additional Notes
+            </h3>
+            <p class="ms-tracking-subtitle">
+                Add any additional context about your symptoms today.
+            </p>
+            <textarea class="form-control" 
+                      id="notes" 
+                      name="notes" 
+                      rows="4" 
+                      placeholder="Describe how you're feeling, any triggers you noticed, or other relevant information..."></textarea>
+        </div>
+        
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <a href="{% url 'journaling:symptoms' %}" class="back-button">
+                <i class="fas fa-arrow-left"></i>
+                Cancel
+            </a>
+            <button type="submit" class="submit-button">
+                <i class="fas fa-save"></i>
+                Save Symptoms
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Severity sliders
+        const severitySliders = document.querySelectorAll('.severity-slider');
+        severitySliders.forEach(slider => {
+            const valueDisplay = document.getElementById(slider.id + '_value');
+            const card = slider.closest('.symptom-category-card');
+            
+            // Add hover effect to make slider active
+            card.addEventListener('mouseenter', function() {
+                slider.classList.add('active');
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                if (slider.value == 0) {
+                    slider.classList.remove('active');
+                }
+            });
+            
+            slider.addEventListener('input', function() {
+                valueDisplay.textContent = this.value + '/10';
+                
+                // Make slider active when user interacts
+                this.classList.add('active');
+                
+                // Update severity indicator
+                const severityIndicator = card.querySelector('.severity-indicator');
+                if (severityIndicator) {
+                    severityIndicator.className = 'severity-indicator severity-' + this.value;
+                }
+                
+                // Update card appearance based on severity
+                if (this.value > 0) {
+                    card.classList.add('has-severity');
+                } else {
+                    card.classList.remove('has-severity');
+                }
+            });
+        });
+        
+        // MS tracking sliders
+        const msTrackingSliders = document.querySelectorAll('.ms-tracking-slider');
+        msTrackingSliders.forEach(slider => {
+            const valueDisplay = document.getElementById(slider.id + '_value');
+            
+            slider.addEventListener('input', function() {
+                valueDisplay.textContent = this.value + '/10';
+            });
+        });
+        
+        // Form submission handling
+        const symptomForm = document.getElementById('symptomForm');
+        if (symptomForm) {
+            symptomForm.addEventListener('submit', function(e) {
+                // Check if at least one symptom is selected
+                const hasSymptoms = Array.from(severitySliders).some(slider => slider.value > 0);
+                
+                if (!hasSymptoms) {
+                    e.preventDefault();
+                    alert('Please select at least one symptom to track.');
+                    return false;
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

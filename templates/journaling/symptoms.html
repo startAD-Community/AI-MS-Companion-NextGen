@@ -1,0 +1,273 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Symptom Tracking - MS Companion{% endblock %}
+
+{% block extra_css %}
+<style>
+    .symptom-stats {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-item {
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    
+    .most-common-symptoms {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .symptoms-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .symptom-badge {
+        background: #f7fafc;
+        border: 2px solid #e2e8f0;
+        border-radius: 25px;
+        padding: 0.75rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .recent-entries {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .entry-item {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border-left: 4px solid #667eea;
+    }
+    
+    .entry-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+    
+    .entry-date {
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .entry-severity {
+        background: #667eea;
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    
+    .entry-symptoms {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .symptom-tag {
+        background: #e2e8f0;
+        color: #4a5568;
+        padding: 0.25rem 0.5rem;
+        border-radius: 10px;
+        font-size: 0.8rem;
+    }
+    
+    .entry-notes {
+        color: #718096;
+        font-style: italic;
+        margin-top: 0.5rem;
+    }
+    
+    .linked-journal {
+        margin-top: 0.5rem;
+        padding: 0.5rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border-left: 3px solid #667eea;
+    }
+    
+    .no-entries {
+        text-align: center;
+        color: #718096;
+        padding: 3rem;
+    }
+    
+    .no-entries i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">
+                <i class="fas fa-heartbeat text-primary me-2"></i>
+                Symptom Tracking
+            </h1>
+            <p class="text-muted mb-0">Monitor and track your MS symptoms over time with detailed analysis</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'journaling:analytics' %}" class="btn btn-outline-info">
+                <i class="fas fa-chart-line me-2"></i>Analytics
+            </a>
+            <a href="{% url 'journaling:log_symptoms' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Log Symptoms
+            </a>
+        </div>
+    </div>
+
+    <!-- Symptom Statistics -->
+    <div class="symptom-stats">
+        <div class="row">
+            <div class="col-md-4 text-center">
+                <div class="stat-item">
+                    <div class="stat-number">{{ total_entries }}</div>
+                    <div class="stat-label">Total Entries</div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="stat-item">
+                    <div class="stat-number">{{ avg_severity }}</div>
+                    <div class="stat-label">Average Severity</div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="stat-item">
+                    <div class="stat-number">{{ most_common|length }}</div>
+                    <div class="stat-label">Symptom Categories</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Most Common Symptoms -->
+    {% if most_common %}
+    <div class="most-common-symptoms">
+        <h3 style="color: #2d3748; margin-bottom: 1.5rem; display: flex; align-items: center;">
+            <i class="fas fa-chart-pie me-2" style="color: #667eea;"></i>
+            Your Most Common Symptoms
+        </h3>
+        <div class="symptoms-list">
+            {% for symptom, data in most_common %}
+                <div class="symptom-badge">
+                    <span style="font-weight: 600; color: #4a5568;">{{ symptom }}</span>
+                    <span style="background: #667eea; color: white; padding: 0.25rem 0.5rem; border-radius: 15px; font-size: 0.8rem; font-weight: 500;">
+                        {{ data.count }} times
+                    </span>
+                    <span style="color: #718096; font-size: 0.9rem;">
+                        Avg: {{ data.avg_severity }}/10
+                    </span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Entries with Symptoms -->
+    <div class="recent-entries">
+        <h3 class="recent-entries-title">
+            <i class="fas fa-history"></i>
+            Recent Symptom Entries
+        </h3>
+        
+        {% if recent_symptom_entries %}
+            {% for entry in recent_symptom_entries %}
+                <div class="entry-item">
+                    <div class="entry-header">
+                        <div class="entry-date">
+                            <i class="fas fa-calendar me-1"></i>
+                            {{ entry.entry_date }} at {{ entry.entry_time|time:"g:i A" }}
+                        </div>
+                        <div class="entry-severity">
+                            {{ entry.overall_severity }}/10
+                        </div>
+                    </div>
+                    
+                    {% if entry.symptoms %}
+                        <div class="entry-symptoms">
+                            {% for symptom, severity in entry.symptoms.items %}
+                                <span class="symptom-tag">
+                                    {{ symptom }}: {{ severity }}/10
+                                </span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    {% if entry.notes %}
+                        <div class="entry-notes">
+                            <i class="fas fa-sticky-note me-1"></i>
+                            {{ entry.notes }}
+                        </div>
+                    {% endif %}
+                    
+                    {% if entry.journal_entry %}
+                        <div class="linked-journal">
+                            <small class="text-muted">
+                                <i class="fas fa-link me-1"></i>
+                                Linked to journal entry: 
+                                <a href="{% url 'journaling:view_entry' entry.journal_entry.id %}" class="text-primary">
+                                    {{ entry.journal_entry.title|default:"Untitled Entry" }}
+                                </a>
+                            </small>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-entries">
+                <i class="fas fa-heartbeat"></i>
+                <h4>No Symptom Entries Yet</h4>
+                <p>Start tracking your symptoms to see patterns and insights.</p>
+                <a href="{% url 'journaling:log_symptoms' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Log Your First Symptoms
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Simple JavaScript for the dashboard - no form interactions needed
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Symptoms dashboard loaded');
+    });
+</script>
+{% endblock %}

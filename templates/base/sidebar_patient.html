@@ -1,0 +1,46 @@
+<!-- Patient-specific sidebar -->
+<div class="sidebar">
+    <div class="sidebar-content">
+        <!-- Quick Actions -->
+        <div class="sidebar-section">
+            <h6 class="sidebar-title">QUICK ACTIONS</h6>
+            <div class="sidebar-menu">
+                <a href="{% url 'journaling:new_entry' %}" class="sidebar-item">
+                    <i class="fas fa-plus"></i>
+                    <span>New Journal Entry</span>
+                </a>
+                <a href="{% url 'ai_companion:chat' %}" class="sidebar-item">
+                    <i class="fas fa-robot"></i>
+                    <span>Chat with AI</span>
+                </a>
+                <a href="{% url 'journaling:symptoms' %}" class="sidebar-item">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>Symptom Tracker</span>
+                </a>
+                <a href="{% url 'journaling:analytics' %}" class="sidebar-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="sidebar-section">
+            <h6 class="sidebar-title">RECENT ACTIVITY</h6>
+            <div class="sidebar-menu">
+                <div class="sidebar-item">
+                    <i class="fas fa-book"></i>
+                    <span>Last journal entry: Today</span>
+                </div>
+                <div class="sidebar-item">
+                    <i class="fas fa-robot"></i>
+                    <span>AI chat: 2 hours ago</span>
+                </div>
+                <div class="sidebar-item">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>Symptom check: Yesterday</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

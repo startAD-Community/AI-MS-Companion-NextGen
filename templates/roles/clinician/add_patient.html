@@ -1,0 +1,168 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Add a Patient - Clinician{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h3 class="mb-0"><i class="fas fa-user-plus me-2"></i>Add a Patient</h3>
+            <a class="btn btn-outline-secondary" href="{% url 'clinician_dashboard' %}"><i class="fas fa-arrow-left me-1"></i>Back</a>
+        </div>
+    </div>
+
+
+    <!-- Pending Patient Requests Section -->
+    {% if pending_requests %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-user-clock me-2"></i>Pending Patient Requests
+                <span class="badge bg-warning ms-2">{{ pending_requests.count }}</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Patient Name</th>
+                            <th>Email</th>
+                            <th>Request Date</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for request in pending_requests %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle bg-primary text-white me-3">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div>
+                                        <strong>
+                                            {% if request.patient.first_name and request.patient.last_name %}
+                                                {{ request.patient.first_name }} {{ request.patient.last_name }}
+                                            {% elif request.patient.profile.first_name and request.patient.profile.last_name %}
+                                                {{ request.patient.profile.first_name }} {{ request.patient.profile.last_name }}
+                                            {% else %}
+                                                {{ request.patient.username }}
+                                            {% endif %}
+                                        </strong>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ request.patient.email }}</td>
+                            <td>
+                                <small class="text-muted">
+                                    {{ request.created_at|date:"M d, Y" }}
+                                </small>
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group" role="group">
+                                    <form method="post" action="{% url 'clinician_approve_patient' request.id %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-success btn-sm">
+                                            <i class="fas fa-check me-1"></i>Approve
+                                        </button>
+                                    </form>
+                                    <form method="post" action="{% url 'clinician_decline_patient' request.id %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <i class="fas fa-times me-1"></i>Reject
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Current Active Patients Section -->
+    {% if current_patients %}
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-users me-2"></i>Current Patients
+                <span class="badge bg-success ms-2">{{ current_patients.count }}</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Patient Name</th>
+                            <th>Email</th>
+                            <th>Connection Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in current_patients %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle bg-success text-white me-3">
+                                        <i class="fas fa-user-check"></i>
+                                    </div>
+                                    <div>
+                                        <strong>
+                                            {% if patient.first_name and patient.last_name %}
+                                                {{ patient.first_name }} {{ patient.last_name }}
+                                            {% elif patient.profile.first_name and patient.profile.last_name %}
+                                                {{ patient.profile.first_name }} {{ patient.profile.last_name }}
+                                            {% else %}
+                                                {{ patient.username }}
+                                            {% endif %}
+                                        </strong>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ patient.email }}</td>
+                            <td>
+                                <small class="text-muted">
+                                    Connected
+                                </small>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+        {% if not pending_requests %}
+        <div class="card">
+            <div class="card-body">
+                <div class="text-center py-5">
+                    <i class="fas fa-users-slash fa-2x text-muted mb-2"></i>
+                    <h5 class="text-muted">No Patient Requests</h5>
+                    <p class="mb-0">No patients have requested to connect with you yet.</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
+
+<style>
+.avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+}
+</style>
+
+

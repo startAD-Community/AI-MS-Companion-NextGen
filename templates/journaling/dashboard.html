@@ -1,0 +1,787 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% load journaling_extras %}
+
+{% block title %}Journal Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .journal-dashboard {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .dashboard-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+    
+    .dashboard-header {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+    
+    .dashboard-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+    }
+    
+    .dashboard-subtitle {
+        font-size: 1.1rem;
+        color: #718096;
+        margin-bottom: 2rem;
+    }
+    
+    .quick-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .quick-action-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        font-weight: 600;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+    }
+    
+    .quick-action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .dashboard-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .card-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .card-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        color: white;
+        font-size: 1.5rem;
+    }
+    
+    .card-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin: 0;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: #f7fafc;
+        border-radius: 15px;
+        padding: 1.5rem;
+        text-align: center;
+        border-left: 4px solid #667eea;
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        color: #718096;
+        font-weight: 500;
+    }
+    
+    .mood-trend {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .mood-icon {
+        font-size: 2rem;
+    }
+    
+    .mood-text {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .mood-description {
+        color: #718096;
+        font-size: 0.9rem;
+    }
+    
+    .entries-section {
+        grid-column: 1 / -1;
+    }
+    
+    .entries-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    
+    .entries-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin: 0;
+    }
+    
+    .filter-tabs {
+        display: flex;
+        gap: 0.5rem;
+        background: #f7fafc;
+        padding: 0.5rem;
+        border-radius: 10px;
+    }
+    
+    .filter-tab {
+        padding: 0.5rem 1rem;
+        border: none;
+        background: transparent;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+    
+    .filter-tab.active {
+        background: #667eea;
+        color: white;
+    }
+    
+    .entries-list {
+        display: grid;
+        gap: 1rem;
+    }
+    
+    .entry-card {
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 15px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .entry-card:hover {
+        border-color: #667eea;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.15);
+    }
+    
+    .entry-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+    
+    .entry-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin: 0;
+    }
+    
+    .entry-date {
+        color: #718096;
+        font-size: 0.9rem;
+    }
+    
+    .entry-type-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        margin-bottom: 1rem;
+    }
+    
+    .entry-type-badge.text {
+        background: #e6f3ff;
+        color: #1e40af;
+    }
+    
+    .entry-type-badge.voice {
+        background: #fef3c7;
+        color: #d97706;
+    }
+    
+    .entry-type-badge.image {
+        background: #f3e8ff;
+        color: #7c3aed;
+    }
+    
+    .entry-type-badge.mixed {
+        background: #ecfdf5;
+        color: #059669;
+    }
+    
+    .entry-preview {
+        color: #4a5568;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+    }
+    
+    .entry-metrics {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .entry-metric {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        color: #718096;
+    }
+    
+    .entry-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+    
+    .entry-action-btn {
+        padding: 0.5rem 1rem;
+        border: 1px solid #e2e8f0;
+        background: white;
+        border-radius: 8px;
+        color: #4a5568;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+    
+    .entry-action-btn:hover {
+        background: #f7fafc;
+        border-color: #cbd5e0;
+        color: #2d3748;
+        text-decoration: none;
+    }
+    
+    .entry-action-btn.primary {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+    }
+    
+    .entry-action-btn.primary:hover {
+        background: #5a67d8;
+        color: white;
+    }
+    
+    .entry-action-btn.danger {
+        background: #fed7d7;
+        color: #c53030;
+        border-color: #feb2b2;
+    }
+    
+    .entry-action-btn.danger:hover {
+        background: #fbb6ce;
+        color: #9b2c2c;
+    }
+    
+    .no-entries {
+        text-align: center;
+        padding: 3rem;
+        color: #718096;
+    }
+    
+    .no-entries-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+    
+    .no-entries-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #4a5568;
+    }
+    
+    .no-entries-text {
+        margin-bottom: 2rem;
+    }
+    
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 2rem;
+    }
+    
+    .pagination-btn {
+        padding: 0.5rem 1rem;
+        border: 1px solid #e2e8f0;
+        background: white;
+        border-radius: 8px;
+        color: #4a5568;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .pagination-btn:hover {
+        background: #f7fafc;
+        border-color: #cbd5e0;
+        color: #2d3748;
+        text-decoration: none;
+    }
+    
+    .pagination-btn.active {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+    }
+    
+    .pagination-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .insights-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .insights-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+    
+    .insights-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+    
+    .insight-item {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 1.5rem;
+        text-align: center;
+    }
+    
+    .insight-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .insight-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    
+    @media (max-width: 768px) {
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .quick-actions {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .entry-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+        
+        .entry-actions {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="journal-dashboard">
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">📖 Journal Dashboard</h1>
+            <p class="dashboard-subtitle">Track your MS journey with detailed insights and support</p>
+            
+            <div class="quick-actions">
+                <a href="{% url 'journaling:new_entry' %}" class="quick-action-btn">
+                    <i class="fas fa-plus"></i>
+                    New Entry
+                </a>
+                <a href="{% url 'journaling:symptoms' %}" class="quick-action-btn">
+                    <i class="fas fa-heartbeat"></i>
+                    Symptom Tracker
+                </a>
+                <a href="{% url 'journaling:analytics' %}" class="quick-action-btn">
+                    <i class="fas fa-chart-line"></i>
+                    Analytics
+                </a>
+                <a href="{% url 'ai_companion:chat' %}" class="quick-action-btn">
+                    <i class="fas fa-robot"></i>
+                    AI Companion
+                </a>
+            </div>
+        </div>
+
+        <!-- Insights Section -->
+        <div class="insights-section">
+            <h2 class="insights-title">📊 Your MS Journey Insights</h2>
+            <div class="insights-grid">
+                <div class="insight-item">
+                    <div class="insight-value">{{ total_entries }}</div>
+                    <div class="insight-label">Total Entries</div>
+                </div>
+                <div class="insight-item">
+                    <div class="insight-value">{{ current_streak }}</div>
+                    <div class="insight-label">Day Streak</div>
+                </div>
+                <div class="insight-item">
+                    <div class="insight-value">{{ voice_entries }}</div>
+                    <div class="insight-label">Voice Entries</div>
+                </div>
+                <div class="insight-item">
+                    <div class="insight-value">{{ image_entries }}</div>
+                    <div class="insight-label">Image Entries</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Statistics Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon">📈</div>
+                    <h3 class="card-title">Statistics</h3>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">{{ total_entries }}</div>
+                        <div class="stat-label">Total Entries</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ current_streak }}</div>
+                        <div class="stat-label">Current Streak</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ voice_entries }}</div>
+                        <div class="stat-label">Voice Entries</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ image_entries }}</div>
+                        <div class="stat-label">Image Entries</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mood & Energy Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon">❤️</div>
+                    <h3 class="card-title">Recent Mood & Energy</h3>
+                </div>
+                
+                {% if recent_mood %}
+                    <div class="mood-trend">
+                        <div class="mood-icon">
+                            {% if recent_mood == '1' %}😢
+                            {% elif recent_mood == '2' %}😔
+                            {% elif recent_mood == '3' %}😐
+                            {% elif recent_mood == '4' %}😊
+                            {% elif recent_mood == '5' %}😄
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div class="mood-text">{{ recent_mood_display }}</div>
+                            <div class="mood-description">Last entry: {{ last_entry_date|timesince }} ago</div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="mood-trend">
+                        <div class="mood-icon">📝</div>
+                        <div>
+                            <div class="mood-text">No mood data yet</div>
+                            <div class="mood-description">Start journaling to track your mood</div>
+                        </div>
+                    </div>
+                {% endif %}
+                
+                {% if average_mood %}
+                    <div style="margin-top: 1rem; padding: 1rem; background: #f7fafc; border-radius: 10px;">
+                        <div style="font-weight: 600; color: #2d3748; margin-bottom: 0.5rem;">Average Mood (Last 7 days)</div>
+                        <div style="font-size: 1.5rem; font-weight: 700; color: #667eea;">{{ average_mood }}/5</div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Recent Entries -->
+            <div class="dashboard-card entries-section">
+                <div class="entries-header">
+                    <h3 class="entries-title">Recent Entries</h3>
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" data-filter="all">All</button>
+                        <button class="filter-tab" data-filter="text">📝 Text</button>
+                        <button class="filter-tab" data-filter="voice">🎤 Voice</button>
+                        <button class="filter-tab" data-filter="image">📷 Image</button>
+                        <button class="filter-tab" data-filter="mixed">🔄 Mixed</button>
+                        <button class="filter-tab" data-filter="symptoms">🤕 With Symptoms</button>
+                    </div>
+                </div>
+                
+                {% if entries %}
+                    <div class="entries-list">
+                        {% for entry in entries %}
+                            <div class="entry-card" data-type="{{ entry.entry_type }}">
+                                <div class="entry-header">
+                                    <h4 class="entry-title">{{ entry.title|default:"Untitled Entry" }}</h4>
+                                    <div class="entry-date" title="Created: {{ entry.created_at|date:"F d, Y" }} at {{ entry.created_at|time:"g:i A" }}">
+                                        {{ entry.entry_date|date:"M d, Y" }} at {{ entry.entry_time|time:"g:i A" }}
+                                        <br><small style="color: #a0aec0; font-size: 0.8rem;">{{ entry.created_at|timesince }} ago</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="entry-type-badge {{ entry.entry_type }}">
+                                    {% if entry.entry_type == 'text' %}📝 Text Entry
+                                    {% elif entry.entry_type == 'voice' %}🎤 Voice Entry
+                                    {% elif entry.entry_type == 'image' %}📷 Image Entry
+                                    {% elif entry.entry_type == 'mixed' %}🔄 Mixed Entry
+                                    {% endif %}
+                                    {% if entry.symptom_severity %}
+                                        <span style="background: #e53e3e; color: white; padding: 0.25rem 0.5rem; border-radius: 10px; font-size: 0.7rem; margin-left: 0.5rem;">
+                                            🤕 {{ entry.symptom_severity }}/10
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="entry-preview">
+                                    {{ entry.content|truncatewords:30 }}
+                                </div>
+                                
+                                <!-- Media Preview -->
+                                {% if entry.image_file or entry.audio_file %}
+                                    <div class="entry-media-preview" style="margin: 1rem 0; padding: 1rem; background: #f7fafc; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                        <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;">
+                                            {% if entry.image_file %}
+                                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                                    <img src="{{ entry.image_file.url }}" alt="Entry Image" style="width: 60px; height: 60px; border-radius: 8px; object-fit: cover; border: 2px solid #e2e8f0;">
+                                                    <div>
+                                                        <div style="color: #4a5568; font-size: 0.9rem; font-weight: 500;">📷 Image</div>
+                                                        <a href="{{ entry.image_file.url }}" target="_blank" style="color: #667eea; font-size: 0.8rem; text-decoration: none;">View</a>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                            {% if entry.audio_file %}
+                                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                                    <div style="width: 60px; height: 60px; background: #667eea; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem;">
+                                                        🎤
+                                                    </div>
+                                                    <div>
+                                                        <div style="color: #4a5568; font-size: 0.9rem; font-weight: 500;">🎤 Audio</div>
+                                                        <audio controls style="width: 150px; height: 25px; margin-top: 0.25rem;">
+                                                            <source src="{{ entry.audio_file.url }}" type="audio/webm">
+                                                            <source src="{{ entry.audio_file.url }}" type="audio/mpeg">
+                                                            <source src="{{ entry.audio_file.url }}" type="audio/wav">
+                                                        </audio>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                
+                                <div class="entry-metrics">
+                                    {% if entry.mood_level %}
+                                        <div class="entry-metric">
+                                            <span>😊</span>
+                                            <span>{{ entry.get_mood_level_display }}</span>
+                                        </div>
+                                    {% endif %}
+                                    {% if entry.energy_level %}
+                                        <div class="entry-metric">
+                                            <span>🔋</span>
+                                            <span>{{ entry.get_energy_level_display }}</span>
+                                        </div>
+                                    {% endif %}
+                                    {% if entry.symptom_severity %}
+                                        <div class="entry-metric">
+                                            <span>💔</span>
+                                            <span>{{ entry.symptom_severity }}/10</span>
+                                        </div>
+                                    {% endif %}
+                                    {% if entry.mobility_level %}
+                                        <div class="entry-metric">
+                                            <span>🚶</span>
+                                            <span>{{ entry.mobility_level }}/10</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="entry-actions">
+                                    <a href="{% url 'journaling:view_entry' entry.id %}" class="entry-action-btn primary">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    <a href="{% url 'journaling:edit_entry' entry.id %}" class="entry-action-btn">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <a href="{% url 'journaling:delete_entry' entry.id %}" class="entry-action-btn danger">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if entries.has_other_pages %}
+                        <div class="pagination">
+                            {% if entries.has_previous %}
+                                <a href="?page=1" class="pagination-btn">« First</a>
+                                <a href="?page={{ entries.previous_page_number }}" class="pagination-btn">‹ Previous</a>
+                            {% endif %}
+                            
+                            {% for num in entries.paginator.page_range %}
+                                {% if entries.number == num %}
+                                    <span class="pagination-btn active">{{ num }}</span>
+                                {% elif num > entries.number|add:'-3' and num < entries.number|add:'3' %}
+                                    <a href="?page={{ num }}" class="pagination-btn">{{ num }}</a>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if entries.has_next %}
+                                <a href="?page={{ entries.next_page_number }}" class="pagination-btn">Next ›</a>
+                                <a href="?page={{ entries.paginator.num_pages }}" class="pagination-btn">Last »</a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="no-entries">
+                        <div class="no-entries-icon">📝</div>
+                        <h3 class="no-entries-title">No entries yet</h3>
+                        <p class="no-entries-text">Start your MS journey by creating your first journal entry</p>
+                        <a href="{% url 'journaling:new_entry' %}" class="quick-action-btn">
+                            <i class="fas fa-plus"></i>
+                            Create First Entry
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Filter tabs functionality
+        const filterTabs = document.querySelectorAll('.filter-tab');
+        const entryCards = document.querySelectorAll('.entry-card');
+        
+        filterTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs
+                filterTabs.forEach(t => t.classList.remove('active'));
+                // Add active class to clicked tab
+                this.classList.add('active');
+                
+                const filter = this.dataset.filter;
+                
+                // Show/hide entries based on filter
+                entryCards.forEach(card => {
+                    const entryType = card.dataset.type;
+                    const hasSymptoms = card.querySelector('.entry-type-badge span[style*="background: #e53e3e"]');
+                    
+                    if (filter === 'all') {
+                        card.style.display = 'block';
+                    } else if (filter === 'symptoms') {
+                        card.style.display = hasSymptoms ? 'block' : 'none';
+                    } else if (entryType === filter) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+        
+        // Add click handlers to entry cards
+        entryCards.forEach(card => {
+            card.addEventListener('click', function(e) {
+                // Don't trigger if clicking on action buttons
+                if (!e.target.closest('.entry-actions')) {
+                    const viewLink = this.querySelector('.entry-action-btn.primary');
+                    if (viewLink) {
+                        window.location.href = viewLink.href;
+                    }
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

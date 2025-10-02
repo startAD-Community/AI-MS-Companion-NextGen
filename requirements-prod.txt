@@ -1,0 +1,45 @@
+# Production requirements for MS Companion
+# Core Django
+Django==5.2.6
+djangorestframework==3.15.2
+django-cors-headers==4.3.1
+django-extensions==3.2.3
+
+# Database
+psycopg2-binary==2.9.9
+
+# Security & Encryption
+cryptography==42.0.5
+
+# AI & ML
+langchain==0.1.20
+langgraph==0.0.55
+openai==1.12.0
+
+# Environment & Configuration
+python-dotenv==1.0.1
+
+# Production Server
+gunicorn==21.2.0
+whitenoise==6.6.0
+
+# Monitoring & Logging
+sentry-sdk[django]==1.40.6
+
+# Cache (Redis)
+redis==5.0.1
+django-redis==5.4.0
+
+# Background Tasks
+celery==5.3.4
+
+# Health Checks
+django-health-check==3.17.0
+
+# Static Files
+django-storages==1.14.2
+boto3==1.34.34
+
+# Additional Production Dependencies
+Pillow==10.2.0
+python-magic==0.4.27
