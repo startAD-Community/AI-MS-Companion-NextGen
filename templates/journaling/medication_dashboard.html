@@ -1,0 +1,333 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Medication Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .medication-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+        border-left: 4px solid #007bff;
+    }
+    
+    .medication-header {
+        display: flex;
+        justify-content: between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .medication-name {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+    }
+    
+    .medication-details {
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin: 5px 0;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+    
+    .btn-sm {
+        padding: 6px 12px;
+        font-size: 0.875rem;
+    }
+    
+    .log-entry {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 10px;
+        border-left: 3px solid #28a745;
+    }
+    
+    .log-entry.missed {
+        border-left-color: #dc3545;
+    }
+    
+    .log-entry.side-effect {
+        border-left-color: #ffc107;
+    }
+    
+    .log-entry.effectiveness {
+        border-left-color: #17a2b8;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #6c757d;
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        color: #dee2e6;
+    }
+    
+    .dose-stat {
+        padding: 10px;
+    }
+    
+    .dose-stat .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+    
+    .dose-stat .stat-label {
+        font-size: 0.9rem;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .dose-status-card {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        border-left: 4px solid #007bff;
+    }
+    
+    .dose-status-header {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 10px;
+        font-size: 0.9rem;
+    }
+    
+    .dose-status-stats {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+    }
+    
+    .dose-stat-item {
+        display: flex;
+        align-items: center;
+        font-size: 0.85rem;
+        font-weight: 500;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+    
+    .dose-stat-item.taken {
+        color: #28a745;
+        background: #d4edda;
+    }
+    
+    .dose-stat-item.remaining {
+        color: #ffc107;
+        background: #fff3cd;
+    }
+    
+    .dose-stat-item.missed {
+        color: #dc3545;
+        background: #f8d7da;
+    }
+    
+    .scheduled-times {
+        margin-top: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-pills me-2"></i>Medication Management</h2>
+                <a href="{% url 'journaling:medication_add' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>Add Medication
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Summary -->
+    {% if daily_stats.total_scheduled > 0 %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3"><i class="fas fa-calendar-day me-2"></i>Today's Medication Summary</h5>
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="dose-stat">
+                                <div class="stat-number text-primary">{{ daily_stats.total_scheduled }}</div>
+                                <div class="stat-label">Scheduled</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="dose-stat">
+                                <div class="stat-number text-success">{{ daily_stats.total_taken }}</div>
+                                <div class="stat-label">Taken</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="dose-stat">
+                                <div class="stat-number text-warning">{{ daily_stats.total_remaining }}</div>
+                                <div class="stat-label">Remaining</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="dose-stat">
+                                <div class="stat-number text-danger">{{ daily_stats.total_missed }}</div>
+                                <div class="stat-label">Missed</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if medications %}
+    <div class="row">
+        <div class="col-lg-8">
+            <h4 class="mb-3">Your Medications</h4>
+            {% for medication in medications %}
+            <div class="medication-card">
+                <div class="medication-header">
+                    <div>
+                        <h5 class="medication-name">{{ medication.name }}</h5>
+                        <div class="medication-details">
+                            <strong>{{ medication.dosage }}</strong> • {{ medication.get_form_display }} • {{ medication.get_frequency_display }}
+                        </div>
+                        {% if medication.instructions %}
+                        <div class="medication-details">
+                            <i class="fas fa-info-circle me-1"></i>{{ medication.instructions }}
+                        </div>
+                        {% endif %}
+                        <div class="medication-details">
+                            <i class="fas fa-calendar me-1"></i>Started: {{ medication.start_date }}
+                            {% if medication.end_date %} • Ends: {{ medication.end_date }}{% endif %}
+                        </div>
+                        
+                        <!-- Today's Dose Status -->
+                        {% if medication.dose_status.scheduled_count > 0 %}
+                        <div class="mt-3">
+                            <div class="dose-status-card">
+                                <div class="dose-status-header">
+                                    <i class="fas fa-calendar-day me-1"></i>Today's Doses
+                                </div>
+                                <div class="dose-status-stats">
+                                    <span class="dose-stat-item taken">
+                                        <i class="fas fa-check-circle me-1"></i>{{ medication.dose_status.taken_count }} taken
+                                    </span>
+                                    <span class="dose-stat-item remaining">
+                                        <i class="fas fa-clock me-1"></i>{{ medication.dose_status.remaining_count }} remaining
+                                    </span>
+                                    {% if medication.dose_status.missed_count > 0 %}
+                                    <span class="dose-stat-item missed">
+                                        <i class="fas fa-times-circle me-1"></i>{{ medication.dose_status.missed_count }} missed
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                {% if medication.dose_status.scheduled_times %}
+                                <div class="scheduled-times">
+                                    <small class="text-muted">Scheduled: 
+                                        {% for time in medication.dose_status.scheduled_times %}
+                                            {{ time|time:"H:i" }}{% if not forloop.last %}, {% endif %}
+                                        {% endfor %}
+                                    </small>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <a href="{% url 'journaling:medication_detail' medication.id %}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-eye me-1"></i>View Details
+                    </a>
+                    <a href="{% url 'journaling:medication_edit' medication.id %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-edit me-1"></i>Edit
+                    </a>
+                    <a href="{% url 'journaling:medication_log_dose' medication.id %}" class="btn btn-success btn-sm">
+                        <i class="fas fa-check me-1"></i>Log Dose
+                    </a>
+                    <a href="{% url 'journaling:medication_log_side_effect' medication.id %}" class="btn btn-warning btn-sm">
+                        <i class="fas fa-exclamation-triangle me-1"></i>Side Effect
+                    </a>
+                    <a href="{% url 'journaling:medication_log_effectiveness' medication.id %}" class="btn btn-info btn-sm">
+                        <i class="fas fa-star me-1"></i>Rate Effectiveness
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="col-lg-4">
+            <h4 class="mb-3">Recent Activity</h4>
+            {% if recent_logs %}
+                {% for log in recent_logs %}
+                <div class="log-entry {{ log.log_type }}">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <strong>{{ log.medication.name }}</strong>
+                            <span class="badge bg-{% if log.log_type == 'dose_taken' %}success{% elif log.log_type == 'dose_missed' %}danger{% elif log.log_type == 'side_effect' %}warning{% else %}info{% endif %}">
+                                {{ log.get_log_type_display }}
+                            </span>
+                        </div>
+                        <small class="text-muted">{{ log.actual_time|date:"M d, H:i" }}</small>
+                    </div>
+                    {% if log.notes %}
+                    <div class="mt-2 text-muted">{{ log.notes|truncatechars:50 }}</div>
+                    {% endif %}
+                    {% if log.side_effect_description %}
+                    <div class="mt-2 text-muted">
+                        <i class="fas fa-exclamation-triangle me-1"></i>{{ log.side_effect_description|truncatechars:50 }}
+                        {% if log.side_effect_severity %}
+                        <span class="badge bg-warning ms-2">{{ log.side_effect_severity }}/10</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if log.effectiveness_rating %}
+                    <div class="mt-2 text-muted">
+                        <i class="fas fa-star me-1"></i>Effectiveness: {{ log.effectiveness_rating }}/10
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-clipboard-list"></i>
+                    <p>No recent activity</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col-12">
+            <div class="empty-state">
+                <i class="fas fa-pills"></i>
+                <h4>No Medications Added Yet</h4>
+                <p>Start by adding your first medication to track your health journey.</p>
+                <a href="{% url 'journaling:medication_add' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus me-2"></i>Add Your First Medication
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

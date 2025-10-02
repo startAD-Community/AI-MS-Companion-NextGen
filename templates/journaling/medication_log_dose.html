@@ -1,0 +1,376 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Log Dose - {{ medication.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .log-container {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        padding: 30px;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .medication-info {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 30px;
+        border-left: 4px solid #007bff;
+    }
+    
+    .medication-name {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+    
+    .medication-details {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+    
+    .log-type-buttons {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    
+    .log-type-btn {
+        flex: 1;
+        padding: 15px;
+        border: 2px solid #e9ecef;
+        background: #fff;
+        border-radius: 8px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        color: inherit;
+    }
+    
+    .log-type-btn:hover {
+        border-color: #007bff;
+        background: #f8f9ff;
+    }
+    
+    .log-type-btn.active {
+        border-color: #007bff;
+        background: #007bff;
+        color: white;
+    }
+    
+    .log-type-btn i {
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 8px;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+        padding: 10px 12px;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+    }
+    
+    .time-display {
+        background: #e9ecef;
+        padding: 10px 15px;
+        border-radius: 6px;
+        font-family: monospace;
+        font-size: 1.1rem;
+        color: #495057;
+    }
+    
+    .dose-status-summary {
+        background: #f8f9fa;
+        border-radius: 6px;
+        padding: 12px;
+        margin-bottom: 10px;
+    }
+    
+    .dose-status-item {
+        margin-bottom: 5px;
+        font-size: 0.9rem;
+    }
+    
+    .dose-status-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .scheduled-times-info {
+        margin-top: 10px;
+        font-size: 0.9rem;
+    }
+    
+    .time-badge {
+        display: inline-block;
+        background: #007bff;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        margin: 2px;
+        font-family: monospace;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-check me-2"></i>Log Dose</h2>
+                <a href="{% url 'journaling:medication_detail' medication.id %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Details
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="log-container">
+                <!-- Medication Info -->
+                <div class="medication-info">
+                    <div class="medication-name">{{ medication.name }}</div>
+                    <div class="medication-details">
+                        {{ medication.dosage }} • {{ medication.get_form_display }} • {{ medication.get_frequency_display }}
+                    </div>
+                    
+                    <!-- Today's Dose Status -->
+                    {% if dose_status.scheduled_count > 0 %}
+                    <div class="mt-3">
+                        <div class="dose-status-summary">
+                            <div class="dose-status-item">
+                                <i class="fas fa-calendar-day me-1"></i>
+                                <strong>Today:</strong> {{ dose_status.taken_count }}/{{ dose_status.scheduled_count }} doses taken
+                            </div>
+                            {% if dose_status.remaining_count > 0 %}
+                            <div class="dose-status-item">
+                                <i class="fas fa-clock me-1"></i>
+                                <strong>Remaining:</strong> {{ dose_status.remaining_count }} doses
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        {% if scheduled_times %}
+                        <div class="scheduled-times-info">
+                            <strong>Scheduled times:</strong>
+                            {% for time in scheduled_times %}
+                                <span class="time-badge">{{ time|time:"H:i" }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <form method="post" id="doseLogForm">
+                    {% csrf_token %}
+                    
+                    <!-- Log Type Selection -->
+                    <div class="form-group">
+                        <label class="form-label">What would you like to log?</label>
+                        <div class="log-type-buttons">
+                            <div class="log-type-btn active" data-type="dose_taken">
+                                <i class="fas fa-check-circle"></i>
+                                <div>Dose Taken</div>
+                            </div>
+                            <div class="log-type-btn" data-type="dose_missed">
+                                <i class="fas fa-times-circle"></i>
+                                <div>Dose Missed</div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="log_type" name="log_type" value="dose_taken">
+                    </div>
+
+                    <!-- Current Time Display -->
+                    <div class="form-group">
+                        <label class="form-label">Log Time</label>
+                        <div class="time-display" id="currentTime">
+                            Loading...
+                        </div>
+                        <small class="text-muted">This will be recorded as the time you took/missed the dose</small>
+                        
+                        <!-- Custom Time Input -->
+                        <div class="mt-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="useCustomTime" onchange="toggleCustomTime()">
+                                <label class="form-check-label" for="useCustomTime">
+                                    Log at a different time
+                                </label>
+                            </div>
+                            <div id="customTimeInput" style="display: none;" class="mt-2">
+                                <input type="datetime-local" class="form-control" id="customTime" name="custom_time">
+                                <small class="text-muted">Select the actual time you took/missed the dose</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Time Validation Warning -->
+                        <div id="timeWarning" class="alert alert-warning mt-3" style="display: none;">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Off-Schedule Warning:</strong> This dose is being logged outside the scheduled time window (±15 minutes). 
+                            The system will still record it, but consider taking your next dose at the scheduled time.
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="form-group">
+                        <label for="notes" class="form-label">Notes (Optional)</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Any additional notes about this dose..."></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3">
+                        <a href="{% url 'journaling:medication_detail' medication.id %}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-1"></i>Log Dose
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Update current time display
+    function updateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+        document.getElementById('currentTime').textContent = timeString;
+    }
+    
+    // Update time immediately and then every second
+    updateTime();
+    setInterval(updateTime, 1000);
+    
+    // Handle log type selection
+    const logTypeButtons = document.querySelectorAll('.log-type-btn');
+    const logTypeInput = document.getElementById('log_type');
+    
+    logTypeButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // Remove active class from all buttons
+            logTypeButtons.forEach(btn => btn.classList.remove('active'));
+            
+            // Add active class to clicked button
+            this.classList.add('active');
+            
+            // Update hidden input
+            logTypeInput.value = this.dataset.type;
+            
+            // Update submit button text and color
+            const submitBtn = document.querySelector('button[type="submit"]');
+            if (this.dataset.type === 'dose_taken') {
+                submitBtn.innerHTML = '<i class="fas fa-save me-1"></i>Log Dose Taken';
+                submitBtn.className = 'btn btn-success';
+            } else {
+                submitBtn.innerHTML = '<i class="fas fa-save me-1"></i>Log Missed Dose';
+                submitBtn.className = 'btn btn-danger';
+            }
+        });
+    });
+    
+    // Handle custom time toggle
+    function toggleCustomTime() {
+        const customTimeInput = document.getElementById('customTimeInput');
+        const useCustomTime = document.getElementById('useCustomTime');
+        
+        if (useCustomTime.checked) {
+            customTimeInput.style.display = 'block';
+            // Set default value to current time
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('customTime').value = now.toISOString().slice(0, 16);
+        } else {
+            customTimeInput.style.display = 'none';
+        }
+    }
+    
+    // Check time validation
+    function checkTimeValidation() {
+        const useCustomTime = document.getElementById('useCustomTime');
+        const customTime = document.getElementById('customTime');
+        const timeWarning = document.getElementById('timeWarning');
+        
+        let doseTime;
+        if (useCustomTime.checked && customTime.value) {
+            doseTime = new Date(customTime.value);
+        } else {
+            doseTime = new Date();
+        }
+        
+        // Check if dose time is within scheduled times (simplified client-side check)
+        const scheduledTimes = {{ scheduled_times_js|safe }};
+        let isValidTime = false;
+        
+        if (scheduledTimes && scheduledTimes.length > 0) {
+            for (let scheduledTime of scheduledTimes) {
+                const timeDiff = Math.abs(doseTime - new Date(scheduledTime));
+                if (timeDiff <= 15 * 60 * 1000) { // 15 minutes in milliseconds
+                    isValidTime = true;
+                    break;
+                }
+            }
+        }
+        
+        if (scheduledTimes && scheduledTimes.length > 0 && !isValidTime) {
+            timeWarning.style.display = 'block';
+        } else {
+            timeWarning.style.display = 'none';
+        }
+    }
+    
+    // Add event listeners for time validation
+    document.getElementById('useCustomTime').addEventListener('change', checkTimeValidation);
+    document.getElementById('customTime').addEventListener('change', checkTimeValidation);
+    
+    // Check time validation on page load
+    checkTimeValidation();
+    
+    // Handle form submission
+    document.getElementById('doseLogForm').addEventListener('submit', function(e) {
+        const logType = logTypeInput.value;
+        const notes = document.getElementById('notes').value;
+        
+        // Add confirmation for missed doses
+        if (logType === 'dose_missed') {
+            if (!confirm('Are you sure you want to log this as a missed dose?')) {
+                e.preventDefault();
+                return;
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
