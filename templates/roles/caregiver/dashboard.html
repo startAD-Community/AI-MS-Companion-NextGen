@@ -120,7 +120,8 @@
                                                 </a>
                                                 <form method="post" action="{% url 'caregiver_remove_patient' link.id %}" class="w-100">
                                                     {% csrf_token %}
-                                                    <button class="btn btn-sm btn-outline-danger w-100" type="submit">
+                                                    <button class="btn btn-sm btn-outline-danger w-100" type="submit" 
+                                                            onclick="return confirm('Are you sure you want to remove {{ link.patient.first_name }} {{ link.patient.last_name }} from your patient list? This action cannot be undone.');">
                                                         <i class="fas fa-user-minus me-1"></i>Remove Patient
                                                     </button>
                                                 </form>

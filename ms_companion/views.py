@@ -11,7 +11,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
 from django.contrib.auth import get_user_model
 from django.db.models import Q
-from authentication.models import Profile, Consent, CaregiverLink
+from django.db import transaction, IntegrityError
+from authentication.models import Profile, Consent, CaregiverLink, ClinicianLink
 import json
 
 User = get_user_model()
@@ -297,7 +298,7 @@ def clinician_approve_patient(request, request_id):
     
     if request.method != 'POST':
         messages.error(request, 'Invalid request method.')
-        return redirect('add_patient')
+        return redirect('clinician_add_patient')
     
     try:
         from authentication.models import ClinicianLink
@@ -321,7 +322,7 @@ def clinician_approve_patient(request, request_id):
     except Exception as e:
         messages.error(request, f'An error occurred: {str(e)}')
     
-    return redirect('add_patient')
+    return redirect('clinician_add_patient')
 
 
 @login_required
@@ -333,7 +334,7 @@ def clinician_reject_patient(request, request_id):
     
     if request.method != 'POST':
         messages.error(request, 'Invalid request method.')
-        return redirect('add_patient')
+        return redirect('clinician_add_patient')
     
     try:
         from authentication.models import ClinicianLink
@@ -356,7 +357,42 @@ def clinician_reject_patient(request, request_id):
     except Exception as e:
         messages.error(request, f'An error occurred: {str(e)}')
     
-    return redirect('add_patient')
+    return redirect('clinician_add_patient')
+
+
+@login_required
+def clinician_decline_patient(request, request_id):
+    """Clinician declines a patient request using link_id parameter."""
+    if request.user.role != 'clinician':
+        messages.error(request, 'Access denied. This action is for clinicians only.')
+        return redirect('home')
+    
+    if request.method != 'POST':
+        messages.error(request, 'Invalid request method.')
+        return redirect('clinician_dashboard')
+    
+    try:
+        from authentication.models import ClinicianLink
+        
+        clinician_link = ClinicianLink.objects.get(
+            id=request_id,
+            clinician=request.user,
+            status='pending'
+        )
+        
+        patient_name = clinician_link.patient.profile.first_name or clinician_link.patient.username
+        
+        # Decline the request by deleting it
+        clinician_link.delete()
+        
+        messages.info(request, f'Patient request from {patient_name} has been declined.')
+        
+    except ClinicianLink.DoesNotExist:
+        messages.error(request, 'Request not found or already processed.')
+    except Exception as e:
+        messages.error(request, f'An error occurred: {str(e)}')
+    
+    return redirect('clinician_dashboard')
 
 
 @login_required
@@ -447,37 +483,45 @@ def caregiver_request_patient(request, patient_id):
         return redirect('caregiver_add_patient')
 
     try:
-        patient = User.objects.get(id=patient_id, role='patient')
-    except User.DoesNotExist:
-        messages.error(request, 'Patient not found.')
+        # Use atomic transaction with row locking to prevent race conditions
+        with transaction.atomic():
+            # Lock the patient row to prevent concurrent modifications
+            try:
+                patient = User.objects.select_for_update().get(id=patient_id, role='patient')
+            except User.DoesNotExist:
+                messages.error(request, 'Patient not found.')
+                return redirect('caregiver_add_patient')
+
+            # Prevent requesting if patient already has an active caregiver link
+            has_active = CaregiverLink.objects.filter(patient=patient, status='active').exists()
+            if has_active:
+                messages.warning(request, 'This patient already has a caregiver.')
+                return redirect('caregiver_add_patient')
+
+            # Ensure patient has consented or is pending caregiver access
+            has_caregiver_consent = Consent.objects.filter(
+                user=patient,
+                consent_type='caregiver_access',
+                status__in=['granted', 'pending']
+            ).exists()
+
+            if not has_caregiver_consent:
+                messages.warning(request, 'This patient has not requested caregiver support yet.')
+                return redirect('caregiver_add_patient')
+
+            link, created = CaregiverLink.objects.get_or_create(
+                patient=patient,
+                caregiver=request.user,
+                defaults={
+                    'status': 'pending',
+                    'relationship': 'caregiver',
+                    'created_by': request.user,
+                }
+            )
+    except IntegrityError:
+        # Fallback: Handle race condition where another request created an active link
+        messages.warning(request, 'This patient already has a caregiver or your request is being processed.')
         return redirect('caregiver_add_patient')
-
-    # Prevent requesting if patient already has an active caregiver link
-    has_active = CaregiverLink.objects.filter(patient=patient, status='active').exists()
-    if has_active:
-        messages.warning(request, 'This patient already has a caregiver.')
-        return redirect('caregiver_add_patient')
-
-    # Ensure patient has consented or is pending caregiver access
-    has_caregiver_consent = Consent.objects.filter(
-        user=patient,
-        consent_type='caregiver_access',
-        status__in=['granted', 'pending']
-    ).exists()
-
-    if not has_caregiver_consent:
-        messages.warning(request, 'This patient has not requested caregiver support yet.')
-        return redirect('caregiver_add_patient')
-
-    link, created = CaregiverLink.objects.get_or_create(
-        patient=patient,
-        caregiver=request.user,
-        defaults={
-            'status': 'pending',
-            'relationship': 'caregiver',
-            'created_by': request.user,
-        }
-    )
 
     if created:
         messages.success(request, 'Request sent. Awaiting patient approval.')
@@ -496,6 +540,40 @@ def caregiver_request_patient(request, patient_id):
             messages.success(request, 'Request re-sent. Awaiting patient approval.')
 
     return redirect('caregiver_add_patient')
+
+
+@login_required
+def caregiver_remove_patient(request, link_id):
+    """Remove/revoke a caregiver-patient link."""
+    if request.user.role != 'caregiver':
+        messages.error(request, 'Access denied. This action is for caregivers only.')
+        return redirect('home')
+
+    if request.method != 'POST':
+        messages.error(request, 'Invalid request method.')
+        return redirect('caregiver_dashboard')
+
+    try:
+        # Find the link where the current user is the caregiver
+        link = CaregiverLink.objects.get(
+            id=link_id, 
+            caregiver=request.user, 
+            status='active'
+        )
+    except CaregiverLink.DoesNotExist:
+        messages.error(request, 'Patient link not found or already removed.')
+        return redirect('caregiver_dashboard')
+
+    # Revoke the link
+    link.status = 'revoked'
+    link.save(update_fields=['status', 'updated_at'])
+    
+    patient_name = f"{link.patient.profile.first_name} {link.patient.profile.last_name}".strip()
+    if not patient_name:
+        patient_name = link.patient.username
+    
+    messages.success(request, f'Successfully removed {patient_name} from your patient list.')
+    return redirect('caregiver_dashboard')
 
 
 # Patient: handle incoming caregiver requests
@@ -556,3 +634,412 @@ def patient_decline_caregiver(request, link_id):
     link.save(update_fields=['status', 'revoked_at', 'updated_at'])
     messages.info(request, 'Caregiver request declined.')
     return redirect('patient_caregiver_requests')
+
+
+@login_required
+def patient_browse_caregivers(request):
+    """Browse available caregivers with optimized link status lookup."""
+    if request.user.role != 'patient':
+        messages.error(request, 'Access denied. This area is for patients only.')
+        return redirect('home')
+    
+    query = request.GET.get('q', '').strip()
+    
+    # Get all caregivers
+    available_caregivers = User.objects.filter(role='caregiver')
+    
+    if query:
+        available_caregivers = available_caregivers.filter(
+            Q(username__icontains=query) |
+            Q(email__icontains=query) |
+            Q(first_name__icontains=query) |
+            Q(last_name__icontains=query)
+        )
+    
+    # Create optimized lookup dictionary for caregiver links
+    # This prevents O(n×m) nested loops in the template
+    caregiver_links = CaregiverLink.objects.filter(patient=request.user)
+    caregiver_links_dict = {link.caregiver_id: link for link in caregiver_links}
+    
+    context = {
+        'user': request.user,
+        'available_caregivers': available_caregivers,
+        'caregiver_links_dict': caregiver_links_dict,
+        'query': query,
+    }
+    
+    return render(request, 'roles/patient/browse_caregivers.html', context)
+
+
+@login_required
+def patient_request_caregiver(request, caregiver_id):
+    """Create a request to a caregiver."""
+    if request.user.role != 'patient':
+        messages.error(request, 'Access denied. This action is for patients only.')
+        return redirect('home')
+    
+    if request.method != 'POST':
+        messages.error(request, 'Invalid request method.')
+        return redirect('patient_browse_caregivers')
+    
+    try:
+        caregiver = User.objects.get(id=caregiver_id, role='caregiver')
+    except User.DoesNotExist:
+        messages.error(request, 'Caregiver not found.')
+        return redirect('patient_browse_caregivers')
+    
+    # Check if there's already an active or pending link
+    existing_link = CaregiverLink.objects.filter(
+        patient=request.user, 
+        caregiver=caregiver,
+        status__in=['active', 'pending']
+    ).first()
+    
+    if existing_link:
+        if existing_link.status == 'active':
+            messages.warning(request, 'This caregiver is already linked to your account.')
+        else:
+            messages.warning(request, 'You already have a pending request with this caregiver.')
+        return redirect('patient_browse_caregivers')
+    
+    # Create or reactivate the link
+    link, created = CaregiverLink.objects.get_or_create(
+        patient=request.user,
+        caregiver=caregiver,
+        defaults={
+            'status': 'pending',
+            'relationship': 'caregiver',
+            'created_by': request.user,
+        }
+    )
+    
+    if not created and link.status == 'revoked':
+        # Reactivate revoked link
+        link.status = 'pending'
+        link.save(update_fields=['status', 'updated_at'])
+    
+    messages.success(request, f'Request sent to {caregiver.first_name} {caregiver.last_name}.')
+    return redirect('patient_browse_caregivers')
+
+
+@login_required
+def patient_caregivers(request):
+    """Patient's caregiver management dashboard."""
+    if request.user.role != 'patient':
+        messages.error(request, 'Access denied. This area is for patients only.')
+        return redirect('home')
+    
+    # Get active caregivers
+    active_caregivers = CaregiverLink.objects.filter(
+        patient=request.user, 
+        status='active'
+    ).select_related('caregiver')
+    
+    # Get pending requests
+    pending_requests = CaregiverLink.objects.filter(
+        patient=request.user, 
+        status='pending'
+    ).select_related('caregiver')
+    
+    context = {
+        'user': request.user,
+        'active_caregivers': active_caregivers,
+        'pending_requests': pending_requests,
+    }
+    
+    return render(request, 'roles/patient/caregivers.html', context)
+
+
+@login_required
+def patient_remove_caregiver(request, link_id):
+    """Remove/revoke a patient-caregiver link from patient side."""
+    if request.user.role != 'patient':
+        messages.error(request, 'Access denied. This action is for patients only.')
+        return redirect('home')
+
+    if request.method != 'POST':
+        messages.error(request, 'Invalid request method.')
+        return redirect('patient_caregivers')
+
+    try:
+        # Find the link where the current user is the patient
+        link = CaregiverLink.objects.get(
+            id=link_id, 
+            patient=request.user, 
+            status='active'
+        )
+    except CaregiverLink.DoesNotExist:
+        messages.error(request, 'Caregiver link not found or already removed.')
+        return redirect('patient_caregivers')
+
+    # Revoke the link
+    link.status = 'revoked'
+    link.save(update_fields=['status', 'updated_at'])
+    
+    caregiver_name = f"{link.caregiver.profile.first_name} {link.caregiver.profile.last_name}".strip()
+    if not caregiver_name:
+        caregiver_name = link.caregiver.username
+    
+    messages.success(request, f'Successfully removed {caregiver_name} from your caregiver list.')
+    return redirect('patient_caregivers')
+
+
+@login_required
+def patient_clinicians(request):
+    """Patient's clinician management dashboard."""
+    if request.user.role != 'patient':
+        messages.error(request, 'Access denied. This area is for patients only.')
+        return redirect('home')
+    
+    from authentication.models import ClinicianLink
+    
+    # Get active clinician links
+    active_links = ClinicianLink.objects.filter(
+        patient=request.user, 
+        status='active'
+    ).select_related('clinician', 'clinician__profile')
+    
+    # Get pending clinician links
+    pending_links = ClinicianLink.objects.filter(
+        patient=request.user, 
+        status='pending'
+    ).select_related('clinician', 'clinician__profile')
+    
+    # For backward compatibility, also provide current_links (all links)
+    current_links = ClinicianLink.objects.filter(
+        patient=request.user
+    ).select_related('clinician', 'clinician__profile')
+    
+    context = {
+        'user': request.user,
+        'active_links': active_links,
+        'pending_links': pending_links,
+        'current_links': current_links,  # For backward compatibility
+    }
+    
+    return render(request, 'roles/patient/clinicians.html', context)
+
+
+@login_required
+def patient_browse_clinicians(request):
+    """Browse available clinicians for patients to request."""
+    if request.user.role != 'patient':
+        messages.error(request, 'Access denied. This area is for patients only.')
+        return redirect('home')
+    
+    query = request.GET.get('q', '').strip()
+    
+    # Get all clinicians with their profiles
+    clinicians = User.objects.filter(role='clinician').select_related('profile')
+    
+    # Filter by search query if provided
+    if query:
+        clinicians = clinicians.filter(
+            Q(profile__first_name__icontains=query) |
+            Q(profile__last_name__icontains=query) |
+            Q(email__icontains=query) |
+            Q(username__icontains=query) |
+            Q(first_name__icontains=query) |
+            Q(last_name__icontains=query)
+        )
+    
+    # Get existing links to track pending and active connections
+    existing_links = ClinicianLink.objects.filter(
+        patient=request.user,
+        status__in=['active', 'pending']
+    )
+    
+    # Get IDs of clinicians with pending requests
+    pending_clinician_ids = set(
+        existing_links.filter(status='pending').values_list('clinician_id', flat=True)
+    )
+    
+    # Get IDs of clinicians already connected
+    connected_clinician_ids = set(
+        existing_links.filter(status='active').values_list('clinician_id', flat=True)
+    )
+    
+    # Show all clinicians, but mark their status appropriately
+    available_clinicians = clinicians
+    
+    context = {
+        'available_clinicians': available_clinicians,
+        'pending_clinician_ids': pending_clinician_ids,
+        'connected_clinician_ids': connected_clinician_ids,
+        'query': query,
+    }
+    
+    return render(request, 'roles/patient/browse_clinicians.html', context)
+
+
+@login_required
+def patient_request_clinician(request, clinician_id):
+    """Create a request from patient to clinician."""
+    if request.user.role != 'patient':
+        messages.error(request, 'Access denied. This action is for patients only.')
+        return redirect('home')
+
+    if request.method != 'POST':
+        messages.error(request, 'Invalid request method.')
+        return redirect('patient_browse_clinicians')
+
+    try:
+        # Use atomic transaction to prevent race conditions
+        with transaction.atomic():
+            try:
+                clinician = User.objects.select_for_update().get(id=clinician_id, role='clinician')
+            except User.DoesNotExist:
+                messages.error(request, 'Clinician not found.')
+                return redirect('patient_browse_clinicians')
+
+            # Check if link already exists
+            existing_link = ClinicianLink.objects.filter(
+                patient=request.user,
+                clinician=clinician
+            ).first()
+
+            if existing_link:
+                if existing_link.status == 'active':
+                    messages.info(request, 'You are already connected to this clinician.')
+                elif existing_link.status == 'pending':
+                    messages.info(request, 'Request is already pending approval.')
+                else:
+                    # Reactivate revoked/expired link
+                    existing_link.status = 'pending'
+                    existing_link.created_by = request.user
+                    existing_link.approved_at = None
+                    existing_link.revoked_at = None
+                    existing_link.save(update_fields=['status', 'created_by', 'approved_at', 'revoked_at', 'updated_at'])
+                    messages.success(request, 'Request re-sent. Awaiting clinician approval.')
+            else:
+                # Create new link
+                ClinicianLink.objects.create(
+                    patient=request.user,
+                    clinician=clinician,
+                    status='pending',
+                    created_by=request.user
+                )
+                messages.success(request, 'Request sent. Awaiting clinician approval.')
+
+    except IntegrityError:
+        messages.warning(request, 'Request is being processed.')
+        return redirect('patient_browse_clinicians')
+
+    return redirect('patient_browse_clinicians')
+
+
+@login_required
+def patient_clinician_requests(request):
+    """View patient's pending clinician requests."""
+    if request.user.role != 'patient':
+        messages.error(request, 'Access denied. This area is for patients only.')
+        return redirect('home')
+    
+    pending_requests = ClinicianLink.objects.filter(
+        patient=request.user,
+        status='pending'
+    ).select_related('clinician__profile')
+    
+    context = {
+        'pending_requests': pending_requests,
+    }
+    
+    return render(request, 'roles/patient/clinician_requests.html', context)
+
+
+@login_required
+def patient_remove_clinician(request, link_id):
+    """Remove/revoke a patient-clinician link from patient side."""
+    if request.user.role != 'patient':
+        messages.error(request, 'Access denied. This action is for patients only.')
+        return redirect('home')
+
+    if request.method != 'POST':
+        messages.error(request, 'Invalid request method.')
+        return redirect('patient_clinicians')
+
+    try:
+        from authentication.models import ClinicianLink
+        
+        # Find the link where the current user is the patient
+        link = ClinicianLink.objects.get(
+            id=link_id, 
+            patient=request.user, 
+            status='active'
+        )
+    except ClinicianLink.DoesNotExist:
+        messages.error(request, 'Clinician link not found or already removed.')
+        return redirect('patient_clinicians')
+
+    # Revoke the link
+    link.status = 'revoked'
+    link.revoked_at = timezone.now()
+    link.save(update_fields=['status', 'revoked_at', 'updated_at'])
+    
+    # Get clinician name for success message
+    clinician_name = ""
+    if link.clinician.first_name and link.clinician.last_name:
+        clinician_name = f"{link.clinician.first_name} {link.clinician.last_name}"
+    elif link.clinician.profile.first_name and link.clinician.profile.last_name:
+        clinician_name = f"{link.clinician.profile.first_name} {link.clinician.profile.last_name}"
+    else:
+        clinician_name = link.clinician.username
+    
+    messages.success(request, f'Successfully removed {clinician_name} from your clinician list.')
+    return redirect('patient_clinicians')
+
+
+@login_required
+def clinician_request_patient(request, patient_id):
+    """Create a request from clinician to patient."""
+    if request.user.role != 'clinician':
+        messages.error(request, 'Access denied. This action is for clinicians only.')
+        return redirect('home')
+
+    if request.method != 'POST':
+        messages.error(request, 'Invalid request method.')
+        return redirect('clinician_add_patient')
+
+    try:
+        # Use atomic transaction to prevent race conditions
+        with transaction.atomic():
+            try:
+                patient = User.objects.select_for_update().get(id=patient_id, role='patient')
+            except User.DoesNotExist:
+                messages.error(request, 'Patient not found.')
+                return redirect('clinician_add_patient')
+
+            # Check if link already exists
+            existing_link = ClinicianLink.objects.filter(
+                patient=patient,
+                clinician=request.user
+            ).first()
+
+            if existing_link:
+                if existing_link.status == 'active':
+                    messages.info(request, 'You are already connected to this patient.')
+                elif existing_link.status == 'pending':
+                    messages.info(request, 'Request is already pending approval.')
+                else:
+                    # Reactivate revoked/expired link
+                    existing_link.status = 'pending'
+                    existing_link.created_by = request.user
+                    existing_link.approved_at = None
+                    existing_link.revoked_at = None
+                    existing_link.save(update_fields=['status', 'created_by', 'approved_at', 'revoked_at', 'updated_at'])
+                    messages.success(request, 'Request re-sent. Awaiting patient approval.')
+            else:
+                # Create new link
+                ClinicianLink.objects.create(
+                    patient=patient,
+                    clinician=request.user,
+                    status='pending',
+                    created_by=request.user
+                )
+                messages.success(request, 'Request sent. Awaiting patient approval.')
+
+    except IntegrityError:
+        messages.warning(request, 'Request is being processed.')
+        return redirect('clinician_add_patient')
+
+    return redirect('clinician_add_patient')

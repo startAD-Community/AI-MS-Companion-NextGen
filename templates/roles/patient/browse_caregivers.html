@@ -1,4 +1,5 @@
 {% extends 'base/base.html' %}
+{% load journaling_extras %}
 
 {% block title %}Browse Caregivers - Patient{% endblock %}
 
@@ -37,59 +38,52 @@
                             <td>{{ caregiver.first_name }} {{ caregiver.last_name }}</td>
                             <td>{{ caregiver.email }}</td>
                             <td>
-                                {% for link in caregiver_links.values %}
-                                    {% if link.caregiver.id == caregiver.id %}
-                                        {% if link.status == 'pending' %}
-                                            <span class="badge bg-warning">Request Pending</span>
-                                        {% elif link.status == 'active' %}
-                                            <span class="badge bg-success">Current Caregiver</span>
-                                        {% elif link.status == 'revoked' %}
-                                            <span class="badge bg-secondary">Previous Caregiver</span>
+                                {% with caregiver_links_dict as links_dict %}
+                                    {% with links_dict|get_item:caregiver.id as link %}
+                                        {% if link %}
+                                            {% if link.status == 'pending' %}
+                                                <span class="badge bg-warning">Request Pending</span>
+                                            {% elif link.status == 'active' %}
+                                                <span class="badge bg-success">Current Caregiver</span>
+                                            {% elif link.status == 'revoked' %}
+                                                <span class="badge bg-secondary">Previous Caregiver</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="badge bg-light text-dark">Available</span>
                                         {% endif %}
-                                    {% endif %}
-                                {% empty %}
-                                    <span class="badge bg-light text-dark">Available</span>
-                                {% endfor %}
-                                {% if not caregiver_links %}
-                                    <span class="badge bg-light text-dark">Available</span>
-                                {% endif %}
+                                    {% endwith %}
+                                {% endwith %}
                             </td>
                             <td class="text-end">
-                                {% for link in caregiver_links.values %}
-                                    {% if link.caregiver.id == caregiver.id %}
-                                        {% if link.status == 'active' %}
-                                            <button class="btn btn-secondary" disabled>
-                                                <i class="fas fa-check me-1"></i>Current Caregiver
-                                            </button>
-                                        {% elif link.status == 'pending' %}
-                                            <button class="btn btn-warning" disabled>
-                                                <i class="fas fa-hourglass-half me-1"></i>Request Pending
-                                            </button>
-                                        {% elif link.status == 'revoked' %}
+                                {% with caregiver_links_dict as links_dict %}
+                                    {% with links_dict|get_item:caregiver.id as link %}
+                                        {% if link %}
+                                            {% if link.status == 'active' %}
+                                                <button class="btn btn-secondary" disabled>
+                                                    <i class="fas fa-check me-1"></i>Current Caregiver
+                                                </button>
+                                            {% elif link.status == 'pending' %}
+                                                <button class="btn btn-warning" disabled>
+                                                    <i class="fas fa-hourglass-half me-1"></i>Request Pending
+                                                </button>
+                                            {% elif link.status == 'revoked' %}
+                                                <form method="post" action="{% url 'patient_request_caregiver' caregiver.id %}">
+                                                    {% csrf_token %}
+                                                    <button class="btn btn-success" type="submit">
+                                                        <i class="fas fa-paper-plane me-1"></i>Request Again
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        {% else %}
                                             <form method="post" action="{% url 'patient_request_caregiver' caregiver.id %}">
                                                 {% csrf_token %}
                                                 <button class="btn btn-success" type="submit">
-                                                    <i class="fas fa-paper-plane me-1"></i>Request Again
+                                                    <i class="fas fa-paper-plane me-1"></i>Request
                                                 </button>
                                             </form>
                                         {% endif %}
-                                    {% endif %}
-                                {% empty %}
-                                    <form method="post" action="{% url 'patient_request_caregiver' caregiver.id %}">
-                                        {% csrf_token %}
-                                        <button class="btn btn-success" type="submit">
-                                            <i class="fas fa-paper-plane me-1"></i>Request
-                                        </button>
-                                    </form>
-                                {% endfor %}
-                                {% if not caregiver_links %}
-                                    <form method="post" action="{% url 'patient_request_caregiver' caregiver.id %}">
-                                        {% csrf_token %}
-                                        <button class="btn btn-success" type="submit">
-                                            <i class="fas fa-paper-plane me-1"></i>Request
-                                        </button>
-                                    </form>
-                                {% endif %}
+                                    {% endwith %}
+                                {% endwith %}
                             </td>
                         </tr>
                         {% endfor %}

@@ -28,13 +28,13 @@
                 <div class="card-header">
                     <h5 class="mb-0">
                         <i class="fas fa-stethoscope me-2"></i>Connected Clinicians
-                        <span class="badge bg-primary ms-2">{{ current_links.count }}</span>
+                        <span class="badge bg-primary ms-2">{{ active_links.count }}</span>
                     </h5>
                 </div>
                 <div class="card-body">
-                    {% if current_links %}
+                    {% if active_links %}
                         <div class="row">
-                            {% for link in current_links %}
+                            {% for link in active_links %}
                                 <div class="col-md-6 col-lg-4 mb-4">
                                     <div class="card h-100 border-0 shadow-sm">
                                         <div class="card-body">
@@ -55,8 +55,8 @@
                                             </div>
                                             
                                             <div class="mb-3">
-                                                <span class="badge bg-{% if link.status == 'active' %}success{% elif link.status == 'pending' %}warning{% else %}secondary{% endif %}">
-                                                    <i class="fas fa-{% if link.status == 'active' %}check{% elif link.status == 'pending' %}clock{% else %}times{% endif %} me-1"></i>
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check me-1"></i>
                                                     {{ link.get_status_display }}
                                                 </span>
                                                 {% if link.relationship %}
@@ -73,19 +73,14 @@
                                                 {% endif %}
                                             </div>
                                             
-                                            {% if link.status == 'active' %}
-                                                <div class="d-grid">
-                                                    <button class="btn btn-outline-danger btn-sm" onclick="confirmRemove('{{ link.id }}')">
+                                            <div class="d-grid">
+                                                <form method="post" action="{% url 'patient_remove_clinician' link.id %}" style="display: inline;">
+                                                    {% csrf_token %}
+                                                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="confirmRemove(this)">
                                                         <i class="fas fa-unlink me-1"></i>Remove Connection
                                                     </button>
-                                                </div>
-                                            {% elif link.status == 'pending' %}
-                                                <div class="text-center">
-                                                    <small class="text-muted">
-                                                        <i class="fas fa-clock me-1"></i>Awaiting clinician approval
-                                                    </small>
-                                                </div>
-                                            {% endif %}
+                                                </form>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -113,36 +108,40 @@
                 <div class="card-header">
                     <h5 class="mb-0">
                         <i class="fas fa-clock me-2"></i>Pending Requests
+                        <span class="badge bg-warning ms-2">{{ pending_links.count }}</span>
                     </h5>
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        These are connection requests awaiting clinician approval. They are shown separately from active connections above for clarity.
+                    </small>
                 </div>
                 <div class="card-body">
-                    {% with pending_links=current_links|dictsort:"status" %}
-                        {% if pending_links %}
-                            <div class="list-group list-group-flush">
-                                {% for link in pending_links %}
-                                    {% if link.status == 'pending' %}
-                                        <div class="list-group-item d-flex justify-content-between align-items-center">
-                                            <div>
-                                                <h6 class="mb-1">
-                                                    {% if link.clinician.profile.first_name and link.clinician.profile.last_name %}
-                                                        {{ link.clinician.profile.first_name }} {{ link.clinician.profile.last_name }}
-                                                    {% else %}
-                                                        {{ link.clinician.username }}
-                                                    {% endif %}
-                                                </h6>
-                                                <small class="text-muted">{{ link.clinician.email }}</small>
-                                            </div>
-                                            <span class="badge bg-warning">
-                                                <i class="fas fa-clock me-1"></i>Pending
-                                            </span>
+                    {% if pending_links %}
+                        <div class="list-group list-group-flush">
+                            {% for link in pending_links %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">
+                                            {% if link.clinician.profile.first_name and link.clinician.profile.last_name %}
+                                                {{ link.clinician.profile.first_name }} {{ link.clinician.profile.last_name }}
+                                            {% else %}
+                                                {{ link.clinician.username }}
+                                            {% endif %}
+                                        </h6>
+                                        <small class="text-muted">{{ link.clinician.email }}</small>
+                                        <div class="small text-muted mt-1">
+                                            <i class="fas fa-calendar me-1"></i>Requested: {{ link.created_at|date:"M d, Y" }}
                                         </div>
-                                    {% endif %}
-                                {% endfor %}
-                            </div>
-                        {% else %}
-                            <p class="text-muted mb-0">No pending requests.</p>
-                        {% endif %}
-                    {% endwith %}
+                                    </div>
+                                    <span class="badge bg-warning">
+                                        <i class="fas fa-clock me-1"></i>Pending
+                                    </span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No pending requests.</p>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -162,10 +161,10 @@
 </style>
 
 <script>
-function confirmRemove(linkId) {
+function confirmRemove(button) {
     if (confirm('Are you sure you want to remove this clinician connection? This action cannot be undone.')) {
-        // Add form submission logic here when the remove functionality is implemented
-        alert('Remove functionality will be implemented soon.');
+        // Submit the form
+        button.closest('form').submit();
     }
 }
 </script>

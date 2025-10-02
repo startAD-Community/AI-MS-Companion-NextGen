@@ -31,7 +31,9 @@
                             <span class="input-group-text">
                                 <i class="fas fa-search"></i>
                             </span>
+                            <label for="search-clinicians" class="visually-hidden">Search clinicians</label>
                             <input type="text" 
+                                   id="search-clinicians"
                                    class="form-control" 
                                    name="q" 
                                    value="{{ query }}" 
@@ -69,7 +71,9 @@
                                                 </div>
                                                 <div>
                                                     <h6 class="mb-1">
-                                                        {% if clinician.profile.first_name and clinician.profile.last_name %}
+                                                        {% if clinician.first_name and clinician.last_name %}
+                                                            {{ clinician.first_name }} {{ clinician.last_name }}
+                                                        {% elif clinician.profile.first_name and clinician.profile.last_name %}
                                                             {{ clinician.profile.first_name }} {{ clinician.profile.last_name }}
                                                         {% else %}
                                                             {{ clinician.username }}
@@ -86,7 +90,11 @@
                                             </div>
                                             
                                             <div class="d-grid">
-                                                {% if clinician.id in pending_clinician_ids %}
+                                                {% if clinician.id in connected_clinician_ids %}
+                                                    <button class="btn btn-success" disabled>
+                                                        <i class="fas fa-check me-1"></i>Connected
+                                                    </button>
+                                                {% elif clinician.id in pending_clinician_ids %}
                                                     <button class="btn btn-warning" disabled>
                                                         <i class="fas fa-clock me-1"></i>Request Pending
                                                     </button>

@@ -47,9 +47,9 @@ urlpatterns = [
     path("patient/", views.patient_dashboard, name="patient_dashboard"),
     path("caregiver/", views.caregiver_dashboard, name="caregiver_dashboard"),
     path("clinician/", views.clinician_dashboard, name="clinician_dashboard"),
-    path("clinician/add-patient/", views.add_patient, name="add_patient"),
-    path("clinician/approve/<uuid:request_id>/", views.clinician_approve_patient, name="clinician_approve_patient"),
-    path("clinician/reject/<uuid:request_id>/", views.clinician_reject_patient, name="clinician_reject_patient"),
+    path("clinician/add-patient/", views.add_patient, name="clinician_add_patient"),
+    path("clinician/approve/<uuid:request_id>/", views.clinician_approve_patient, name="clinician_approve_patient_by_request"),
+    path("clinician/reject/<uuid:request_id>/", views.clinician_reject_patient, name="clinician_reject_patient_by_request"),
     path("admin-dashboard/", views.admin_dashboard, name="admin_dashboard"),
 
     # Caregiver: Add Patient flow
@@ -70,11 +70,12 @@ urlpatterns = [
     path("patient/clinicians/", views.patient_clinicians, name="patient_clinicians"),
     path("patient/clinicians/browse/", views.patient_browse_clinicians, name="patient_browse_clinicians"),
     path("patient/clinicians/request/<uuid:clinician_id>/", views.patient_request_clinician, name="patient_request_clinician"),
+    path("patient/clinicians/<uuid:link_id>/remove/", views.patient_remove_clinician, name="patient_remove_clinician"),
     path("patient/clinician-requests/", views.patient_clinician_requests, name="patient_clinician_requests"),
     
     # Clinician: Handle patient requests
-    path("clinician/patient-requests/<uuid:link_id>/approve/", views.clinician_approve_patient, name="clinician_approve_patient"),
-    path("clinician/patient-requests/<uuid:link_id>/decline/", views.clinician_decline_patient, name="clinician_decline_patient"),
+    path("clinician/patient-requests/<uuid:request_id>/approve/", views.clinician_approve_patient, name="clinician_approve_patient"),
+    path("clinician/patient-requests/<uuid:request_id>/decline/", views.clinician_decline_patient, name="clinician_decline_patient"),
     path("clinician/request/<uuid:patient_id>/", views.clinician_request_patient, name="clinician_request_patient"),
 ]
 
