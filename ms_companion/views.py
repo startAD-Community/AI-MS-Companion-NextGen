@@ -10,8 +10,8 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
 from django.contrib.auth import get_user_model
-from django.db import models
-from authentication.models import Profile, Consent
+from django.db.models import Q
+from authentication.models import Profile, Consent, CaregiverLink
 import json
 
 User = get_user_model()
@@ -39,83 +39,10 @@ def home(request):
 
 @login_required
 def profile(request):
-    """User profile view with role-specific data."""
-    from django.contrib.auth import get_user_model
-    from journaling.models import JournalEntry, SymptomEntry
-    from ai_companion.models import ChatSession
-    
-    User = get_user_model()
-    context = {
-        'user': request.user,
-    }
-    
-    if request.user.role == 'patient':
-        # Patient-specific data
-        journal_entries = JournalEntry.objects.filter(user=request.user)
-        symptom_entries = SymptomEntry.objects.filter(user=request.user)
-        ai_sessions = ChatSession.objects.filter(user=request.user)
-        
-        # Calculate progress percentages (assuming 30 entries = 100%)
-        journal_progress = min((journal_entries.count() / 30) * 100, 100)
-        symptom_progress = min((symptom_entries.count() / 30) * 100, 100)
-        ai_progress = min((ai_sessions.count() / 20) * 100, 100)
-        
-        # Calculate average mood (convert CharField to int for averaging)
-        mood_entries = journal_entries.filter(mood_level__isnull=False)
-        if mood_entries.exists():
-            mood_values = []
-            for entry in mood_entries:
-                if entry.mood_level and entry.mood_level.isdigit():
-                    mood_values.append(int(entry.mood_level))
-            avg_mood = sum(mood_values) / len(mood_values) if mood_values else 0
-        else:
-            avg_mood = 0
-        
-        context.update({
-            'journal_entries_count': journal_entries.count(),
-            'symptom_entries_count': symptom_entries.count(),
-            'ai_interactions_count': ai_sessions.count(),
-            'journal_progress': journal_progress,
-            'symptom_progress': symptom_progress,
-            'ai_progress': ai_progress,
-            'avg_mood': avg_mood,
-        })
-        
-    elif request.user.role == 'clinician':
-        # Clinician-specific data
-        patients = User.objects.filter(role='patient')
-        total_symptoms = SymptomEntry.objects.filter(user__in=patients).count()
-        
-        context.update({
-            'patients': patients,
-            'total_symptoms': total_symptoms,
-        })
-        
-    elif request.user.role == 'caregiver':
-        # Caregiver-specific data
-        patients = User.objects.filter(role='patient')
-        total_symptoms = SymptomEntry.objects.filter(user__in=patients).count()
-        alerts_count = 0  # Placeholder for alert system
-        
-        context.update({
-            'patients': patients,
-            'total_symptoms': total_symptoms,
-            'alerts_count': alerts_count,
-        })
-        
-    else:  # Admin
-        # Admin-specific data
-        total_users = User.objects.count()
-        total_entries = JournalEntry.objects.count() + SymptomEntry.objects.count()
-        system_health = 95  # Placeholder for system health monitoring
-        
-        context.update({
-            'total_users': total_users,
-            'total_entries': total_entries,
-            'system_health': system_health,
-        })
-    
-    return render(request, 'authentication/profile.html', context)
+    """User profile view."""
+    return render(request, 'authentication/profile.html', {
+        'profile': request.user.profile
+    })
 
 
 @login_required
@@ -332,6 +259,107 @@ def clinician_dashboard(request):
 
 
 @login_required
+def add_patient(request):
+    """Show pending patient requests for clinician approval."""
+    if request.user.role != 'clinician':
+        messages.error(request, 'Access denied. This area is for clinicians only.')
+        return redirect('home')
+    
+    from authentication.models import User, ClinicianLink
+    
+    # Get pending requests from patients to this clinician
+    pending_requests = ClinicianLink.objects.filter(
+        clinician=request.user,
+        status='pending'
+    ).select_related('patient', 'patient__profile').order_by('-created_at')
+    
+    # Get current active patients
+    current_patients = User.objects.filter(
+        clinician_links_as_patient__clinician=request.user,
+        clinician_links_as_patient__status='active'
+    ).select_related('profile').distinct()
+    
+    context = {
+        'user': request.user,
+        'pending_requests': pending_requests,
+        'current_patients': current_patients,
+    }
+    
+    return render(request, 'roles/clinician/add_patient.html', context)
+
+
+@login_required
+def clinician_approve_patient(request, request_id):
+    """Clinician approves a patient request."""
+    if request.user.role != 'clinician':
+        messages.error(request, 'Access denied. This action is for clinicians only.')
+        return redirect('home')
+    
+    if request.method != 'POST':
+        messages.error(request, 'Invalid request method.')
+        return redirect('add_patient')
+    
+    try:
+        from authentication.models import ClinicianLink
+        
+        clinician_link = ClinicianLink.objects.get(
+            id=request_id,
+            clinician=request.user,
+            status='pending'
+        )
+        
+        # Approve the request
+        clinician_link.status = 'active'
+        clinician_link.approved_at = timezone.now()
+        clinician_link.save()
+        
+        patient_name = clinician_link.patient.profile.first_name or clinician_link.patient.username
+        messages.success(request, f'Patient request from {patient_name} has been approved.')
+        
+    except ClinicianLink.DoesNotExist:
+        messages.error(request, 'Request not found or already processed.')
+    except Exception as e:
+        messages.error(request, f'An error occurred: {str(e)}')
+    
+    return redirect('add_patient')
+
+
+@login_required
+def clinician_reject_patient(request, request_id):
+    """Clinician rejects a patient request."""
+    if request.user.role != 'clinician':
+        messages.error(request, 'Access denied. This action is for clinicians only.')
+        return redirect('home')
+    
+    if request.method != 'POST':
+        messages.error(request, 'Invalid request method.')
+        return redirect('add_patient')
+    
+    try:
+        from authentication.models import ClinicianLink
+        
+        clinician_link = ClinicianLink.objects.get(
+            id=request_id,
+            clinician=request.user,
+            status='pending'
+        )
+        
+        patient_name = clinician_link.patient.profile.first_name or clinician_link.patient.username
+        
+        # Reject the request by deleting it
+        clinician_link.delete()
+        
+        messages.info(request, f'Patient request from {patient_name} has been rejected.')
+        
+    except ClinicianLink.DoesNotExist:
+        messages.error(request, 'Request not found or already processed.')
+    except Exception as e:
+        messages.error(request, f'An error occurred: {str(e)}')
+    
+    return redirect('add_patient')
+
+
+@login_required
 def admin_dashboard(request):
     """Admin-specific dashboard."""
     if request.user.role != 'admin':
@@ -364,3 +392,167 @@ def admin_dashboard(request):
     }
     
     return render(request, 'roles/admin/dashboard.html', context)
+
+
+# Caregiver: Add Patient listing and request flow
+@login_required
+def caregiver_add_patient(request):
+    """List patients eligible for caregiver requests with search support."""
+    if request.user.role != 'caregiver':
+        messages.error(request, 'Access denied. This area is for caregivers only.')
+        return redirect('home')
+
+    query = request.GET.get('q', '').strip()
+
+    # Patients who have indicated caregiver access (consent) and have no active caregiver
+    eligible_patients = User.objects.filter(role='patient') \
+        .exclude(caregiver_links_as_patient__status='active') \
+        .filter(consents__consent_type='caregiver_access', consents__status__in=['granted', 'pending']) \
+        .distinct()
+
+    if query:
+        eligible_patients = eligible_patients.filter(
+            Q(username__icontains=query) |
+            Q(email__icontains=query) |
+            Q(first_name__icontains=query) |
+            Q(last_name__icontains=query) |
+            Q(profile__first_name__icontains=query) |
+            Q(profile__last_name__icontains=query)
+        )
+
+    # Map pending requests for current caregiver to disable button
+    pending_links = CaregiverLink.objects.filter(
+        caregiver=request.user, status='pending', patient__in=eligible_patients
+    ).values_list('patient_id', flat=True)
+
+    context = {
+        'user': request.user,
+        'eligible_patients': eligible_patients,
+        'query': query,
+        'pending_patient_ids': set(pending_links),
+    }
+
+    return render(request, 'roles/caregiver/add_patient.html', context)
+
+
+@login_required
+def caregiver_request_patient(request, patient_id):
+    """Create or ensure a pending caregiver request to a patient."""
+    if request.user.role != 'caregiver':
+        messages.error(request, 'Access denied. This action is for caregivers only.')
+        return redirect('home')
+
+    if request.method != 'POST':
+        messages.error(request, 'Invalid request method.')
+        return redirect('caregiver_add_patient')
+
+    try:
+        patient = User.objects.get(id=patient_id, role='patient')
+    except User.DoesNotExist:
+        messages.error(request, 'Patient not found.')
+        return redirect('caregiver_add_patient')
+
+    # Prevent requesting if patient already has an active caregiver link
+    has_active = CaregiverLink.objects.filter(patient=patient, status='active').exists()
+    if has_active:
+        messages.warning(request, 'This patient already has a caregiver.')
+        return redirect('caregiver_add_patient')
+
+    # Ensure patient has consented or is pending caregiver access
+    has_caregiver_consent = Consent.objects.filter(
+        user=patient,
+        consent_type='caregiver_access',
+        status__in=['granted', 'pending']
+    ).exists()
+
+    if not has_caregiver_consent:
+        messages.warning(request, 'This patient has not requested caregiver support yet.')
+        return redirect('caregiver_add_patient')
+
+    link, created = CaregiverLink.objects.get_or_create(
+        patient=patient,
+        caregiver=request.user,
+        defaults={
+            'status': 'pending',
+            'relationship': 'caregiver',
+            'created_by': request.user,
+        }
+    )
+
+    if created:
+        messages.success(request, 'Request sent. Awaiting patient approval.')
+    else:
+        if link.status == 'pending':
+            messages.info(request, 'Request is already pending approval.')
+        elif link.status == 'active':
+            messages.info(request, 'You are already linked to this patient.')
+        else:
+            # Reuse the link by setting it back to pending
+            link.status = 'pending'
+            link.created_by = request.user
+            link.approved_at = None
+            link.revoked_at = None
+            link.save(update_fields=['status', 'created_by', 'approved_at', 'revoked_at', 'updated_at'])
+            messages.success(request, 'Request re-sent. Awaiting patient approval.')
+
+    return redirect('caregiver_add_patient')
+
+
+# Patient: handle incoming caregiver requests
+@login_required
+def patient_caregiver_requests(request):
+    if request.user.role != 'patient':
+        messages.error(request, 'Access denied. This area is for patients only.')
+        return redirect('home')
+
+    pending_requests = CaregiverLink.objects.filter(patient=request.user, status='pending')
+
+    context = {
+        'user': request.user,
+        'pending_requests': pending_requests,
+    }
+    return render(request, 'roles/patient/caregiver_requests.html', context)
+
+
+@login_required
+def patient_approve_caregiver(request, link_id):
+    if request.user.role != 'patient':
+        messages.error(request, 'Access denied.')
+        return redirect('home')
+    if request.method != 'POST':
+        messages.error(request, 'Invalid request method.')
+        return redirect('patient_caregiver_requests')
+
+    try:
+        link = CaregiverLink.objects.get(id=link_id, patient=request.user, status='pending')
+    except CaregiverLink.DoesNotExist:
+        messages.error(request, 'Request not found or already handled.')
+        return redirect('patient_caregiver_requests')
+
+    link.status = 'active'
+    link.approved_at = timezone.now()
+    link.save(update_fields=['status', 'approved_at', 'updated_at'])
+    messages.success(request, 'Caregiver request approved.')
+    return redirect('patient_caregiver_requests')
+
+
+@login_required
+def patient_decline_caregiver(request, link_id):
+    if request.user.role != 'patient':
+        messages.error(request, 'Access denied.')
+        return redirect('home')
+    if request.method != 'POST':
+        messages.error(request, 'Invalid request method.')
+        return redirect('patient_caregiver_requests')
+
+    try:
+        link = CaregiverLink.objects.get(id=link_id, patient=request.user, status='pending')
+    except CaregiverLink.DoesNotExist:
+        messages.error(request, 'Request not found or already handled.')
+        return redirect('patient_caregiver_requests')
+
+    link.status = 'revoked'
+    link.revoked_at = timezone.now()
+    link.save(update_fields=['status', 'revoked_at', 'updated_at'])
+    messages.info(request, 'Caregiver request declined.')
+    return redirect('patient_caregiver_requests')

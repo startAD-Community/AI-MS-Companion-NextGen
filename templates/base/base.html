@@ -299,10 +299,25 @@
                                     <i class="fas fa-robot me-1"></i>AI Companion
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'patient_caregivers' %}">
+                                    <i class="fas fa-user-shield me-1"></i>My Caregivers
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'patient_clinicians' %}">
+                                    <i class="fas fa-user-md me-1"></i>My Clinicians
+                                </a>
+                            </li>
                         {% elif user.role == 'caregiver' %}
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'caregiver_dashboard' %}">
                                     <i class="fas fa-users me-1"></i>My Patients
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'caregiver_add_patient' %}">
+                                    <i class="fas fa-user-plus me-1"></i>Add Patient
                                 </a>
                             </li>
                         {% elif user.role == 'clinician' %}
@@ -429,7 +444,7 @@
     <!-- Chart.js for analytics -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Voice Recorder JS -->
-    <script src="{% static 'utils/js/voice-recorder.js' %}"></script>
+    <script src="{% static 'js/voice-recorder.js' %}"></script>
     
     {% block extra_js %}{% endblock %}
 </body>

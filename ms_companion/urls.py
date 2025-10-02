@@ -47,10 +47,37 @@ urlpatterns = [
     path("patient/", views.patient_dashboard, name="patient_dashboard"),
     path("caregiver/", views.caregiver_dashboard, name="caregiver_dashboard"),
     path("clinician/", views.clinician_dashboard, name="clinician_dashboard"),
+    path("clinician/add-patient/", views.add_patient, name="add_patient"),
+    path("clinician/approve/<uuid:request_id>/", views.clinician_approve_patient, name="clinician_approve_patient"),
+    path("clinician/reject/<uuid:request_id>/", views.clinician_reject_patient, name="clinician_reject_patient"),
     path("admin-dashboard/", views.admin_dashboard, name="admin_dashboard"),
+
+    # Caregiver: Add Patient flow
+    path("caregiver/add-patient/", views.caregiver_add_patient, name="caregiver_add_patient"),
+    path("caregiver/request/<uuid:patient_id>/", views.caregiver_request_patient, name="caregiver_request_patient"),
+    path("caregiver/remove/<uuid:link_id>/", views.caregiver_remove_patient, name="caregiver_remove_patient"),
+
+    # Patient: Browse and request caregivers
+    path("patient/caregivers/", views.patient_caregivers, name="patient_caregivers"),
+    path("patient/caregivers/browse/", views.patient_browse_caregivers, name="patient_browse_caregivers"),
+    path("patient/caregivers/request/<uuid:caregiver_id>/", views.patient_request_caregiver, name="patient_request_caregiver"),
+    path("patient/caregiver-requests/", views.patient_caregiver_requests, name="patient_caregiver_requests"),
+    path("patient/caregiver-requests/<uuid:link_id>/approve/", views.patient_approve_caregiver, name="patient_approve_caregiver"),
+    path("patient/caregiver-requests/<uuid:link_id>/decline/", views.patient_decline_caregiver, name="patient_decline_caregiver"),
+    path("patient/caregivers/<uuid:link_id>/remove/", views.patient_remove_caregiver, name="patient_remove_caregiver"),
+    
+    # Patient: Browse and request clinicians
+    path("patient/clinicians/", views.patient_clinicians, name="patient_clinicians"),
+    path("patient/clinicians/browse/", views.patient_browse_clinicians, name="patient_browse_clinicians"),
+    path("patient/clinicians/request/<uuid:clinician_id>/", views.patient_request_clinician, name="patient_request_clinician"),
+    path("patient/clinician-requests/", views.patient_clinician_requests, name="patient_clinician_requests"),
+    
+    # Clinician: Handle patient requests
+    path("clinician/patient-requests/<uuid:link_id>/approve/", views.clinician_approve_patient, name="clinician_approve_patient"),
+    path("clinician/patient-requests/<uuid:link_id>/decline/", views.clinician_decline_patient, name="clinician_decline_patient"),
+    path("clinician/request/<uuid:patient_id>/", views.clinician_request_patient, name="clinician_request_patient"),
 ]
 
-# Serve media and static files during development
+# Serve media files during development
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

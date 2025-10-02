@@ -1,0 +1,138 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Browse Clinicians - MS Companion{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="fas fa-user-md me-2 text-primary"></i>Browse Clinicians
+                    </h2>
+                    <p class="text-muted mb-0">Find and connect with healthcare providers</p>
+                </div>
+                <a href="{% url 'patient_clinicians' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to My Clinicians
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" class="d-flex">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text" 
+                                   class="form-control" 
+                                   name="q" 
+                                   value="{{ query }}" 
+                                   placeholder="Search by name, email, or specialization...">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-search me-1"></i>Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Clinicians -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users me-2"></i>Available Clinicians
+                        <span class="badge bg-primary ms-2">{{ available_clinicians.count }}</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if available_clinicians %}
+                        <div class="row">
+                            {% for clinician in available_clinicians %}
+                                <div class="col-md-6 col-lg-4 mb-4">
+                                    <div class="card h-100 border-0 shadow-sm">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="avatar-circle bg-primary text-white me-3">
+                                                    <i class="fas fa-user-md"></i>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-1">
+                                                        {% if clinician.profile.first_name and clinician.profile.last_name %}
+                                                            {{ clinician.profile.first_name }} {{ clinician.profile.last_name }}
+                                                        {% else %}
+                                                            {{ clinician.username }}
+                                                        {% endif %}
+                                                    </h6>
+                                                    <small class="text-muted">{{ clinician.email }}</small>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <span class="badge bg-light text-dark">
+                                                    <i class="fas fa-stethoscope me-1"></i>Healthcare Provider
+                                                </span>
+                                            </div>
+                                            
+                                            <div class="d-grid">
+                                                {% if clinician.id in pending_clinician_ids %}
+                                                    <button class="btn btn-warning" disabled>
+                                                        <i class="fas fa-clock me-1"></i>Request Pending
+                                                    </button>
+                                                {% else %}
+                                                    <form method="POST" action="{% url 'patient_request_clinician' clinician.id %}">
+                                                        {% csrf_token %}
+                                                        <button type="submit" class="btn btn-primary w-100">
+                                                            <i class="fas fa-plus me-1"></i>Send Request
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-user-md fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No clinicians found</h5>
+                            {% if query %}
+                                <p class="text-muted">Try adjusting your search criteria.</p>
+                                <a href="{% url 'patient_browse_clinicians' %}" class="btn btn-outline-primary">
+                                    <i class="fas fa-refresh me-1"></i>Clear Search
+                                </a>
+                            {% else %}
+                                <p class="text-muted">No healthcare providers are currently available.</p>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+</style>
+{% endblock %}
