@@ -1,0 +1,119 @@
+{% extends 'base/base.html' %}
+
+{% block title %}My Caregivers - Patient{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h3 class="mb-0"><i class="fas fa-user-shield me-2"></i>My Caregivers</h3>
+            <div class="d-flex gap-2">
+                <a class="btn btn-primary" href="{% url 'patient_browse_caregivers' %}">
+                    <i class="fas fa-search me-1"></i>Browse Caregivers
+                </a>
+                <a class="btn btn-outline-secondary" href="{% url 'patient_dashboard' %}">
+                    <i class="fas fa-arrow-left me-1"></i>Back
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-user-check me-2 text-success"></i>Current Caregiver</h5>
+        </div>
+        <div class="card-body">
+            {% if current_links %}
+                <div class="list-group">
+                    {% for link in current_links %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold">{{ link.caregiver.first_name }} {{ link.caregiver.last_name }}</div>
+                            <small class="text-muted">{{ link.caregiver.email }}</small>
+                        </div>
+                        <form method="post" action="{% url 'patient_remove_caregiver' link.id %}">
+                            {% csrf_token %}
+                            <button class="btn btn-outline-danger" type="submit">
+                                <i class="fas fa-user-minus me-1"></i>Remove Caregiver
+                            </button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-user-slash fa-2x text-muted mb-2"></i>
+                    <p class="mb-0">No active caregiver at the moment.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-handshake me-2 text-warning"></i>Caregiver Requests to Approve</h5>
+        </div>
+        <div class="card-body">
+            {% if pending_links %}
+                <div class="list-group">
+                    {% for link in pending_links %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold">{{ link.caregiver.first_name }} {{ link.caregiver.last_name }}</div>
+                            <small class="text-muted">{{ link.caregiver.email }}</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <form method="post" action="{% url 'patient_approve_caregiver' link.id %}">
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-success" type="submit">
+                                    <i class="fas fa-check me-1"></i>Approve
+                                </button>
+                            </form>
+                            <form method="post" action="{% url 'patient_decline_caregiver' link.id %}">
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-outline-danger" type="submit">
+                                    <i class="fas fa-times me-1"></i>Decline
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
+                    <p class="mb-0">No pending requests.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-history me-2 text-secondary"></i>Past Caregivers</h5>
+        </div>
+        <div class="card-body">
+            {% if past_links %}
+                <div class="list-group">
+                    {% for link in past_links %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold">{{ link.caregiver.first_name }} {{ link.caregiver.last_name }}</div>
+                            <small class="text-muted">{{ link.caregiver.email }}</small>
+                        </div>
+                        <span class="badge bg-secondary">Removed on {{ link.revoked_at|date:"Y-m-d H:i" }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
+                    <p class="mb-0">No past caregivers.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

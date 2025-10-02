@@ -40,11 +40,21 @@
             </h4>
             <div class="row">
                 <div class="col-md-3 mb-3">
-                    <a href="#" class="btn btn-outline-primary btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
-                        <i class="fas fa-user-plus fa-2x mb-2"></i>
-                        <span class="fw-semibold">Add Patient</span>
-                        <small class="text-muted">Register new patient</small>
-                    </a>
+                    <div class="dropdown h-100">
+                        <button class="btn btn-outline-primary btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-plus fa-2x mb-2"></i>
+                            <span class="fw-semibold">Add Patient</span>
+                            <small class="text-muted">Register new patient</small>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'clinician_add_patient' %}">
+                                <i class="fas fa-user-plus me-2"></i>Register New Patient
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'clinician_add_patient' %}">
+                                <i class="fas fa-search me-2"></i>Search Existing Patients
+                            </a></li>
+                        </ul>
+                    </div>
                 </div>
                 <div class="col-md-3 mb-3">
                     <a href="#" class="btn btn-outline-success btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
@@ -148,7 +158,7 @@
                             <i class="fas fa-user-plus fa-3x text-muted mb-3"></i>
                             <h6 class="text-muted">No patients assigned yet</h6>
                             <p class="text-muted small">Start by adding patients to your care roster.</p>
-                            <a href="#" class="btn btn-primary">
+                            <a href="{% url 'clinician_add_patient' %}" class="btn btn-primary">
                                 <i class="fas fa-plus me-1"></i>Add First Patient
                             </a>
                         </div>
