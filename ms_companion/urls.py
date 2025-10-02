@@ -77,6 +77,11 @@ urlpatterns = [
     path("clinician/patient-requests/<uuid:request_id>/approve/", views.clinician_approve_patient, name="clinician_approve_patient"),
     path("clinician/patient-requests/<uuid:request_id>/decline/", views.clinician_decline_patient, name="clinician_decline_patient"),
     path("clinician/request/<uuid:patient_id>/", views.clinician_request_patient, name="clinician_request_patient"),
+    
+    # Clinician: Patient management actions
+    path("clinician/patient/<uuid:patient_id>/overview/", views.clinician_patient_overview, name="clinician_patient_overview"),
+    path("clinician/patient/<uuid:patient_id>/prescribe/", views.clinician_prescribe_medication, name="clinician_prescribe_medication"),
+    path("clinician/patient/<uuid:patient_id>/message/", views.clinician_message_patient, name="clinician_message_patient"),
 ]
 
 # Serve media files during development

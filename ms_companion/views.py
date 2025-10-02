@@ -1043,3 +1043,238 @@ def clinician_request_patient(request, patient_id):
         return redirect('clinician_add_patient')
 
     return redirect('clinician_add_patient')
+
+
+@login_required
+def clinician_patient_overview(request, patient_id):
+    """Comprehensive patient overview showing medications, symptoms, and health data."""
+    if request.user.role != 'clinician':
+        messages.error(request, 'Access denied. This area is for clinicians only.')
+        return redirect('home')
+    
+    from authentication.models import ClinicianLink, User
+    from journaling.models import Medication, MedicationLog, JournalEntry, SymptomEntry
+    from django.db.models import Avg, Count, Q
+    from django.utils import timezone
+    from datetime import timedelta
+    
+    # Check if clinician has permission to view this patient
+    clinician_link = ClinicianLink.objects.filter(
+        clinician=request.user,
+        patient_id=patient_id,
+        status='active',
+        can_view_journals=True
+    ).first()
+    
+    if not clinician_link:
+        messages.error(request, 'Access denied. You do not have permission to view this patient.')
+        return redirect('clinician_dashboard')
+    
+    # Get the patient
+    try:
+        patient = User.objects.get(id=patient_id, role='patient')
+    except User.DoesNotExist:
+        messages.error(request, 'Patient not found.')
+        return redirect('clinician_dashboard')
+    
+    # Get patient's current medications
+    current_medications = Medication.objects.filter(
+        user=patient, 
+        is_active=True
+    ).order_by('-created_at')
+    
+    # Get recent medication logs (last 30 days)
+    thirty_days_ago = timezone.now() - timedelta(days=30)
+    recent_medication_logs = MedicationLog.objects.filter(
+        user=patient,
+        actual_time__gte=thirty_days_ago
+    ).order_by('-actual_time')[:20]
+    
+    # Get recent journal entries (last 30 days)
+    recent_journal_entries = JournalEntry.objects.filter(
+        user=patient,
+        created_at__gte=thirty_days_ago
+    ).order_by('-created_at')[:10]
+    
+    # Get recent symptom entries (last 30 days)
+    recent_symptom_entries = SymptomEntry.objects.filter(
+        user=patient,
+        created_at__gte=thirty_days_ago
+    ).order_by('-created_at')[:10]
+    
+    # Calculate medication adherence for each medication
+    for medication in current_medications:
+        # Get scheduled doses for the last 7 days
+        seven_days_ago = timezone.now() - timedelta(days=7)
+        scheduled_doses = medication.get_today_dose_status()
+        
+        # Get actual logs for this medication
+        medication_logs = MedicationLog.objects.filter(
+            medication=medication,
+            actual_time__gte=seven_days_ago
+        )
+        
+        taken_doses = medication_logs.filter(log_type='dose_taken').count()
+        missed_doses = medication_logs.filter(log_type='dose_missed').count()
+        side_effects = medication_logs.filter(log_type='side_effect').count()
+        
+        medication.adherence_data = {
+            'taken': taken_doses,
+            'missed': missed_doses,
+            'side_effects': side_effects,
+            'adherence_rate': (taken_doses / (taken_doses + missed_doses) * 100) if (taken_doses + missed_doses) > 0 else 0
+        }
+    
+    # Calculate overall health metrics
+    recent_entries = JournalEntry.objects.filter(
+        user=patient,
+        created_at__gte=thirty_days_ago
+    )
+    
+    # Average mood and energy levels
+    avg_mood = recent_entries.filter(mood_level__isnull=False).aggregate(
+        avg_mood=Avg('mood_level')
+    )['avg_mood'] or 0
+    
+    avg_energy = recent_entries.filter(energy_level__isnull=False).aggregate(
+        avg_energy=Avg('energy_level')
+    )['avg_energy'] or 0
+    
+    # Average symptom severity
+    avg_symptom_severity = recent_entries.filter(symptom_severity__isnull=False).aggregate(
+        avg_severity=Avg('symptom_severity')
+    )['avg_severity'] or 0
+    
+    # Count of entries by type
+    entry_counts = {
+        'total_entries': recent_entries.count(),
+        'text_entries': recent_entries.filter(entry_type='text').count(),
+        'voice_entries': recent_entries.filter(entry_type='voice').count(),
+        'symptom_entries': recent_symptom_entries.count(),
+    }
+    
+    # Get most common symptoms
+    all_symptoms = []
+    for entry in recent_symptom_entries:
+        if entry.symptoms:
+            all_symptoms.extend(entry.symptoms.keys())
+    
+    from collections import Counter
+    common_symptoms = Counter(all_symptoms).most_common(5)
+    
+    context = {
+        'patient': patient,
+        'clinician_link': clinician_link,
+        'current_medications': current_medications,
+        'recent_medication_logs': recent_medication_logs,
+        'recent_journal_entries': recent_journal_entries,
+        'recent_symptom_entries': recent_symptom_entries,
+        'health_metrics': {
+            'avg_mood': round(avg_mood, 1) if avg_mood else 'N/A',
+            'avg_energy': round(avg_energy, 1) if avg_energy else 'N/A',
+            'avg_symptom_severity': round(avg_symptom_severity, 1) if avg_symptom_severity else 'N/A',
+        },
+        'entry_counts': entry_counts,
+        'common_symptoms': common_symptoms,
+        'thirty_days_ago': thirty_days_ago,
+    }
+    
+    return render(request, 'roles/clinician/patient_overview.html', context)
+
+
+@login_required
+def clinician_prescribe_medication(request, patient_id):
+    """Prescription form - reuse medication_add logic but for specific patient."""
+    if request.user.role != 'clinician':
+        messages.error(request, 'Access denied. This area is for clinicians only.')
+        return redirect('home')
+    
+    from authentication.models import ClinicianLink, User
+    from journaling.models import Medication
+    import json
+    
+    # Check if clinician has permission to prescribe to this patient
+    clinician_link = ClinicianLink.objects.filter(
+        clinician=request.user,
+        patient_id=patient_id,
+        status='active',
+        can_prescribe_medications=True
+    ).first()
+    
+    if not clinician_link:
+        messages.error(request, 'Access denied. You do not have permission to prescribe medications to this patient.')
+        return redirect('clinician_dashboard')
+    
+    # Get the patient
+    try:
+        patient = User.objects.get(id=patient_id, role='patient')
+    except User.DoesNotExist:
+        messages.error(request, 'Patient not found.')
+        return redirect('clinician_dashboard')
+    
+    if request.method == 'POST':
+        try:
+            # Create medication for the patient (reuse existing logic)
+            medication = Medication.objects.create(
+                user=patient,  # Prescribe to the patient, not the clinician
+                name=request.POST.get('name'),
+                dosage=request.POST.get('dosage'),
+                form=request.POST.get('form'),
+                frequency=request.POST.get('frequency'),
+                times=json.loads(request.POST.get('times', '[]')),
+                days_of_week=json.loads(request.POST.get('days_of_week', '[]')) if request.POST.get('days_of_week') else None,
+                instructions=request.POST.get('instructions', ''),
+                prescriber_name=f"Dr. {request.user.first_name} {request.user.last_name}".strip() or request.user.username,
+                prescription_date=request.POST.get('prescription_date') or None,
+                start_date=request.POST.get('start_date'),
+                end_date=request.POST.get('end_date') or None,
+                is_active=request.POST.get('is_active') == 'on'
+            )
+            
+            messages.success(request, f'Medication "{medication.name}" prescribed successfully to {patient.first_name or patient.username}!')
+            return redirect('clinician_dashboard')
+            
+        except Exception as e:
+            messages.error(request, f'Error prescribing medication: {str(e)}')
+    
+    context = {
+        'forms': Medication.Form.choices,
+        'frequencies': Medication.Frequency.choices,
+        'patient': patient,
+    }
+    
+    return render(request, 'roles/clinician/prescribe_medication.html', context)
+
+
+@login_required
+def clinician_message_patient(request, patient_id):
+    """Messaging interface - placeholder for future messaging feature."""
+    if request.user.role != 'clinician':
+        messages.error(request, 'Access denied. This area is for clinicians only.')
+        return redirect('home')
+    
+    from authentication.models import ClinicianLink, User
+    
+    # Check if clinician has permission to message this patient
+    clinician_link = ClinicianLink.objects.filter(
+        clinician=request.user,
+        patient_id=patient_id,
+        status='active'
+    ).first()
+    
+    if not clinician_link:
+        messages.error(request, 'Access denied. You do not have permission to message this patient.')
+        return redirect('clinician_dashboard')
+    
+    # Get the patient
+    try:
+        patient = User.objects.get(id=patient_id, role='patient')
+    except User.DoesNotExist:
+        messages.error(request, 'Patient not found.')
+        return redirect('clinician_dashboard')
+    
+    context = {
+        'patient': patient,
+    }
+    
+    return render(request, 'roles/clinician/message_patient.html', context)

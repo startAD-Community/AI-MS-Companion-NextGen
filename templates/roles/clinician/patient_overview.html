@@ -1,0 +1,377 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Patient Overview - {{ patient.first_name|default:patient.username }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .patient-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 12px;
+        padding: 30px;
+        margin-bottom: 30px;
+    }
+    
+    .metric-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+        border-left: 4px solid #007bff;
+    }
+    
+    .medication-card {
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-bottom: 15px;
+        border-left: 4px solid #28a745;
+    }
+    
+    .symptom-badge {
+        background: #ffc107;
+        color: #212529;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        margin: 2px;
+        display: inline-block;
+    }
+    
+    .severity-high { border-left-color: #dc3545; }
+    .severity-medium { border-left-color: #ffc107; }
+    .severity-low { border-left-color: #28a745; }
+    
+    .adherence-good { color: #28a745; }
+    .adherence-warning { color: #ffc107; }
+    .adherence-poor { color: #dc3545; }
+    
+    .log-entry {
+        background: #f8f9fa;
+        border-radius: 6px;
+        padding: 12px;
+        margin-bottom: 8px;
+        border-left: 3px solid #dee2e6;
+    }
+    
+    .log-dose-taken { border-left-color: #28a745; }
+    .log-dose-missed { border-left-color: #dc3545; }
+    .log-side-effect { border-left-color: #ffc107; }
+    .log-effectiveness { border-left-color: #17a2b8; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Patient Header -->
+    <div class="patient-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="mb-2">
+                    <i class="fas fa-user me-2"></i>
+                    {{ patient.first_name|default:patient.username }} {{ patient.last_name|default:"" }}
+                </h2>
+                <p class="mb-0">
+                    <i class="fas fa-envelope me-2"></i>{{ patient.email }}
+                    <span class="ms-3">
+                        <i class="fas fa-calendar me-1"></i>
+                        Patient since {{ patient.date_joined|date:"M d, Y" }}
+                    </span>
+                </p>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="btn-group">
+                    <a href="{% url 'clinician_prescribe_medication' patient.id %}" class="btn btn-light">
+                        <i class="fas fa-pills me-1"></i>Prescribe
+                    </a>
+                    <a href="{% url 'clinician_message_patient' patient.id %}" class="btn btn-light">
+                        <i class="fas fa-comment me-1"></i>Message
+                    </a>
+                    <a href="{% url 'clinician_dashboard' %}" class="btn btn-outline-light">
+                        <i class="fas fa-arrow-left me-1"></i>Back
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Health Metrics Overview -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="metric-card">
+                <h6 class="text-muted mb-2">Average Mood</h6>
+                <h3 class="mb-0">
+                    {% if health_metrics.avg_mood != 'N/A' %}
+                        {{ health_metrics.avg_mood }}/5
+                        {% if health_metrics.avg_mood >= 4 %}
+                            <i class="fas fa-smile text-success"></i>
+                        {% elif health_metrics.avg_mood >= 3 %}
+                            <i class="fas fa-meh text-warning"></i>
+                        {% else %}
+                            <i class="fas fa-frown text-danger"></i>
+                        {% endif %}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="metric-card">
+                <h6 class="text-muted mb-2">Average Energy</h6>
+                <h3 class="mb-0">
+                    {% if health_metrics.avg_energy != 'N/A' %}
+                        {{ health_metrics.avg_energy }}/5
+                        {% if health_metrics.avg_energy >= 4 %}
+                            <i class="fas fa-battery-full text-success"></i>
+                        {% elif health_metrics.avg_energy >= 3 %}
+                            <i class="fas fa-battery-half text-warning"></i>
+                        {% else %}
+                            <i class="fas fa-battery-empty text-danger"></i>
+                        {% endif %}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="metric-card">
+                <h6 class="text-muted mb-2">Symptom Severity</h6>
+                <h3 class="mb-0">
+                    {% if health_metrics.avg_symptom_severity != 'N/A' %}
+                        {{ health_metrics.avg_symptom_severity }}/10
+                        {% if health_metrics.avg_symptom_severity <= 3 %}
+                            <i class="fas fa-check-circle text-success"></i>
+                        {% elif health_metrics.avg_symptom_severity <= 6 %}
+                            <i class="fas fa-exclamation-triangle text-warning"></i>
+                        {% else %}
+                            <i class="fas fa-exclamation-circle text-danger"></i>
+                        {% endif %}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="metric-card">
+                <h6 class="text-muted mb-2">Activity Level</h6>
+                <h3 class="mb-0">
+                    {{ entry_counts.total_entries }} entries
+                    <small class="text-muted d-block">
+                        {{ entry_counts.text_entries }} text, {{ entry_counts.voice_entries }} voice
+                    </small>
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Current Medications -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-pills me-2 text-success"></i>Current Medications
+                        <span class="badge bg-success ms-2">{{ current_medications.count }}</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if current_medications %}
+                        {% for medication in current_medications %}
+                        <div class="medication-card">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h6 class="mb-1">{{ medication.name }}</h6>
+                                    <small class="text-muted">{{ medication.dosage }} - {{ medication.get_form_display }}</small>
+                                </div>
+                                <span class="badge bg-primary">{{ medication.get_frequency_display }}</span>
+                            </div>
+                            
+                            <div class="row mt-2">
+                                <div class="col-6">
+                                    <small class="text-muted">Times:</small>
+                                    <div>
+                                        {% for time in medication.times %}
+                                            <span class="badge bg-light text-dark me-1">{{ time }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Adherence (7 days):</small>
+                                    <div>
+                                        {% if medication.adherence_data.adherence_rate >= 80 %}
+                                            <span class="adherence-good">
+                                                <i class="fas fa-check-circle"></i> {{ medication.adherence_data.adherence_rate|floatformat:0 }}%
+                                            </span>
+                                        {% elif medication.adherence_data.adherence_rate >= 60 %}
+                                            <span class="adherence-warning">
+                                                <i class="fas fa-exclamation-triangle"></i> {{ medication.adherence_data.adherence_rate|floatformat:0 }}%
+                                            </span>
+                                        {% else %}
+                                            <span class="adherence-poor">
+                                                <i class="fas fa-times-circle"></i> {{ medication.adherence_data.adherence_rate|floatformat:0 }}%
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {% if medication.adherence_data.side_effects > 0 %}
+                            <div class="mt-2">
+                                <small class="text-warning">
+                                    <i class="fas fa-exclamation-triangle"></i> 
+                                    {{ medication.adherence_data.side_effects }} side effect{{ medication.adherence_data.side_effects|pluralize }} reported
+                                </small>
+                            </div>
+                            {% endif %}
+                            
+                            {% if medication.prescriber_name %}
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    <i class="fas fa-user-md"></i> Prescribed by: {{ medication.prescriber_name }}
+                                </small>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-pills fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No active medications</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity & Symptoms -->
+        <div class="col-md-6">
+            <!-- Common Symptoms -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2 text-warning"></i>Common Symptoms (30 days)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if common_symptoms %}
+                        {% for symptom, count in common_symptoms %}
+                        <span class="symptom-badge">
+                            {{ symptom }} ({{ count }})
+                        </span>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted mb-0">No symptoms reported recently</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recent Medication Logs -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2 text-info"></i>Recent Medication Activity
+                    </h5>
+                </div>
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                    {% if recent_medication_logs %}
+                        {% for log in recent_medication_logs %}
+                        <div class="log-entry log-{% if log.log_type == 'dose_taken' %}dose-taken{% elif log.log_type == 'dose_missed' %}dose-missed{% elif log.log_type == 'side_effect' %}side-effect{% else %}effectiveness{% endif %}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong>{{ log.medication.name }}</strong>
+                                    <span class="badge 
+                                        {% if log.log_type == 'dose_taken' %}bg-success
+                                        {% elif log.log_type == 'dose_missed' %}bg-danger
+                                        {% elif log.log_type == 'side_effect' %}bg-warning
+                                        {% else %}bg-info{% endif %}">
+                                        {{ log.get_log_type_display }}
+                                    </span>
+                                </div>
+                                <small class="text-muted">{{ log.actual_time|date:"M d, H:i" }}</small>
+                            </div>
+                            
+                            {% if log.notes %}
+                            <div class="mt-1">
+                                <small class="text-muted">{{ log.notes|truncatechars:100 }}</small>
+                            </div>
+                            {% endif %}
+                            
+                            {% if log.side_effect_description %}
+                            <div class="mt-1">
+                                <small class="text-warning">
+                                    <i class="fas fa-exclamation-triangle"></i> 
+                                    {{ log.side_effect_description|truncatechars:100 }}
+                                </small>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No recent medication activity</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Journal Entries -->
+    {% if recent_journal_entries %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-book me-2 text-primary"></i>Recent Journal Entries
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for entry in recent_journal_entries %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="card-title">{{ entry.title|default:"Untitled Entry" }}</h6>
+                                        <small class="text-muted">{{ entry.created_at|date:"M d" }}</small>
+                                    </div>
+                                    
+                                    <p class="card-text text-muted">
+                                        {{ entry.content|truncatechars:150 }}
+                                    </p>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            {% if entry.mood_level %}
+                                            <span class="badge bg-light text-dark me-1">
+                                                Mood: {{ entry.get_mood_level_display }}
+                                            </span>
+                                            {% endif %}
+                                            {% if entry.energy_level %}
+                                            <span class="badge bg-light text-dark me-1">
+                                                Energy: {{ entry.get_energy_level_display }}
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                        <small class="text-muted">{{ entry.get_entry_type_display }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
