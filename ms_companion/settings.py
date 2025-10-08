@@ -100,13 +100,15 @@ INSTALLED_APPS = [
     'django_extensions',
     'channels',
     
-    # Local apps
-    'authentication',
-    'journaling',
-    'ai_companion',
-    'data_security',
-    'chat',
+# Local apps
+'authentication',
+'journaling',
+'ai_companion',
+'data_security',
+'chat',
+'community',
 ]
+
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',

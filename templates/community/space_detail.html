@@ -1,0 +1,222 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{{ space.name }} - Community Forum{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Space Header -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="display-4 me-3">{{ space.icon }}</span>
+                        <div class="flex-grow-1">
+                            <h1 class="card-title mb-1">{{ space.name }}</h1>
+                            <p class="card-text text-muted">{{ space.description }}</p>
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-secondary me-2">{{ space.get_space_type_display }}</span>
+                                <small class="text-muted me-3">
+                                    <i class="fas fa-users"></i> {{ space.member_count }} members
+                                </small>
+                                <small class="text-muted">
+                                    <i class="fas fa-comment"></i> {{ space.post_count }} posts
+                                </small>
+                            </div>
+                        </div>
+                        <div>
+                            {% if user.is_authenticated %}
+                                {% if is_member %}
+                                    <a href="{% url 'post_create' space.id %}" class="btn btn-primary me-2">
+                                        <i class="fas fa-plus"></i> New Post
+                                    </a>
+                                    <form method="post" action="{% url 'space_leave' space.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger" 
+                                                onclick="return confirm('Are you sure you want to leave this space?')">
+                                            <i class="fas fa-sign-out-alt"></i> Leave
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <form method="post" action="{% url 'space_join' space.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="fas fa-plus"></i> Join Space
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <ul class="nav nav-pills">
+                        <li class="nav-item">
+                            <a class="nav-link {% if filter_type == 'recent' %}active{% endif %}" 
+                               href="?filter=recent">
+                                <i class="fas fa-clock"></i> Recent
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if filter_type == 'popular' %}active{% endif %}" 
+                               href="?filter=popular">
+                                <i class="fas fa-fire"></i> Popular
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if filter_type == 'pinned' %}active{% endif %}" 
+                               href="?filter=pinned">
+                                <i class="fas fa-thumbtack"></i> Pinned
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Posts List -->
+            <div class="row">
+                <div class="col-12">
+                    {% if posts %}
+                        {% for post in posts %}
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex align-items-start">
+                                    <div class="flex-shrink-0 me-3">
+                                        {% if post.is_anonymous %}
+                                            <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center" 
+                                                 style="width: 40px; height: 40px;">
+                                                <i class="fas fa-user-secret text-white"></i>
+                                            </div>
+                                        {% else %}
+                                            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center" 
+                                                 style="width: 40px; height: 40px;">
+                                                <span class="text-white fw-bold">
+                                                    {{ post.author.username|first|upper }}
+                                                </span>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <div>
+                                                <h6 class="mb-1">
+                                                    <a href="{% url 'post_detail' post.id %}" class="text-decoration-none">
+                                                        {{ post.title|default:post.content|truncatechars:60 }}
+                                                    </a>
+                                                </h6>
+                                                <small class="text-muted">
+                                                    by {% if post.is_anonymous %}Anonymous{% else %}{{ post.author.username }}{% endif %}
+                                                    {% if post.show_health_badge and post.mood_at_post %}
+                                                        <span class="badge bg-info ms-2">
+                                                            Mood: {{ post.mood_at_post }}
+                                                        </span>
+                                                    {% endif %}
+                                                </small>
+                                            </div>
+                                            <div class="d-flex align-items-center">
+                                                {% if post.is_pinned %}
+                                                    <i class="fas fa-thumbtack text-warning me-2" title="Pinned"></i>
+                                                {% endif %}
+                                                <span class="badge bg-secondary me-2">{{ post.get_visibility_display }}</span>
+                                                <small class="text-muted">{{ post.created_at|timesince }} ago</small>
+                                            </div>
+                                        </div>
+                                        
+                                        {% if post.content %}
+                                        <p class="card-text mb-3">
+                                            {{ post.content|truncatechars:200 }}
+                                        </p>
+                                        {% endif %}
+                                        
+                                        {% if post.image %}
+                                        <div class="mb-3">
+                                            <img src="{{ post.image.url }}" class="img-fluid rounded" 
+                                                 style="max-height: 200px;" alt="Post image">
+                                        </div>
+                                        {% endif %}
+                                        
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div class="d-flex align-items-center">
+                                                <a href="{% url 'post_detail' post.id %}" class="btn btn-sm btn-outline-primary me-2">
+                                                    <i class="fas fa-comment"></i> {{ post.reply_count }} replies
+                                                </a>
+                                                <form method="post" action="{% url 'post_like' post.id %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="fas fa-heart"></i> {{ post.like_count }}
+                                                    </button>
+                                                </form>
+                                            </div>
+                                            <div>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-eye"></i> {{ post.view_count }} views
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        <!-- Pagination -->
+                        {% if posts.has_other_pages %}
+                        <nav aria-label="Posts pagination">
+                            <ul class="pagination justify-content-center">
+                                {% if posts.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ posts.previous_page_number }}&filter={{ filter_type }}">Previous</a>
+                                    </li>
+                                {% endif %}
+                                
+                                {% for num in posts.paginator.page_range %}
+                                    {% if posts.number == num %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ num }}</span>
+                                        </li>
+                                    {% elif num > posts.number|add:'-3' and num < posts.number|add:'3' %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ num }}&filter={{ filter_type }}">{{ num }}</a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if posts.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ posts.next_page_number }}&filter={{ filter_type }}">Next</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="card">
+                            <div class="card-body text-center py-5">
+                                <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                                <h5 class="text-muted">No posts yet</h5>
+                                <p class="text-muted">
+                                    {% if is_member %}
+                                        Be the first to start a conversation in this space!
+                                    {% else %}
+                                        Join this space to see and create posts.
+                                    {% endif %}
+                                </p>
+                                {% if is_member %}
+                                    <a href="{% url 'post_create' space.id %}" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> Create First Post
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

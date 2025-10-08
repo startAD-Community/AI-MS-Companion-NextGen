@@ -25,6 +25,9 @@ from . import views
 urlpatterns = [
     path("admin/", admin.site.urls),
     
+    # Health check endpoint
+    path("health/", views.health_check, name="health_check"),
+    
     # API endpoints
     path("api/auth/", include("authentication.urls")),
     path("api/token/", obtain_auth_token, name="api_token_auth"),
@@ -40,6 +43,7 @@ urlpatterns = [
     path("ai/", include("ai_companion.urls")),
     path("api/chat/", include("chat.urls")),
     path("chat/", include("chat.template_urls")),
+    path("forum/", include("community.urls")),
     
     # Authentication URLs (for template-based views)
     path("login/", views.login_view, name="login"),

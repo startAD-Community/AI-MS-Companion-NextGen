@@ -18,6 +18,15 @@ import json
 User = get_user_model()
 
 
+def health_check(request):
+    """Health check endpoint for production monitoring."""
+    return JsonResponse({
+        'status': 'healthy',
+        'timestamp': timezone.now().isoformat(),
+        'version': '1.0.0'
+    })
+
+
 def home(request):
     """Home page view with role-based redirection."""
     if request.user.is_authenticated:
@@ -1186,13 +1195,35 @@ def clinician_patient_overview(request, patient_id):
         created_at__gte=thirty_days_ago
     )
     
-    # Average mood and energy levels
+    # Average mood and energy levels (convert CharField to integer for averaging)
+    from django.db.models import Case, When, IntegerField, Avg
+    
     avg_mood = recent_entries.filter(mood_level__isnull=False).aggregate(
-        avg_mood=Avg('mood_level')
+        avg_mood=Avg(
+            Case(
+                When(mood_level='1', then=1),
+                When(mood_level='2', then=2),
+                When(mood_level='3', then=3),
+                When(mood_level='4', then=4),
+                When(mood_level='5', then=5),
+                default=3,
+                output_field=IntegerField()
+            )
+        )
     )['avg_mood'] or 0
     
     avg_energy = recent_entries.filter(energy_level__isnull=False).aggregate(
-        avg_energy=Avg('energy_level')
+        avg_energy=Avg(
+            Case(
+                When(energy_level='1', then=1),
+                When(energy_level='2', then=2),
+                When(energy_level='3', then=3),
+                When(energy_level='4', then=4),
+                When(energy_level='5', then=5),
+                default=3,
+                output_field=IntegerField()
+            )
+        )
     )['avg_energy'] or 0
     
     # Average symptom severity

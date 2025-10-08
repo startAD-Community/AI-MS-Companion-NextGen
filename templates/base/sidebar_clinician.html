@@ -22,6 +22,11 @@
                     <span>Messages</span>
                     <span class="badge bg-danger ms-auto" id="unreadCount">0</span>
                 </a>
+                <a href="{% url 'forum_home' %}" class="sidebar-item">
+                    <i class="fas fa-comments"></i>
+                    <span>Community Forum</span>
+                    <span class="notification-badge" id="forum-notif-badge"></span>
+                </a>
             </div>
         </div>
 
@@ -45,3 +50,4 @@
         </div>
     </div>
 </div>
+

@@ -1,0 +1,160 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Friends - Community Forum{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-users"></i> Friends</h1>
+                <a href="{% url 'forum_home' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left"></i> Back to Forum
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Pending Friend Requests (Received) -->
+        {% if pending_received %}
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-user-plus"></i> Friend Requests</h5>
+                </div>
+                <div class="card-body">
+                    {% for connection in pending_received %}
+                    <div class="d-flex align-items-center justify-content-between mb-3 p-3 border rounded">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                 style="width: 40px; height: 40px;">
+                                <span class="text-white fw-bold">
+                                    {{ connection.user.username|first|upper }}
+                                </span>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">{{ connection.user.username }}</h6>
+                                <small class="text-muted">{{ connection.user.email }}</small>
+                            </div>
+                        </div>
+                        <div class="d-flex">
+                            <form method="post" action="{% url 'friend_accept' connection.id %}" class="me-2">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="fas fa-check"></i> Accept
+                                </button>
+                            </form>
+                            <form method="post" action="{% url 'friend_decline' connection.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="fas fa-times"></i> Decline
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Current Friends -->
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-heart"></i> Your Friends ({{ friends.count }})</h5>
+                </div>
+                <div class="card-body">
+                    {% if friends %}
+                        <div class="row">
+                            {% for connection in friends %}
+                            <div class="col-md-6 col-lg-4 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center mb-3">
+                                            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                                 style="width: 40px; height: 40px;">
+                                                <span class="text-white fw-bold">
+                                                    {% if connection.user == user %}
+                                                        {{ connection.friend.username|first|upper }}
+                                                    {% else %}
+                                                        {{ connection.user.username|first|upper }}
+                                                    {% endif %}
+                                                </span>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1">
+                                                    {% if connection.user == user %}
+                                                        {{ connection.friend.username }}
+                                                    {% else %}
+                                                        {{ connection.user.username }}
+                                                    {% endif %}
+                                                </h6>
+                                                <small class="text-muted">
+                                                    Friends since {{ connection.accepted_at|date:"M d, Y" }}
+                                                </small>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-between">
+                                            <a href="{% url 'user_forum_profile' connection.user.id %}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-user"></i> View Profile
+                                            </a>
+                                            <form method="post" action="{% url 'friend_remove' connection.id %}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                                        onclick="return confirm('Are you sure you want to remove this friend?')">
+                                                    <i class="fas fa-user-times"></i> Remove
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No friends yet</h6>
+                            <p class="text-muted">Start connecting with others in the community!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Requests (Sent) -->
+        {% if pending_sent %}
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-paper-plane"></i> Sent Requests</h5>
+                </div>
+                <div class="card-body">
+                    {% for connection in pending_sent %}
+                    <div class="d-flex align-items-center justify-content-between mb-3 p-3 border rounded">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                 style="width: 40px; height: 40px;">
+                                <span class="text-white fw-bold">
+                                    {{ connection.friend.username|first|upper }}
+                                </span>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">{{ connection.friend.username }}</h6>
+                                <small class="text-muted">Request sent {{ connection.requested_at|timesince }} ago</small>
+                            </div>
+                        </div>
+                        <span class="badge bg-warning">Pending</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
