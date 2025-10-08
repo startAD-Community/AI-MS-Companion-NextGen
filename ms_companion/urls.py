@@ -41,6 +41,7 @@ urlpatterns = [
     # App-specific URLs
     path("journal/", include("journaling.urls")),
     path("ai/", include("ai_companion.urls")),
+    path("forum/", include("community.urls")),
     
     # Authentication URLs (for template-based views)
     path("login/", views.login_view, name="login"),

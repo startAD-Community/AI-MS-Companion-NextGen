@@ -1,0 +1,173 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Moderation Queue - Community Forum{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-gavel"></i> Moderation Queue</h1>
+                <a href="{% url 'forum_home' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left"></i> Back to Forum
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-flag"></i> Content Pending Review ({{ pending_items.count }})</h5>
+                </div>
+                <div class="card-body">
+                    {% if pending_items %}
+                        {% for item in pending_items %}
+                        <div class="moderation-item mb-4 p-4 border rounded">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h6 class="mb-1">
+                                        {{ item.get_content_type_display|title }} 
+                                        <span class="badge bg-warning">{{ item.get_status_display }}</span>
+                                    </h6>
+                                    <small class="text-muted">
+                                        Content ID: {{ item.content_id }}
+                                        {% if item.flagged_by %}
+                                            • Flagged by {{ item.flagged_by.username }}
+                                        {% endif %}
+                                        • {{ item.created_at|timesince }} ago
+                                    </small>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    {% if item.ai_score %}
+                                        <span class="badge {% if item.ai_score > 0.7 %}bg-danger{% elif item.ai_score > 0.3 %}bg-warning{% else %}bg-success{% endif %} me-2">
+                                            AI Score: {{ item.ai_score|floatformat:2 }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            {% if item.ai_categories %}
+                            <div class="mb-3">
+                                <strong>AI Categories:</strong>
+                                {% for category in item.ai_categories %}
+                                    <span class="badge bg-secondary me-1">{{ category }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <button class="btn btn-success btn-sm me-2" 
+                                            onclick="moderateContent('{{ item.content_type }}', '{{ item.content_id }}', 'approve')">
+                                        <i class="fas fa-check"></i> Approve
+                                    </button>
+                                    <button class="btn btn-danger btn-sm me-2" 
+                                            onclick="moderateContent('{{ item.content_type }}', '{{ item.content_id }}', 'remove')">
+                                        <i class="fas fa-times"></i> Remove
+                                    </button>
+                                    <button class="btn btn-info btn-sm" 
+                                            onclick="showModerationDetails('{{ item.content_type }}', '{{ item.content_id }}')">
+                                        <i class="fas fa-eye"></i> View Content
+                                    </button>
+                                </div>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock"></i> {{ item.created_at|date:"M d, Y H:i" }}
+                                </small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                            <h5 class="text-muted">All caught up!</h5>
+                            <p class="text-muted">No content is pending moderation review.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Moderation Modal -->
+<div class="modal fade" id="moderationModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Content Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="moderationContent">
+                <!-- Content will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-success" id="approveBtn">
+                    <i class="fas fa-check"></i> Approve
+                </button>
+                <button type="button" class="btn btn-danger" id="removeBtn">
+                    <i class="fas fa-times"></i> Remove
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function moderateContent(contentType, contentId, action) {
+    const notes = prompt('Add moderation notes (optional):');
+    
+    fetch(`/forum/moderation/${contentType}/${contentId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: `action=${action}&notes=${encodeURIComponent(notes || '')}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert('Error: ' + (data.error || 'Failed to moderate content'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while moderating content.');
+    });
+}
+
+function showModerationDetails(contentType, contentId) {
+    // This would typically load the actual content for review
+    // For now, we'll show a placeholder
+    document.getElementById('moderationContent').innerHTML = `
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            Content details for ${contentType} ${contentId} would be loaded here.
+            <br><br>
+            In a full implementation, this would show the actual post/reply content
+            for the moderator to review before making a decision.
+        </div>
+    `;
+    
+    // Set up the modal buttons
+    document.getElementById('approveBtn').onclick = () => {
+        moderateContent(contentType, contentId, 'approve');
+        bootstrap.Modal.getInstance(document.getElementById('moderationModal')).hide();
+    };
+    
+    document.getElementById('removeBtn').onclick = () => {
+        moderateContent(contentType, contentId, 'remove');
+        bootstrap.Modal.getInstance(document.getElementById('moderationModal')).hide();
+    };
+    
+    new bootstrap.Modal(document.getElementById('moderationModal')).show();
+}
+</script>
+{% endblock %}

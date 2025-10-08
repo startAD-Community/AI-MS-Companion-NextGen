@@ -103,6 +103,7 @@ INSTALLED_APPS = [
     'journaling',
     'ai_companion',
     'data_security',
+    'community',
 ]
 
 MIDDLEWARE = [
