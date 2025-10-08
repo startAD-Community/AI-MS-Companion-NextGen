@@ -31,5 +31,4 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Django static files (generated)
-staticfiles/
+
