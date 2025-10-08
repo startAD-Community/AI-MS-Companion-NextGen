@@ -18,6 +18,15 @@ import json
 User = get_user_model()
 
 
+def health_check(request):
+    """Health check endpoint for production monitoring."""
+    return JsonResponse({
+        'status': 'healthy',
+        'timestamp': timezone.now().isoformat(),
+        'version': '1.0.0'
+    })
+
+
 def home(request):
     """Home page view with role-based redirection."""
     if request.user.is_authenticated:

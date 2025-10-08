@@ -140,3 +140,4 @@ class Command(BaseCommand):
                 f'Total: {created_count + updated_count}'
             )
         )
+

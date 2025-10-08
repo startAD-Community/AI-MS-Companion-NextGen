@@ -87,3 +87,4 @@ Comprehensive compliance management system for healthcare regulations, data prot
 - **Predictive Risk**: AI-powered compliance risk prediction
 - **Real-time Monitoring**: Live compliance monitoring and alerting
 - **Integration**: Connect with external compliance platforms
+

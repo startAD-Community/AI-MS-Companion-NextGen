@@ -73,3 +73,4 @@ Comprehensive care coordination system for caregivers to manage care teams, task
 - **Telehealth Integration**: Virtual care coordination
 - **Insurance Integration**: Benefits and coverage information
 - **Research Participation**: Connect with clinical trials
+

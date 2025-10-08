@@ -25,6 +25,9 @@ from . import views
 urlpatterns = [
     path("admin/", admin.site.urls),
     
+    # Health check endpoint
+    path("health/", views.health_check, name="health_check"),
+    
     # API endpoints
     path("api/auth/", include("authentication.urls")),
     path("api/token/", obtain_auth_token, name="api_token_auth"),
