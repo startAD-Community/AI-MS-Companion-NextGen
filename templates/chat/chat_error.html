@@ -1,0 +1,23 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Chat Error - MS Companion{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                    <h4 class="text-danger mb-3">Chat Unavailable</h4>
+                    <p class="text-muted mb-4">{{ error|default:"An error occurred while trying to access the chat." }}</p>
+                    <a href="{% url 'chat_list' %}" class="btn btn-primary">
+                        <i class="fas fa-arrow-left me-1"></i>Back to Messages
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

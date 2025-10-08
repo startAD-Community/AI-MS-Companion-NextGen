@@ -433,42 +433,97 @@ def admin_dashboard(request):
 # Caregiver: Add Patient listing and request flow
 @login_required
 def caregiver_add_patient(request):
-    """List patients eligible for caregiver requests with search support."""
+    """Show pending patient requests and current active patients for caregivers."""
     if request.user.role != 'caregiver':
         messages.error(request, 'Access denied. This area is for caregivers only.')
         return redirect('home')
 
-    query = request.GET.get('q', '').strip()
-
-    # Patients who have indicated caregiver access (consent) and have no active caregiver
-    eligible_patients = User.objects.filter(role='patient') \
-        .exclude(caregiver_links_as_patient__status='active') \
-        .filter(consents__consent_type='caregiver_access', consents__status__in=['granted', 'pending']) \
-        .distinct()
-
-    if query:
-        eligible_patients = eligible_patients.filter(
-            Q(username__icontains=query) |
-            Q(email__icontains=query) |
-            Q(first_name__icontains=query) |
-            Q(last_name__icontains=query) |
-            Q(profile__first_name__icontains=query) |
-            Q(profile__last_name__icontains=query)
-        )
-
-    # Map pending requests for current caregiver to disable button
-    pending_links = CaregiverLink.objects.filter(
-        caregiver=request.user, status='pending', patient__in=eligible_patients
-    ).values_list('patient_id', flat=True)
-
+    # Get pending requests from patients to this caregiver
+    pending_requests = CaregiverLink.objects.filter(
+        caregiver=request.user,
+        status='pending'
+    ).select_related('patient', 'patient__profile').order_by('-created_at')
+    
+    # Get current active patients
+    current_patients = User.objects.filter(
+        caregiver_links_as_patient__caregiver=request.user,
+        caregiver_links_as_patient__status='active'
+    ).select_related('profile').distinct()
+    
     context = {
         'user': request.user,
-        'eligible_patients': eligible_patients,
-        'query': query,
-        'pending_patient_ids': set(pending_links),
+        'pending_requests': pending_requests,
+        'current_patients': current_patients,
     }
 
     return render(request, 'roles/caregiver/add_patient.html', context)
+
+
+@login_required
+def caregiver_approve_patient(request, request_id):
+    """Caregiver approves a patient request."""
+    if request.user.role != 'caregiver':
+        messages.error(request, 'Access denied. This area is for caregivers only.')
+        return redirect('home')
+    
+    try:
+        link = CaregiverLink.objects.get(
+            id=request_id,
+            caregiver=request.user,
+            status='pending'
+        )
+    except CaregiverLink.DoesNotExist:
+        messages.error(request, 'Request not found or already processed.')
+        return redirect('caregiver_add_patient')
+    
+    # Approve the link
+    link.status = 'active'
+    link.caregiver_approved_at = timezone.now()
+    link.approved_at = timezone.now()
+    link.save()
+    
+    # Get patient name for success message
+    patient_name = ""
+    if link.patient.profile.first_name and link.patient.profile.last_name:
+        patient_name = f"{link.patient.profile.first_name} {link.patient.profile.last_name}"
+    else:
+        patient_name = link.patient.username
+    
+    messages.success(request, f'Successfully approved {patient_name} as your patient.')
+    return redirect('caregiver_add_patient')
+
+
+@login_required
+def caregiver_decline_patient(request, request_id):
+    """Caregiver declines a patient request."""
+    if request.user.role != 'caregiver':
+        messages.error(request, 'Access denied. This area is for caregivers only.')
+        return redirect('home')
+    
+    try:
+        link = CaregiverLink.objects.get(
+            id=request_id,
+            caregiver=request.user,
+            status='pending'
+        )
+    except CaregiverLink.DoesNotExist:
+        messages.error(request, 'Request not found or already processed.')
+        return redirect('caregiver_add_patient')
+    
+    # Decline the link
+    link.status = 'revoked'
+    link.revoked_at = timezone.now()
+    link.save()
+    
+    # Get patient name for success message
+    patient_name = ""
+    if link.patient.profile.first_name and link.patient.profile.last_name:
+        patient_name = f"{link.patient.profile.first_name} {link.patient.profile.last_name}"
+    else:
+        patient_name = link.patient.username
+    
+    messages.success(request, f'Successfully declined {patient_name}\'s request.')
+    return redirect('caregiver_add_patient')
 
 
 @login_required
