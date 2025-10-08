@@ -30,3 +30,6 @@ Thumbs.db
 # IDE files (personal preference)
 .vscode/
 .idea/
+
+# Django static files (generated)
+staticfiles/
