@@ -119,7 +119,7 @@
         userEmail: '{{ user.email }}',
         userFirstName: '{{ user.first_name|default:"" }}',
         csrfToken: '{{ csrf_token }}',
-        websocketUrl: `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.hostname}:{{ websocket_port|default:"9000" }}/ws/chat/{{ other_user.id }}/`
+        websocketUrl: `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/ws/chat/{{ other_user.id }}/`
     };
 </script>
 

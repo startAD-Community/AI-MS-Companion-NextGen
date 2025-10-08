@@ -21,6 +21,8 @@ python-dotenv==1.0.1
 
 # Production Server
 gunicorn==21.2.0
+daphne==4.0.0
+channels==4.0.0
 whitenoise==6.6.0
 
 # Monitoring & Logging

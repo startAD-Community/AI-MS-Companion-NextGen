@@ -24,9 +24,6 @@ DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
 ALLOWED_HOSTS_STR = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1,0.0.0.0,*.railway.app,*.up.railway.app,healthcheck.railway.app,nextgen-production1.up.railway.app,testserver')
 ALLOWED_HOSTS = [host.strip() for host in ALLOWED_HOSTS_STR.split(',') if host.strip()]
 
-# WebSocket Port Configuration
-WEBSOCKET_PORT = os.getenv('WEBSOCKET_PORT', '9000')
-
 # Add Railway-specific domains if we're in production
 if os.getenv('ENVIRONMENT') == 'production' or os.getenv('RAILWAY_PUBLIC_DOMAIN'):
     # Add the specific Railway domain if it exists
