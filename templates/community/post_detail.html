@@ -34,7 +34,7 @@
                                     </h4>
                                     <div class="d-flex align-items-center">
                                         <small class="text-muted me-3">
-                                            by {{ post.author.username if not post.is_anonymous else 'Anonymous' }}
+                                            by {% if post.is_anonymous %}Anonymous{% else %}{{ post.author.username }}{% endif %}
                                         </small>
                                         <small class="text-muted me-3">
                                             in <a href="{% url 'space_detail' post.space.id %}" class="text-decoration-none">
@@ -173,7 +173,7 @@
                                     <div class="d-flex justify-content-between align-items-start mb-2">
                                         <div>
                                             <small class="fw-bold">
-                                                {{ reply.author.username if not reply.is_anonymous else 'Anonymous' }}
+                                                {% if reply.is_anonymous %}Anonymous{% else %}{{ reply.author.username }}{% endif %}
                                             </small>
                                             <small class="text-muted ms-2">{{ reply.created_at|timesince }} ago</small>
                                         </div>
