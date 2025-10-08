@@ -41,6 +41,8 @@ urlpatterns = [
     # App-specific URLs
     path("journal/", include("journaling.urls")),
     path("ai/", include("ai_companion.urls")),
+    path("api/chat/", include("chat.urls")),
+    path("chat/", include("chat.template_urls")),
     path("forum/", include("community.urls")),
     
     # Authentication URLs (for template-based views)
@@ -52,12 +54,12 @@ urlpatterns = [
     path("caregiver/", views.caregiver_dashboard, name="caregiver_dashboard"),
     path("clinician/", views.clinician_dashboard, name="clinician_dashboard"),
     path("clinician/add-patient/", views.add_patient, name="clinician_add_patient"),
-    path("clinician/approve/<uuid:request_id>/", views.clinician_approve_patient, name="clinician_approve_patient_by_request"),
-    path("clinician/reject/<uuid:request_id>/", views.clinician_reject_patient, name="clinician_reject_patient_by_request"),
     path("admin-dashboard/", views.admin_dashboard, name="admin_dashboard"),
 
     # Caregiver: Add Patient flow
     path("caregiver/add-patient/", views.caregiver_add_patient, name="caregiver_add_patient"),
+    path("caregiver/approve/<uuid:request_id>/", views.caregiver_approve_patient, name="caregiver_approve_patient"),
+    path("caregiver/decline/<uuid:request_id>/", views.caregiver_decline_patient, name="caregiver_decline_patient"),
     path("caregiver/request/<uuid:patient_id>/", views.caregiver_request_patient, name="caregiver_request_patient"),
     path("caregiver/remove/<uuid:link_id>/", views.caregiver_remove_patient, name="caregiver_remove_patient"),
 

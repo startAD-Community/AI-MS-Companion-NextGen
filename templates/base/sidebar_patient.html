@@ -13,6 +13,11 @@
                     <i class="fas fa-robot"></i>
                     <span>Chat with AI</span>
                 </a>
+                <a href="{% url 'chat_list' %}" class="sidebar-item">
+                    <i class="fas fa-comments"></i>
+                    <span>Messages</span>
+                    <span class="badge bg-danger ms-auto" id="unreadCount">0</span>
+                </a>
                 <a href="{% url 'journaling:symptoms' %}" class="sidebar-item">
                     <i class="fas fa-heartbeat"></i>
                     <span>Symptom Tracker</span>
