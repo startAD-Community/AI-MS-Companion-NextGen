@@ -85,6 +85,7 @@ if os.getenv('ENVIRONMENT') == 'production':
 
 # Application definition
 INSTALLED_APPS = [
+    'daphne',  # Must be first for ASGI support
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -97,12 +98,14 @@ INSTALLED_APPS = [
     'rest_framework.authtoken',
     'corsheaders',
     'django_extensions',
+    'channels',
     
     # Local apps
     'authentication',
     'journaling',
     'ai_companion',
     'data_security',
+    'chat',
 ]
 
 MIDDLEWARE = [
@@ -459,3 +462,13 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = TIME_ZONE
+
+# Django Channels Configuration
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels.layers.InMemoryChannelLayer',
+    },
+}
+
+# ASGI Application
+ASGI_APPLICATION = 'ms_companion.asgi.application'

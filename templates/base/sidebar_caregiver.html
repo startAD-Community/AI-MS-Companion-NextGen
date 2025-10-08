@@ -17,9 +17,10 @@
                     <i class="fas fa-calendar"></i>
                     <span>Schedule Care</span>
                 </a>
-                <a href="#" class="sidebar-item">
+                <a href="{% url 'chat_list' %}" class="sidebar-item">
                     <i class="fas fa-comments"></i>
-                    <span>Message Patient</span>
+                    <span>Messages</span>
+                    <span class="badge bg-danger ms-auto" id="unreadCount">0</span>
                 </a>
             </div>
         </div>

@@ -28,6 +28,11 @@ python-dotenv==1.1.1
 celery==5.3.4
 redis==5.0.1
 
+# WebSocket and Real-time Communication
+channels==4.0.0
+channels-redis==4.1.0
+daphne==4.0.0
+
 # Development and Testing
 pytest==7.4.3
 pytest-django==4.7.0
