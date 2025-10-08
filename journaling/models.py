@@ -563,3 +563,301 @@ class SymptomEntry(models.Model):
             except (json.JSONDecodeError, TypeError, ValueError):
                 pass
         return None
+
+
+class Medication(models.Model):
+    """
+    Medication prescriptions and schedules for MS patients.
+    Tracks medication details, dosing schedules, and prescription information.
+    """
+    
+    class Frequency(models.TextChoices):
+        DAILY = 'daily', 'Daily'
+        TWICE_DAILY = 'twice_daily', 'Twice Daily'
+        THREE_TIMES_DAILY = 'three_times_daily', 'Three Times Daily'
+        FOUR_TIMES_DAILY = 'four_times_daily', 'Four Times Daily'
+        WEEKLY = 'weekly', 'Weekly'
+        TWICE_WEEKLY = 'twice_weekly', 'Twice Weekly'
+        MONTHLY = 'monthly', 'Monthly'
+        AS_NEEDED = 'as_needed', 'As Needed'
+    
+    class Form(models.TextChoices):
+        TABLET = 'tablet', 'Tablet'
+        CAPSULE = 'capsule', 'Capsule'
+        INJECTION = 'injection', 'Injection'
+        LIQUID = 'liquid', 'Liquid'
+        CREAM = 'cream', 'Cream'
+        PATCH = 'patch', 'Patch'
+        INHALER = 'inhaler', 'Inhaler'
+        DROPS = 'drops', 'Drops'
+        OTHER = 'other', 'Other'
+    
+    # Primary key
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        'authentication.User',
+        on_delete=models.CASCADE,
+        related_name='medications'
+    )
+    
+    # Medication details
+    name = EncryptedCharField(max_length=200, help_text="Medication name")
+    dosage = models.CharField(max_length=100, help_text="Dosage amount (e.g., 30mg, 0.5ml)")
+    form = models.CharField(
+        max_length=20,
+        choices=Form.choices,
+        default=Form.TABLET
+    )
+    
+    # Dosing schedule
+    frequency = models.CharField(
+        max_length=30,
+        choices=Frequency.choices,
+        default=Frequency.DAILY
+    )
+    times = models.JSONField(
+        default=list,
+        help_text="Times to take medication (e.g., ['08:00', '20:00'])"
+    )
+    days_of_week = models.JSONField(
+        blank=True,
+        null=True,
+        help_text="Days of week (0=Monday, 6=Sunday) for weekly medications"
+    )
+    
+    # Prescription details
+    instructions = EncryptedTextField(
+        blank=True,
+        help_text="Special instructions (e.g., 'Take with food')"
+    )
+    prescriber_name = EncryptedCharField(
+        max_length=200,
+        blank=True,
+        help_text="Doctor or prescriber name"
+    )
+    prescription_date = models.DateField(
+        blank=True,
+        null=True,
+        help_text="Date medication was prescribed"
+    )
+    
+    # Schedule dates
+    start_date = models.DateField(help_text="When to start taking this medication")
+    end_date = models.DateField(
+        blank=True,
+        null=True,
+        help_text="When to stop taking this medication (if applicable)"
+    )
+    
+    # Status
+    is_active = models.BooleanField(default=True)
+    
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        db_table = 'medication'
+        verbose_name = 'Medication'
+        verbose_name_plural = 'Medications'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['user', 'is_active']),
+            models.Index(fields=['start_date', 'end_date']),
+        ]
+    
+    def __str__(self):
+        return f"{self.name} - {self.dosage} ({self.get_frequency_display()})"
+    
+    @property
+    def is_current(self):
+        """Check if medication is currently active and within date range."""
+        if not self.is_active:
+            return False
+        
+        today = timezone.now().date()
+        if self.start_date and today < self.start_date:
+            return False
+        if self.end_date and today > self.end_date:
+            return False
+        
+        return True
+    
+    @property
+    def next_dose_time(self):
+        """Calculate next scheduled dose time."""
+        if not self.is_current:
+            return None
+        
+        # This would need more complex logic based on frequency and times
+        # For now, return a simple implementation
+        return timezone.now()
+    
+    def get_today_scheduled_times(self):
+        """Get all scheduled dose times for today."""
+        if not self.is_current:
+            return []
+        
+        today = timezone.now().date()
+        scheduled_times = []
+        
+        # Check if today is a valid day for this medication
+        if self.frequency in ['daily', 'twice_daily', 'three_times_daily', 'four_times_daily']:
+            # Daily medications - use the times array
+            for time_str in self.times:
+                try:
+                    hour, minute = map(int, time_str.split(':'))
+                    scheduled_time = timezone.datetime.combine(today, timezone.time(hour, minute))
+                    scheduled_times.append(scheduled_time)
+                except (ValueError, AttributeError):
+                    continue
+        elif self.frequency in ['weekly', 'twice_weekly'] and self.days_of_week:
+            # Weekly medications - check if today is a scheduled day
+            today_weekday = today.weekday()  # Monday = 0, Sunday = 6
+            if today_weekday in self.days_of_week:
+                for time_str in self.times:
+                    try:
+                        hour, minute = map(int, time_str.split(':'))
+                        scheduled_time = timezone.datetime.combine(today, timezone.time(hour, minute))
+                        scheduled_times.append(scheduled_time)
+                    except (ValueError, AttributeError):
+                        continue
+        
+        return sorted(scheduled_times)
+    
+    def get_today_dose_status(self):
+        """Get today's dose status for this medication."""
+        today = timezone.now().date()
+        scheduled_times = self.get_today_scheduled_times()
+        
+        # Get today's logs for this medication
+        today_logs = MedicationLog.objects.filter(
+            medication=self,
+            actual_time__date=today,
+            log_type__in=['dose_taken', 'dose_missed']
+        ).order_by('actual_time')
+        
+        # Count doses taken and missed
+        doses_taken = today_logs.filter(log_type='dose_taken').count()
+        doses_missed = today_logs.filter(log_type='dose_missed').count()
+        
+        return {
+            'scheduled_count': len(scheduled_times),
+            'taken_count': doses_taken,
+            'missed_count': doses_missed,
+            'remaining_count': len(scheduled_times) - doses_taken - doses_missed,
+            'scheduled_times': scheduled_times,
+            'logs': today_logs
+        }
+    
+    def is_dose_time_valid(self, dose_time, margin_minutes=15):
+        """Check if a dose time is within the scheduled time margin."""
+        scheduled_times = self.get_today_scheduled_times()
+        dose_datetime = dose_time
+        
+        for scheduled_time in scheduled_times:
+            time_diff = abs((dose_datetime - scheduled_time).total_seconds())
+            if time_diff <= margin_minutes * 60:  # Convert minutes to seconds
+                return True, scheduled_time
+        
+        return False, None
+
+
+class MedicationLog(models.Model):
+    """
+    Logs for medication doses taken, missed, and side effects.
+    Combines dose tracking and side effect reporting in one table.
+    """
+    
+    class LogType(models.TextChoices):
+        DOSE_TAKEN = 'dose_taken', 'Dose Taken'
+        DOSE_MISSED = 'dose_missed', 'Dose Missed'
+        SIDE_EFFECT = 'side_effect', 'Side Effect'
+        EFFECTIVENESS = 'effectiveness', 'Effectiveness Rating'
+    
+    # Primary key
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    medication = models.ForeignKey(
+        Medication,
+        on_delete=models.CASCADE,
+        related_name='logs'
+    )
+    user = models.ForeignKey(
+        'authentication.User',
+        on_delete=models.CASCADE,
+        related_name='medication_logs'
+    )
+    
+    # Log details
+    log_type = models.CharField(
+        max_length=20,
+        choices=LogType.choices
+    )
+    
+    # Timing
+    scheduled_time = models.DateTimeField(
+        blank=True,
+        null=True,
+        help_text="When the dose was supposed to be taken"
+    )
+    actual_time = models.DateTimeField(
+        default=timezone.now,
+        help_text="When the dose was actually taken or logged"
+    )
+    
+    # Notes and details
+    notes = EncryptedTextField(
+        blank=True,
+        help_text="Additional notes about this log entry"
+    )
+    
+    # Side effect details (only for side_effect log type)
+    side_effect_description = EncryptedTextField(
+        blank=True,
+        help_text="Description of the side effect"
+    )
+    side_effect_severity = models.PositiveIntegerField(
+        blank=True,
+        null=True,
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+        help_text="Severity of side effect (1-10)"
+    )
+    side_effect_duration = models.CharField(
+        max_length=100,
+        blank=True,
+        help_text="Duration of side effect (e.g., '2 hours', '1 day')"
+    )
+    
+    # Effectiveness rating (only for effectiveness log type)
+    effectiveness_rating = models.PositiveIntegerField(
+        blank=True,
+        null=True,
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+        help_text="How effective the medication is (1-10)"
+    )
+    
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        db_table = 'medication_log'
+        verbose_name = 'Medication Log'
+        verbose_name_plural = 'Medication Logs'
+        ordering = ['-actual_time']
+        indexes = [
+            models.Index(fields=['medication', 'log_type']),
+            models.Index(fields=['user', 'actual_time']),
+            models.Index(fields=['log_type', 'actual_time']),
+        ]
+    
+    def __str__(self):
+        return f"{self.medication.name} - {self.get_log_type_display()} - {self.actual_time.strftime('%Y-%m-%d %H:%M')}"
+    
+    @property
+    def is_late(self):
+        """Check if dose was taken late (more than 1 hour after scheduled time)."""
+        if not self.scheduled_time or self.log_type != self.LogType.DOSE_TAKEN:
+            return False
+        
+        time_diff = self.actual_time - self.scheduled_time
+        return time_diff.total_seconds() > 3600  # 1 hour in seconds

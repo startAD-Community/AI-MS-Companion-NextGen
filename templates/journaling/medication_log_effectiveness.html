@@ -1,0 +1,305 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Rate Effectiveness - {{ medication.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .log-container {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        padding: 30px;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .medication-info {
+        background: #d1ecf1;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 30px;
+        border-left: 4px solid #17a2b8;
+    }
+    
+    .medication-name {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #0c5460;
+        margin-bottom: 5px;
+    }
+    
+    .medication-details {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+    
+    .rating-container {
+        text-align: center;
+        margin: 30px 0;
+    }
+    
+    .rating-stars {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .star {
+        font-size: 2.5rem;
+        color: #e9ecef;
+        cursor: pointer;
+        transition: all 0.2s;
+        user-select: none;
+    }
+    
+    .star:hover,
+    .star.active {
+        color: #ffc107;
+        transform: scale(1.1);
+    }
+    
+    .rating-display {
+        margin-top: 20px;
+    }
+    
+    .rating-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #17a2b8;
+        margin-bottom: 5px;
+    }
+    
+    .rating-text {
+        color: #6c757d;
+        font-size: 1.1rem;
+    }
+    
+    .rating-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 15px;
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 8px;
+    }
+    
+    .form-control {
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+        padding: 10px 12px;
+    }
+    
+    .form-control:focus {
+        border-color: #17a2b8;
+        box-shadow: 0 0 0 0.2rem rgba(23,162,184,.25);
+    }
+    
+    .time-display {
+        background: #e9ecef;
+        padding: 10px 15px;
+        border-radius: 6px;
+        font-family: monospace;
+        font-size: 1.1rem;
+        color: #495057;
+    }
+    
+    .info-icon {
+        color: #17a2b8;
+        font-size: 1.2rem;
+        margin-right: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-star me-2"></i>Rate Effectiveness</h2>
+                <a href="{% url 'journaling:medication_detail' medication.id %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Details
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="log-container">
+                <!-- Medication Info -->
+                <div class="medication-info">
+                    <div class="medication-name">
+                        <i class="fas fa-star info-icon"></i>{{ medication.name }}
+                    </div>
+                    <div class="medication-details">
+                        {{ medication.dosage }} • {{ medication.get_form_display }} • {{ medication.get_frequency_display }}
+                    </div>
+                </div>
+
+                <form method="post" id="effectivenessForm">
+                    {% csrf_token %}
+                    
+                    <!-- Current Time Display -->
+                    <div class="form-group">
+                        <label class="form-label">When are you rating this medication?</label>
+                        <div class="time-display" id="currentTime">
+                            Loading...
+                        </div>
+                        <small class="text-muted">This will be recorded as the time of your effectiveness rating</small>
+                    </div>
+
+                    <!-- Effectiveness Rating -->
+                    <div class="form-group">
+                        <label class="form-label">How effective is this medication for you? <span class="text-danger">*</span></label>
+                        <div class="rating-container">
+                            <div class="rating-stars" id="ratingStars">
+                                <span class="star" data-rating="1">★</span>
+                                <span class="star" data-rating="2">★</span>
+                                <span class="star" data-rating="3">★</span>
+                                <span class="star" data-rating="4">★</span>
+                                <span class="star" data-rating="5">★</span>
+                                <span class="star" data-rating="6">★</span>
+                                <span class="star" data-rating="7">★</span>
+                                <span class="star" data-rating="8">★</span>
+                                <span class="star" data-rating="9">★</span>
+                                <span class="star" data-rating="10">★</span>
+                            </div>
+                            <div class="rating-labels">
+                                <span>Not Effective (1)</span>
+                                <span>Very Effective (10)</span>
+                            </div>
+                            <div class="rating-display">
+                                <div class="rating-value" id="ratingValue">0</div>
+                                <div class="rating-text" id="ratingText">Click stars to rate</div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="rating" name="rating" value="" required>
+                    </div>
+
+                    <!-- Additional Notes -->
+                    <div class="form-group">
+                        <label for="notes" class="form-label">Additional Notes (Optional)</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="4" placeholder="Share more details about how this medication is working for you..."></textarea>
+                    </div>
+
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Tip:</strong> Consider factors like symptom relief, side effects, and overall quality of life when rating effectiveness.
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3">
+                        <a href="{% url 'journaling:medication_detail' medication.id %}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-info" id="submitBtn" disabled>
+                            <i class="fas fa-save me-1"></i>Save Rating
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Update current time display
+    function updateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+        document.getElementById('currentTime').textContent = timeString;
+    }
+    
+    // Update time immediately and then every second
+    updateTime();
+    setInterval(updateTime, 1000);
+    
+    // Handle star rating
+    const stars = document.querySelectorAll('.star');
+    const ratingInput = document.getElementById('rating');
+    const ratingValue = document.getElementById('ratingValue');
+    const ratingText = document.getElementById('ratingText');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    let currentRating = 0;
+    
+    stars.forEach((star, index) => {
+        star.addEventListener('click', function() {
+            currentRating = parseInt(this.dataset.rating);
+            updateRatingDisplay();
+            updateStars();
+            ratingInput.value = currentRating;
+            submitBtn.disabled = false;
+        });
+        
+        star.addEventListener('mouseenter', function() {
+            const hoverRating = parseInt(this.dataset.rating);
+            updateStars(hoverRating);
+        });
+    });
+    
+    document.getElementById('ratingStars').addEventListener('mouseleave', function() {
+        updateStars(currentRating);
+    });
+    
+    function updateStars(rating = currentRating) {
+        stars.forEach((star, index) => {
+            if (index < rating) {
+                star.classList.add('active');
+            } else {
+                star.classList.remove('active');
+            }
+        });
+    }
+    
+    function updateRatingDisplay() {
+        ratingValue.textContent = currentRating;
+        
+        let text = '';
+        if (currentRating === 0) {
+            text = 'Click stars to rate';
+        } else if (currentRating <= 2) {
+            text = 'Not effective at all';
+        } else if (currentRating <= 4) {
+            text = 'Slightly effective';
+        } else if (currentRating <= 6) {
+            text = 'Moderately effective';
+        } else if (currentRating <= 8) {
+            text = 'Very effective';
+        } else {
+            text = 'Extremely effective';
+        }
+        
+        ratingText.textContent = text;
+    }
+    
+    // Handle form submission
+    document.getElementById('effectivenessForm').addEventListener('submit', function(e) {
+        if (!currentRating) {
+            alert('Please rate the effectiveness of this medication.');
+            e.preventDefault();
+            return;
+        }
+    });
+});
+</script>
+{% endblock %}

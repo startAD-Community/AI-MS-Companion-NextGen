@@ -1,0 +1,10 @@
+warning: in the working copy of 'authentication/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'ms_companion/urls.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'ms_companion/views.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'templates/base/base.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'templates/base/sidebar_clinician.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'templates/roles/caregiver/dashboard.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'templates/roles/clinician/dashboard.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'templates/roles/patient/caregiver_requests.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'templates/roles/patient/dashboard.html', LF will be replaced by CRLF the next time Git touches it
+ms_companion/views.py

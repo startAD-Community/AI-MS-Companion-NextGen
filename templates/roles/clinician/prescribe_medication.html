@@ -1,0 +1,357 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Prescribe Medication{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        padding: 30px;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .form-section {
+        margin-bottom: 30px;
+    }
+    
+    .form-section h5 {
+        color: #2c3e50;
+        border-bottom: 2px solid #e9ecef;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 8px;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+        padding: 10px 12px;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+    }
+    
+    .times-input {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    
+    .times-input input {
+        flex: 1;
+    }
+    
+    .btn-remove-time {
+        color: #dc3545;
+        border: none;
+        background: none;
+        font-size: 1.2rem;
+        padding: 5px;
+    }
+    
+    .btn-add-time {
+        color: #007bff;
+        border: 1px dashed #007bff;
+        background: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+    }
+    
+    .btn-add-time:hover {
+        background: #007bff;
+        color: white;
+    }
+    
+    .days-of-week {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .day-checkbox {
+        display: none;
+    }
+    
+    .day-label {
+        padding: 8px 16px;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: #fff;
+    }
+    
+    .day-checkbox:checked + .day-label {
+        background: #007bff;
+        color: white;
+        border-color: #007bff;
+    }
+    
+    .required {
+        color: #dc3545;
+    }
+    
+    .patient-info {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+        border-left: 4px solid #007bff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-pills me-2"></i>Prescribe Medication</h2>
+                <a href="{% url 'clinician_dashboard' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="form-container">
+                <!-- Patient Information -->
+                <div class="patient-info">
+                    <h6 class="mb-2"><i class="fas fa-user me-2"></i>Prescribing to:</h6>
+                    <p class="mb-0">
+                        <strong>{{ patient.first_name|default:patient.username }}</strong>
+                        {% if patient.email %}
+                            <br><small class="text-muted">{{ patient.email }}</small>
+                        {% endif %}
+                    </p>
+                </div>
+
+                <form method="post" id="medicationForm">
+                    {% csrf_token %}
+                    
+                    <!-- Medication Details -->
+                    <div class="form-section">
+                        <h5><i class="fas fa-pills me-2"></i>Medication Details</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="name" class="form-label">Medication Name <span class="required">*</span></label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="dosage" class="form-label">Dosage <span class="required">*</span></label>
+                                <input type="text" class="form-control" id="dosage" name="dosage" placeholder="e.g., 30mg, 0.5ml" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="form" class="form-label">Form <span class="required">*</span></label>
+                                <select class="form-select" id="form" name="form" required>
+                                    {% for value, label in forms %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dosing Schedule -->
+                    <div class="form-section">
+                        <h5><i class="fas fa-clock me-2"></i>Dosing Schedule</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="frequency" class="form-label">Frequency <span class="required">*</span></label>
+                                <select class="form-select" id="frequency" name="frequency" required>
+                                    {% for value, label in frequencies %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <label class="form-label">Times to Take Medication</label>
+                            <div id="timesContainer">
+                                <div class="times-input">
+                                    <input type="time" class="form-control" name="times[]" value="08:00">
+                                    <button type="button" class="btn-remove-time" onclick="removeTimeInput(this)" style="display: none;">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-add-time" onclick="addTimeInput()">
+                                <i class="fas fa-plus me-1"></i>Add Another Time
+                            </button>
+                        </div>
+
+                        <div class="mt-3" id="daysOfWeekSection" style="display: none;">
+                            <label class="form-label">Days of Week</label>
+                            <div class="days-of-week">
+                                <input type="checkbox" class="day-checkbox" id="day0" name="days_of_week[]" value="0">
+                                <label for="day0" class="day-label">Monday</label>
+                                
+                                <input type="checkbox" class="day-checkbox" id="day1" name="days_of_week[]" value="1">
+                                <label for="day1" class="day-label">Tuesday</label>
+                                
+                                <input type="checkbox" class="day-checkbox" id="day2" name="days_of_week[]" value="2">
+                                <label for="day2" class="day-label">Wednesday</label>
+                                
+                                <input type="checkbox" class="day-checkbox" id="day3" name="days_of_week[]" value="3">
+                                <label for="day3" class="day-label">Thursday</label>
+                                
+                                <input type="checkbox" class="day-checkbox" id="day4" name="days_of_week[]" value="4">
+                                <label for="day4" class="day-label">Friday</label>
+                                
+                                <input type="checkbox" class="day-checkbox" id="day5" name="days_of_week[]" value="5">
+                                <label for="day5" class="day-label">Saturday</label>
+                                
+                                <input type="checkbox" class="day-checkbox" id="day6" name="days_of_week[]" value="6">
+                                <label for="day6" class="day-label">Sunday</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Prescription Info -->
+                    <div class="form-section">
+                        <h5><i class="fas fa-user-md me-2"></i>Prescription Information</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="prescriber_name" class="form-label">Doctor/Prescriber Name</label>
+                                <input type="text" class="form-control" id="prescriber_name" name="prescriber_name" value="Dr. {{ user.first_name }} {{ user.last_name }}" readonly>
+                                <small class="form-text text-muted">This will be automatically filled with your name</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="prescription_date" class="form-label">Prescription Date</label>
+                                <input type="date" class="form-control" id="prescription_date" name="prescription_date">
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <label for="instructions" class="form-label">Special Instructions</label>
+                                <textarea class="form-control" id="instructions" name="instructions" rows="3" placeholder="e.g., Take with food, Avoid alcohol, etc."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Schedule Dates -->
+                    <div class="form-section">
+                        <h5><i class="fas fa-calendar me-2"></i>Schedule Dates</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="start_date" class="form-label">Start Date <span class="required">*</span></label>
+                                <input type="date" class="form-control" id="start_date" name="start_date" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="end_date" class="form-label">End Date (Optional)</label>
+                                <input type="date" class="form-control" id="end_date" name="end_date">
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="is_active" name="is_active" checked>
+                                    <label class="form-check-label" for="is_active">
+                                        Active (patient can start tracking this medication immediately)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3">
+                        <a href="{% url 'clinician_dashboard' %}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-pills me-1"></i>Prescribe Medication
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set today's date as default start date and prescription date
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('start_date').value = today;
+    document.getElementById('prescription_date').value = today;
+    
+    // Handle frequency change
+    document.getElementById('frequency').addEventListener('change', function() {
+        const daysSection = document.getElementById('daysOfWeekSection');
+        if (this.value.includes('weekly')) {
+            daysSection.style.display = 'block';
+        } else {
+            daysSection.style.display = 'none';
+        }
+    });
+});
+
+function addTimeInput() {
+    const container = document.getElementById('timesContainer');
+    const timeInput = document.createElement('div');
+    timeInput.className = 'times-input';
+    timeInput.innerHTML = `
+        <input type="time" class="form-control" name="times[]" value="08:00">
+        <button type="button" class="btn-remove-time" onclick="removeTimeInput(this)">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    container.appendChild(timeInput);
+    
+    // Show remove buttons if more than one time input
+    updateRemoveButtons();
+}
+
+function removeTimeInput(button) {
+    button.parentElement.remove();
+    updateRemoveButtons();
+}
+
+function updateRemoveButtons() {
+    const timeInputs = document.querySelectorAll('.times-input');
+    timeInputs.forEach((input, index) => {
+        const removeBtn = input.querySelector('.btn-remove-time');
+        if (timeInputs.length > 1) {
+            removeBtn.style.display = 'block';
+        } else {
+            removeBtn.style.display = 'none';
+        }
+    });
+}
+
+// Handle form submission
+document.getElementById('medicationForm').addEventListener('submit', function(e) {
+    // Collect times
+    const times = Array.from(document.querySelectorAll('input[name="times[]"]')).map(input => input.value);
+    const timesInput = document.createElement('input');
+    timesInput.type = 'hidden';
+    timesInput.name = 'times';
+    timesInput.value = JSON.stringify(times);
+    this.appendChild(timesInput);
+    
+    // Collect days of week
+    const days = Array.from(document.querySelectorAll('input[name="days_of_week[]"]:checked')).map(input => parseInt(input.value));
+    const daysInput = document.createElement('input');
+    daysInput.type = 'hidden';
+    daysInput.name = 'days_of_week';
+    daysInput.value = JSON.stringify(days);
+    this.appendChild(daysInput);
+});
+</script>
+{% endblock %}

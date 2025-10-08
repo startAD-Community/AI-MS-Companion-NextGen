@@ -1,0 +1,305 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{{ medication.name }} - Details{% endblock %}
+
+{% block extra_css %}
+<style>
+    .medication-header {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        color: white;
+        border-radius: 12px;
+        padding: 30px;
+        margin-bottom: 30px;
+    }
+    
+    .medication-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .medication-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin-bottom: 20px;
+    }
+    
+    .medication-stats {
+        display: flex;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+    
+    .stat-item {
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        display: block;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.8;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+    }
+    
+    .log-entry {
+        background: #fff;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        border-left: 4px solid #28a745;
+    }
+    
+    .log-entry.dose_missed {
+        border-left-color: #dc3545;
+    }
+    
+    .log-entry.side_effect {
+        border-left-color: #ffc107;
+    }
+    
+    .log-entry.effectiveness {
+        border-left-color: #17a2b8;
+    }
+    
+    .log-header {
+        display: flex;
+        justify-content: between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    
+    .log-type {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    
+    .log-time {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+    
+    .log-content {
+        color: #495057;
+    }
+    
+    .badge {
+        font-size: 0.8rem;
+        padding: 4px 8px;
+    }
+    
+    .filter-buttons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+    
+    .filter-btn {
+        padding: 6px 12px;
+        border: 1px solid #dee2e6;
+        background: #fff;
+        color: #495057;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+    
+    .filter-btn:hover, .filter-btn.active {
+        background: #007bff;
+        color: white;
+        border-color: #007bff;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #6c757d;
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        color: #dee2e6;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Medication Header -->
+    <div class="medication-header">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h1 class="medication-title">{{ medication.name }}</h1>
+                <div class="medication-subtitle">
+                    {{ medication.dosage }} • {{ medication.get_form_display }} • {{ medication.get_frequency_display }}
+                </div>
+                {% if medication.instructions %}
+                <div class="medication-subtitle">
+                    <i class="fas fa-info-circle me-1"></i>{{ medication.instructions }}
+                </div>
+                {% endif %}
+            </div>
+            <div>
+                <a href="{% url 'journaling:medication_edit' medication.id %}" class="btn btn-light">
+                    <i class="fas fa-edit me-1"></i>Edit
+                </a>
+            </div>
+        </div>
+        
+        <div class="medication-stats">
+            <div class="stat-item">
+                <span class="stat-number">{{ total_logs }}</span>
+                <span class="stat-label">Total Logs</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ doses_taken }}</span>
+                <span class="stat-label">Doses Taken</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ doses_missed }}</span>
+                <span class="stat-label">Doses Missed</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ side_effects }}</span>
+                <span class="stat-label">Side Effects</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ adherence_rate }}%</span>
+                <span class="stat-label">Adherence Rate</span>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <a href="{% url 'journaling:medication_log_dose' medication.id %}" class="btn btn-success">
+                <i class="fas fa-check me-1"></i>Log Dose
+            </a>
+            <a href="{% url 'journaling:medication_log_side_effect' medication.id %}" class="btn btn-warning">
+                <i class="fas fa-exclamation-triangle me-1"></i>Log Side Effect
+            </a>
+            <a href="{% url 'journaling:medication_log_effectiveness' medication.id %}" class="btn btn-info">
+                <i class="fas fa-star me-1"></i>Rate Effectiveness
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3>Activity Log</h3>
+                <a href="{% url 'journaling:medication_dashboard' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Medications
+                </a>
+            </div>
+            
+            <!-- Filter Buttons -->
+            <div class="filter-buttons">
+                <a href="?log_type=" class="filter-btn {% if not log_type_filter %}active{% endif %}">All</a>
+                <a href="?log_type=dose_taken" class="filter-btn {% if log_type_filter == 'dose_taken' %}active{% endif %}">Doses Taken</a>
+                <a href="?log_type=dose_missed" class="filter-btn {% if log_type_filter == 'dose_missed' %}active{% endif %}">Doses Missed</a>
+                <a href="?log_type=side_effect" class="filter-btn {% if log_type_filter == 'side_effect' %}active{% endif %}">Side Effects</a>
+                <a href="?log_type=effectiveness" class="filter-btn {% if log_type_filter == 'effectiveness' %}active{% endif %}">Effectiveness</a>
+            </div>
+            
+            <!-- Log Entries -->
+            {% if page_obj %}
+                {% for log in page_obj %}
+                <div class="log-entry {{ log.log_type }}">
+                    <div class="log-header">
+                        <div>
+                            <span class="log-type">{{ log.get_log_type_display }}</span>
+                            {% if log.is_late %}
+                            <span class="badge bg-warning ms-2">Late</span>
+                            {% endif %}
+                        </div>
+                        <div class="log-time">{{ log.actual_time|date:"M d, Y H:i" }}</div>
+                    </div>
+                    
+                    <div class="log-content">
+                        {% if log.notes %}
+                        <p class="mb-2">{{ log.notes }}</p>
+                        {% endif %}
+                        
+                        {% if log.side_effect_description %}
+                        <div class="mb-2">
+                            <strong>Side Effect:</strong> {{ log.side_effect_description }}
+                            {% if log.side_effect_severity %}
+                            <span class="badge bg-warning ms-2">Severity: {{ log.side_effect_severity }}/10</span>
+                            {% endif %}
+                            {% if log.side_effect_duration %}
+                            <span class="badge bg-info ms-2">Duration: {{ log.side_effect_duration }}</span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        
+                        {% if log.effectiveness_rating %}
+                        <div class="mb-2">
+                            <strong>Effectiveness Rating:</strong> 
+                            <span class="badge bg-info">{{ log.effectiveness_rating }}/10</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+                
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                <nav aria-label="Log pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if log_type_filter %}&log_type={{ log_type_filter }}{% endif %}">First</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if log_type_filter %}&log_type={{ log_type_filter }}{% endif %}">Previous</a>
+                        </li>
+                        {% endif %}
+                        
+                        <li class="page-item active">
+                            <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                        </li>
+                        
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if log_type_filter %}&log_type={{ log_type_filter }}{% endif %}">Next</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if log_type_filter %}&log_type={{ log_type_filter }}{% endif %}">Last</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h4>No Activity Yet</h4>
+                    <p>Start logging your medication activity to track your health journey.</p>
+                    <div class="mt-3">
+                        <a href="{% url 'journaling:medication_log_dose' medication.id %}" class="btn btn-success me-2">
+                            <i class="fas fa-check me-1"></i>Log First Dose
+                        </a>
+                        <a href="{% url 'journaling:medication_log_side_effect' medication.id %}" class="btn btn-warning">
+                            <i class="fas fa-exclamation-triangle me-1"></i>Log Side Effect
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

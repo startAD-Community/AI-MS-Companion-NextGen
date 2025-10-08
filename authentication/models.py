@@ -219,7 +219,7 @@ class Consent(models.Model):
     @property
     def is_active(self):
         """Check if consent is currently active."""
-        if self.status != ConsentStatus.GRANTED:
+        if self.status != self.ConsentStatus.GRANTED:
             return False
         if self.expires_at and timezone.now() > self.expires_at:
             return False
@@ -272,6 +272,8 @@ class CaregiverLink(models.Model):
     # Timestamps
     created_at = models.DateTimeField(auto_now_add=True)
     approved_at = models.DateTimeField(blank=True, null=True)
+    caregiver_approved_at = models.DateTimeField(blank=True, null=True)
+    patient_confirmed_at = models.DateTimeField(blank=True, null=True)
     revoked_at = models.DateTimeField(blank=True, null=True)
     expires_at = models.DateTimeField(blank=True, null=True)
     
@@ -296,7 +298,89 @@ class CaregiverLink(models.Model):
     @property
     def is_active(self):
         """Check if the caregiver link is currently active."""
-        if self.status != LinkStatus.ACTIVE:
+        if self.status != self.LinkStatus.ACTIVE:
+            return False
+        if self.expires_at and timezone.now() > self.expires_at:
+            return False
+        return True
+
+
+class ClinicianLink(models.Model):
+    """
+    Links patients with their healthcare providers for data sharing.
+    Implements consent-based access control for clinical relationships.
+    """
+    
+    class LinkStatus(models.TextChoices):
+        PENDING = 'pending', 'Pending Approval'
+        ACTIVE = 'active', 'Active'
+        REVOKED = 'revoked', 'Revoked'
+        EXPIRED = 'expired', 'Expired'
+    
+    # Primary key
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    
+    # Patient and clinician
+    patient = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='clinician_links_as_patient'
+    )
+    clinician = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='clinician_links_as_clinician'
+    )
+    
+    # Link details
+    status = models.CharField(
+        max_length=20,
+        choices=LinkStatus.choices,
+        default=LinkStatus.PENDING
+    )
+    relationship = models.CharField(
+        max_length=50,
+        default='doctor',
+        help_text="Clinical relationship (e.g., doctor, neurologist, specialist)"
+    )
+    
+    # Access permissions
+    can_view_journals = models.BooleanField(default=True)
+    can_view_ai_chats = models.BooleanField(default=False)
+    can_receive_notifications = models.BooleanField(default=True)
+    can_prescribe_medications = models.BooleanField(default=True)
+    can_view_medical_history = models.BooleanField(default=True)
+    
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True)
+    approved_at = models.DateTimeField(blank=True, null=True)
+    clinician_approved_at = models.DateTimeField(blank=True, null=True)
+    patient_confirmed_at = models.DateTimeField(blank=True, null=True)
+    revoked_at = models.DateTimeField(blank=True, null=True)
+    expires_at = models.DateTimeField(blank=True, null=True)
+    
+    # Audit fields
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='created_clinician_links'
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        db_table = 'clinician_link'
+        verbose_name = 'Clinician Link'
+        verbose_name_plural = 'Clinician Links'
+        unique_together = ['patient', 'clinician']
+    
+    def __str__(self):
+        return f"{self.clinician.email} -> {self.patient.email} ({self.get_status_display()})"
+    
+    @property
+    def is_active(self):
+        """Check if the clinician link is currently active."""
+        if self.status != self.LinkStatus.ACTIVE:
             return False
         if self.expires_at and timezone.now() > self.expires_at:
             return False
