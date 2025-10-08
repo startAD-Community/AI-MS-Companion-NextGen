@@ -137,14 +137,14 @@
                                             </td>
                                             <td>
                                                 <div class="btn-group btn-group-sm">
-                                                    <a href="#" class="btn btn-outline-primary">
+                                                    <a href="{% url 'clinician_patient_overview' patient.id %}" class="btn btn-outline-primary" title="Patient Overview">
                                                         <i class="fas fa-eye"></i>
                                                     </a>
-                                                    <a href="#" class="btn btn-outline-success">
-                                                        <i class="fas fa-comment"></i>
+                                                    <a href="{% url 'clinician_prescribe_medication' patient.id %}" class="btn btn-outline-success" title="Prescribe Medication">
+                                                        <i class="fas fa-pills"></i>
                                                     </a>
-                                                    <a href="#" class="btn btn-outline-info">
-                                                        <i class="fas fa-chart-line"></i>
+                                                    <a href="{% url 'clinician_message_patient' patient.id %}" class="btn btn-outline-info" title="Message Patient">
+                                                        <i class="fas fa-comment"></i>
                                                     </a>
                                                 </div>
                                             </td>
