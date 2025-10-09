@@ -19,7 +19,7 @@ from django.views import View
 import json
 from datetime import datetime, timedelta
 
-from .models import User, CaregiverLink
+from .models import User, CaregiverLink, PatientPrivacySettings
 from .caregiver_models import CaregiverAlert, CareAppointment, AppointmentParticipant, PatientStatusSnapshot
 from journaling.models import JournalEntry, SymptomEntry, MedicationLog, Medication
 
@@ -532,28 +532,49 @@ def caregiver_patient_status(request, patient_id):
     end_date = timezone.now().date()
     start_date = end_date - timedelta(days=7)
     
-    # Get health data
+    # Get patient privacy settings
+    try:
+        privacy_settings = PatientPrivacySettings.objects.get(patient=patient)
+        effective_permissions = privacy_settings.get_effective_permissions('caregiver')
+    except PatientPrivacySettings.DoesNotExist:
+        # Default permissions if no privacy settings exist
+        effective_permissions = {
+            'can_view_journals': True,
+            'can_view_symptoms': True,
+            'can_view_medications': True,
+            'can_view_mood_energy': True,
+            'can_view_ai_chats': False,
+            'can_view_appointments': True,
+            'can_receive_alerts': True,
+        }
+    
+    # Get health data based on privacy settings
     journal_entries = []
     symptom_entries = []
     medication_logs = []
     
-    if link.can_view_journals:
+    if link.can_view_journals and effective_permissions.get('can_view_journals', True):
         journal_entries = JournalEntry.objects.filter(
             user=patient,
             created_at__date__gte=start_date
         ).order_by('-created_at')
-        
+    
+    if effective_permissions.get('can_view_symptoms', True):
         symptom_entries = SymptomEntry.objects.filter(
             user=patient,
             created_at__date__gte=start_date
         ).order_by('-created_at')
     
-    # Get medication data
-    medications = Medication.objects.filter(user=patient, is_active=True)
-    medication_logs = MedicationLog.objects.filter(
-        user=patient,
-        actual_time__date__gte=start_date
-    ).order_by('-actual_time')
+    # Get medication data based on privacy settings
+    medications = []
+    medication_logs = []
+    
+    if effective_permissions.get('can_view_medications', True):
+        medications = Medication.objects.filter(user=patient, is_active=True)
+        medication_logs = MedicationLog.objects.filter(
+            user=patient,
+            actual_time__date__gte=start_date
+        ).order_by('-actual_time')
     
     # Calculate medication adherence
     total_scheduled_doses = 0
@@ -597,20 +618,26 @@ def caregiver_patient_status(request, patient_id):
     for entry in journal_entries:
         if entry.mood_level:
             mood_trend.append({
-                'date': entry.created_at.date(),
+                'date': entry.created_at.date().isoformat(),
                 'value': int(entry.mood_level)
             })
         if entry.energy_level:
             energy_trend.append({
-                'date': entry.created_at.date(),
+                'date': entry.created_at.date().isoformat(),
                 'value': int(entry.energy_level)
             })
     
     for entry in symptom_entries:
         symptom_trend.append({
-            'date': entry.created_at.date(),
+            'date': entry.created_at.date().isoformat(),
             'value': entry.overall_severity
         })
+    
+    # Ensure trend data is properly formatted
+    import json
+    mood_trend_json = json.dumps(mood_trend)
+    energy_trend_json = json.dumps(energy_trend)
+    symptom_trend_json = json.dumps(symptom_trend)
     
     context = {
         'patient': patient,
@@ -624,6 +651,11 @@ def caregiver_patient_status(request, patient_id):
         'mood_trend': mood_trend,
         'energy_trend': energy_trend,
         'symptom_trend': symptom_trend,
+        'mood_trend_json': mood_trend_json,
+        'energy_trend_json': energy_trend_json,
+        'symptom_trend_json': symptom_trend_json,
+        'effective_permissions': effective_permissions,
+        'privacy_settings': privacy_settings if 'privacy_settings' in locals() else None,
         'date_range': {
             'start': start_date,
             'end': end_date

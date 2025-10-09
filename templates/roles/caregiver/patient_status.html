@@ -208,6 +208,15 @@
                     </button>
                 </div>
             </div>
+            
+            <!-- Privacy Notice -->
+            {% if privacy_settings and not effective_permissions.can_view_journals %}
+            <div class="alert alert-warning mt-3">
+                <i class="fas fa-shield-alt me-2"></i>
+                <strong>Limited Access:</strong> You have limited access to this patient's data. 
+                Journal entries and detailed health information are not available due to privacy settings.
+            </div>
+            {% endif %}
         </div>
     </div>
 
@@ -483,38 +492,45 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // Check if Chart.js is loaded
+    if (typeof Chart === 'undefined') {
+        console.error('Chart.js is not loaded');
+        return;
+    }
+
     // Mood & Energy Chart
-    const moodEnergyCtx = document.getElementById('moodEnergyChart').getContext('2d');
-    new Chart(moodEnergyCtx, {
-        type: 'line',
-        data: {
-            labels: [
-                {% for item in mood_trend %}
-                    '{{ item.date|date:"M d" }}'{% if not forloop.last %},{% endif %}
-                {% endfor %}
-            ],
-            datasets: [{
-                label: 'Mood',
-                data: [
-                    {% for item in mood_trend %}
-                        {{ item.value }}{% if not forloop.last %},{% endif %}
-                    {% endfor %}
-                ],
-                borderColor: '#8B5CF6',
-                backgroundColor: 'rgba(139, 92, 246, 0.1)',
-                tension: 0.4
-            }, {
-                label: 'Energy',
-                data: [
-                    {% for item in energy_trend %}
-                        {{ item.value }}{% if not forloop.last %},{% endif %}
-                    {% endfor %}
-                ],
-                borderColor: '#F97316',
-                backgroundColor: 'rgba(249, 115, 22, 0.1)',
-                tension: 0.4
-            }]
-        },
+    const moodEnergyCtx = document.getElementById('moodEnergyChart');
+    if (moodEnergyCtx) {
+        const moodData = {{ mood_trend_json|safe }};
+        const energyData = {{ energy_trend_json|safe }};
+        
+        if (moodData.length > 0 || energyData.length > 0) {
+            const labels = [...new Set([...moodData.map(item => item.date), ...energyData.map(item => item.date)])].sort();
+            
+            new Chart(moodEnergyCtx.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Mood',
+                    data: labels.map(date => {
+                        const item = moodData.find(d => d.date === date);
+                        return item ? item.value : null;
+                    }),
+                    borderColor: '#8B5CF6',
+                    backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                    tension: 0.4
+                }, {
+                    label: 'Energy',
+                    data: labels.map(date => {
+                        const item = energyData.find(d => d.date === date);
+                        return item ? item.value : null;
+                    }),
+                    borderColor: '#F97316',
+                    backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                    tension: 0.4
+                }]
+            },
         options: {
             responsive: true,
             maintainAspectRatio: false,
@@ -533,30 +549,30 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }
         }
-    });
+        });
+        } else {
+            moodEnergyCtx.parentElement.innerHTML = '<div class="text-center py-4"><i class="fas fa-chart-line fa-2x text-muted mb-2"></i><p class="text-muted">No mood/energy data available</p></div>';
+        }
+    }
 
     // Symptom Chart
-    const symptomCtx = document.getElementById('symptomChart').getContext('2d');
-    new Chart(symptomCtx, {
-        type: 'bar',
-        data: {
-            labels: [
-                {% for item in symptom_trend %}
-                    '{{ item.date|date:"M d" }}'{% if not forloop.last %},{% endif %}
-                {% endfor %}
-            ],
-            datasets: [{
-                label: 'Symptom Severity',
-                data: [
-                    {% for item in symptom_trend %}
-                        {{ item.value }}{% if not forloop.last %},{% endif %}
-                    {% endfor %}
-                ],
-                backgroundColor: 'rgba(220, 38, 38, 0.8)',
-                borderColor: '#DC2626',
-                borderWidth: 1
-            }]
-        },
+    const symptomCtx = document.getElementById('symptomChart');
+    if (symptomCtx) {
+        const symptomData = {{ symptom_trend_json|safe }};
+        
+        if (symptomData.length > 0) {
+            new Chart(symptomCtx.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: symptomData.map(item => item.date),
+                datasets: [{
+                    label: 'Symptom Severity',
+                    data: symptomData.map(item => item.value),
+                    backgroundColor: 'rgba(220, 38, 38, 0.8)',
+                    borderColor: '#DC2626',
+                    borderWidth: 1
+                }]
+            },
         options: {
             responsive: true,
             maintainAspectRatio: false,
@@ -575,7 +591,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }
         }
-    });
+        });
+        } else {
+            symptomCtx.parentElement.innerHTML = '<div class="text-center py-4"><i class="fas fa-chart-bar fa-2x text-muted mb-2"></i><p class="text-muted">No symptom data available</p></div>';
+        }
+    }
 });
 
 function refreshStatus() {

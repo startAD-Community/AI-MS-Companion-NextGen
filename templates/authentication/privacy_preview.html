@@ -1,0 +1,370 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Privacy Preview - MS Companion{% endblock %}
+
+{% block extra_css %}
+<style>
+.preview-card {
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    background: white;
+}
+
+.preview-card.visible {
+    border-left: 4px solid #10B981;
+}
+
+.preview-card.hidden {
+    border-left: 4px solid #DC2626;
+    background-color: #FEF2F2;
+}
+
+.permission-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    margin-left: 0.5rem;
+}
+
+.permission-badge.visible {
+    background-color: #D1FAE5;
+    color: #065F46;
+}
+
+.permission-badge.hidden {
+    background-color: #FEE2E2;
+    color: #991B1B;
+}
+
+.sample-data {
+    background: #F9FAFB;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.data-item {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.data-item:last-child {
+    border-bottom: none;
+}
+
+.role-section {
+    background: #F0F9FF;
+    border: 1px solid #0EA5E9;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.role-section h5 {
+    color: #0C4A6E;
+    margin-bottom: 1rem;
+}
+
+.permission-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.permission-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem;
+    background: white;
+    border-radius: 6px;
+    border: 1px solid #E5E7EB;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h2 class="mb-2">
+                        <i class="fas fa-eye me-2 text-primary"></i>
+                        Privacy Preview
+                    </h2>
+                    <p class="text-muted mb-0">See exactly what data caregivers and clinicians can access</p>
+                </div>
+                <a href="{% url 'privacy_settings' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-edit me-2"></i>Edit Settings
+                </a>
+            </div>
+
+            <!-- Current Privacy Level -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-shield-alt me-2"></i>Current Privacy Level
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <span class="badge bg-{% if privacy_settings.privacy_level == 'restricted' %}danger{% elif privacy_settings.privacy_level == 'limited' %}warning{% elif privacy_settings.privacy_level == 'moderate' %}success{% else %}primary{% endif %} fs-6">
+                                {{ privacy_settings.get_privacy_level_display }}
+                            </span>
+                        </div>
+                        <div>
+                            <p class="mb-0 text-muted">
+                                {% if privacy_settings.privacy_level == 'restricted' %}
+                                    Minimal data sharing - only essential information is visible
+                                {% elif privacy_settings.privacy_level == 'limited' %}
+                                    Basic health data - symptoms and medications are visible
+                                {% elif privacy_settings.privacy_level == 'moderate' %}
+                                    Most health data - journals and detailed information are visible
+                                {% elif privacy_settings.privacy_level == 'open' %}
+                                    Full data sharing - all health information is visible
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Caregiver Access -->
+            <div class="role-section">
+                <h5>
+                    <i class="fas fa-hands-helping me-2"></i>Caregiver Access
+                </h5>
+                <p class="text-muted mb-3">What your caregivers can see and access</p>
+                
+                <div class="permission-grid">
+                    <div class="permission-item">
+                        <span>Journal Entries</span>
+                        <span class="permission-badge {% if caregiver_permissions.can_view_journals %}visible{% else %}hidden{% endif %}">
+                            {% if caregiver_permissions.can_view_journals %}Visible{% else %}Hidden{% endif %}
+                        </span>
+                    </div>
+                    <div class="permission-item">
+                        <span>Symptom Logs</span>
+                        <span class="permission-badge {% if caregiver_permissions.can_view_symptoms %}visible{% else %}hidden{% endif %}">
+                            {% if caregiver_permissions.can_view_symptoms %}Visible{% else %}Hidden{% endif %}
+                        </span>
+                    </div>
+                    <div class="permission-item">
+                        <span>Medication Data</span>
+                        <span class="permission-badge {% if caregiver_permissions.can_view_medications %}visible{% else %}hidden{% endif %}">
+                            {% if caregiver_permissions.can_view_medications %}Visible{% else %}Hidden{% endif %}
+                        </span>
+                    </div>
+                    <div class="permission-item">
+                        <span>Mood & Energy</span>
+                        <span class="permission-badge {% if caregiver_permissions.can_view_mood_energy %}visible{% else %}hidden{% endif %}">
+                            {% if caregiver_permissions.can_view_mood_energy %}Visible{% else %}Hidden{% endif %}
+                        </span>
+                    </div>
+                    <div class="permission-item">
+                        <span>AI Chats</span>
+                        <span class="permission-badge {% if caregiver_permissions.can_view_ai_chats %}visible{% else %}hidden{% endif %}">
+                            {% if caregiver_permissions.can_view_ai_chats %}Visible{% else %}Hidden{% endif %}
+                        </span>
+                    </div>
+                    <div class="permission-item">
+                        <span>Appointments</span>
+                        <span class="permission-badge {% if caregiver_permissions.can_view_appointments %}visible{% else %}hidden{% endif %}">
+                            {% if caregiver_permissions.can_view_appointments %}Visible{% else %}Hidden{% endif %}
+                        </span>
+                    </div>
+                    <div class="permission-item">
+                        <span>Health Alerts</span>
+                        <span class="permission-badge {% if caregiver_permissions.can_receive_alerts %}visible{% else %}hidden{% endif %}">
+                            {% if caregiver_permissions.can_receive_alerts %}Enabled{% else %}Disabled{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clinician Access -->
+            <div class="role-section">
+                <h5>
+                    <i class="fas fa-user-md me-2"></i>Clinician Access
+                </h5>
+                <p class="text-muted mb-3">What your healthcare providers can see and access</p>
+                
+                <div class="permission-grid">
+                    <div class="permission-item">
+                        <span>Journal Entries</span>
+                        <span class="permission-badge {% if clinician_permissions.can_view_journals %}visible{% else %}hidden{% endif %}">
+                            {% if clinician_permissions.can_view_journals %}Visible{% else %}Hidden{% endif %}
+                        </span>
+                    </div>
+                    <div class="permission-item">
+                        <span>Symptom Logs</span>
+                        <span class="permission-badge {% if clinician_permissions.can_view_symptoms %}visible{% else %}hidden{% endif %}">
+                            {% if clinician_permissions.can_view_symptoms %}Visible{% else %}Hidden{% endif %}
+                        </span>
+                    </div>
+                    <div class="permission-item">
+                        <span>Medication Data</span>
+                        <span class="permission-badge {% if clinician_permissions.can_view_medications %}visible{% else %}hidden{% endif %}">
+                            {% if clinician_permissions.can_view_medications %}Visible{% else %}Hidden{% endif %}
+                        </span>
+                    </div>
+                    <div class="permission-item">
+                        <span>Mood & Energy</span>
+                        <span class="permission-badge {% if clinician_permissions.can_view_mood_energy %}visible{% else %}hidden{% endif %}">
+                            {% if clinician_permissions.can_view_mood_energy %}Visible{% else %}Hidden{% endif %}
+                        </span>
+                    </div>
+                    <div class="permission-item">
+                        <span>AI Chats</span>
+                        <span class="permission-badge {% if clinician_permissions.can_view_ai_chats %}visible{% else %}hidden{% endif %}">
+                            {% if clinician_permissions.can_view_ai_chats %}Visible{% else %}Hidden{% endif %}
+                        </span>
+                    </div>
+                    <div class="permission-item">
+                        <span>Appointments</span>
+                        <span class="permission-badge {% if clinician_permissions.can_view_appointments %}visible{% else %}hidden{% endif %}">
+                            {% if clinician_permissions.can_view_appointments %}Visible{% else %}Hidden{% endif %}
+                        </span>
+                    </div>
+                    <div class="permission-item">
+                        <span>Health Alerts</span>
+                        <span class="permission-badge {% if clinician_permissions.can_receive_alerts %}visible{% else %}hidden{% endif %}">
+                            {% if clinician_permissions.can_receive_alerts %}Enabled{% else %}Disabled{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sample Data Preview -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-database me-2"></i>Sample Data Preview
+                    </h5>
+                    <small class="text-muted">Examples of what would be visible based on your current settings</small>
+                </div>
+                <div class="card-body">
+                    <!-- Journal Entries -->
+                    <div class="preview-card {% if caregiver_permissions.can_view_journals %}visible{% else %}hidden{% endif %}">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <h6 class="mb-0">
+                                <i class="fas fa-book me-2"></i>Journal Entries
+                            </h6>
+                            <span class="permission-badge {% if caregiver_permissions.can_view_journals %}visible{% else %}hidden{% endif %}">
+                                {% if caregiver_permissions.can_view_journals %}Visible{% else %}Hidden{% endif %}
+                            </span>
+                        </div>
+                        {% if caregiver_permissions.can_view_journals and sample_data.journal_entries %}
+                            <div class="sample-data">
+                                {% for entry in sample_data.journal_entries %}
+                                <div class="data-item">
+                                    <strong>{{ entry.created_at|date:"M d, Y" }}</strong>
+                                    <p class="mb-1">{{ entry.content|truncatewords:20 }}</p>
+                                    <small class="text-muted">Mood: {{ entry.get_mood_level_display }}, Energy: {{ entry.get_energy_level_display }}</small>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% elif caregiver_permissions.can_view_journals %}
+                            <div class="sample-data">
+                                <p class="text-muted mb-0">No recent journal entries to display</p>
+                            </div>
+                        {% else %}
+                            <div class="sample-data">
+                                <p class="text-muted mb-0">
+                                    <i class="fas fa-lock me-2"></i>
+                                    Journal entries are hidden due to privacy settings
+                                </p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Symptom Logs -->
+                    <div class="preview-card {% if caregiver_permissions.can_view_symptoms %}visible{% else %}hidden{% endif %}">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <h6 class="mb-0">
+                                <i class="fas fa-exclamation-triangle me-2"></i>Symptom Logs
+                            </h6>
+                            <span class="permission-badge {% if caregiver_permissions.can_view_symptoms %}visible{% else %}hidden{% endif %}">
+                                {% if caregiver_permissions.can_view_symptoms %}Visible{% else %}Hidden{% endif %}
+                            </span>
+                        </div>
+                        {% if caregiver_permissions.can_view_symptoms and sample_data.symptom_entries %}
+                            <div class="sample-data">
+                                {% for entry in sample_data.symptom_entries %}
+                                <div class="data-item">
+                                    <strong>{{ entry.created_at|date:"M d, Y" }}</strong>
+                                    <p class="mb-1">Overall Severity: {{ entry.overall_severity }}/10</p>
+                                    <small class="text-muted">{{ entry.notes|truncatewords:15 }}</small>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% elif caregiver_permissions.can_view_symptoms %}
+                            <div class="sample-data">
+                                <p class="text-muted mb-0">No recent symptom logs to display</p>
+                            </div>
+                        {% else %}
+                            <div class="sample-data">
+                                <p class="text-muted mb-0">
+                                    <i class="fas fa-lock me-2"></i>
+                                    Symptom logs are hidden due to privacy settings
+                                </p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Medication Data -->
+                    <div class="preview-card {% if caregiver_permissions.can_view_medications %}visible{% else %}hidden{% endif %}">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <h6 class="mb-0">
+                                <i class="fas fa-pills me-2"></i>Medication Data
+                            </h6>
+                            <span class="permission-badge {% if caregiver_permissions.can_view_medications %}visible{% else %}hidden{% endif %}">
+                                {% if caregiver_permissions.can_view_medications %}Visible{% else %}Hidden{% endif %}
+                            </span>
+                        </div>
+                        {% if caregiver_permissions.can_view_medications and sample_data.medications %}
+                            <div class="sample-data">
+                                {% for medication in sample_data.medications %}
+                                <div class="data-item">
+                                    <strong>{{ medication.name }}</strong>
+                                    <p class="mb-1">Dosage: {{ medication.dosage }}, Times: {{ medication.times|join:", " }}</p>
+                                    <small class="text-muted">Status: {{ medication.get_status_display }}</small>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% elif caregiver_permissions.can_view_medications %}
+                            <div class="sample-data">
+                                <p class="text-muted mb-0">No active medications to display</p>
+                            </div>
+                        {% else %}
+                            <div class="sample-data">
+                                <p class="text-muted mb-0">
+                                    <i class="fas fa-lock me-2"></i>
+                                    Medication data is hidden due to privacy settings
+                                </p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex justify-content-between mt-4">
+                <a href="{% url 'privacy_settings' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-edit me-2"></i>Edit Privacy Settings
+                </a>
+                <a href="{% url 'patient_dashboard' %}" class="btn btn-primary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
