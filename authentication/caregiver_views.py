@@ -618,18 +618,18 @@ def caregiver_patient_status(request, patient_id):
     for entry in journal_entries:
         if entry.mood_level:
             mood_trend.append({
-                'date': entry.created_at.date(),
+                'date': entry.created_at.date().isoformat(),
                 'value': int(entry.mood_level)
             })
         if entry.energy_level:
             energy_trend.append({
-                'date': entry.created_at.date(),
+                'date': entry.created_at.date().isoformat(),
                 'value': int(entry.energy_level)
             })
     
     for entry in symptom_entries:
         symptom_trend.append({
-            'date': entry.created_at.date(),
+            'date': entry.created_at.date().isoformat(),
             'value': entry.overall_severity
         })
     
