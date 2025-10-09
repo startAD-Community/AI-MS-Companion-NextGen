@@ -111,6 +111,96 @@
         color: white;
         border-color: #007bff;
     }
+    
+    /* @-mention dropdown styles */
+    .mention-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 1000;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+    
+    .mention-header {
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        border-radius: 8px 8px 0 0;
+    }
+    
+    .mention-option {
+        padding: 8px 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #f8f9fa;
+        transition: background-color 0.2s ease;
+    }
+    
+    .mention-option:hover {
+        background: #f8f9fa;
+    }
+    
+    .mention-option:last-child {
+        border-bottom: none;
+    }
+    
+    .mention-option i {
+        color: #007bff;
+        width: 16px;
+    }
+    
+    .mention-option span {
+        font-weight: 500;
+        color: #333;
+    }
+    
+    .mention-option small {
+        display: block;
+        margin-top: 2px;
+        color: #6c757d;
+    }
+    
+    /* Data chips for referenced content */
+    .data-chip {
+        display: inline-block;
+        background: #e3f2fd;
+        color: #1976d2;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        margin: 2px;
+        border: 1px solid #bbdefb;
+    }
+    
+    .data-chip i {
+        margin-right: 4px;
+    }
+    
+    /* Citation styles */
+    .citation {
+        background: #f8f9fa;
+        border-left: 3px solid #28a745;
+        padding: 8px 12px;
+        margin: 8px 0;
+        border-radius: 0 4px 4px 0;
+        font-size: 0.875rem;
+    }
+    
+    .citation-header {
+        font-weight: 600;
+        color: #28a745;
+        margin-bottom: 4px;
+    }
+    
+    .citation-source {
+        color: #6c757d;
+        font-size: 0.8rem;
+    }
 </style>
 {% endblock %}
 
@@ -244,8 +334,38 @@
                 <div class="p-3 border-top">
                     <form id="chatForm" class="d-flex">
                         {% csrf_token %}
-                        <input type="text" class="form-control chat-input me-2" id="messageInput" 
-                               placeholder="Type your message here..." autocomplete="off" required>
+                        <div class="flex-grow-1 position-relative">
+                            <input type="text" class="form-control chat-input me-2" id="messageInput" 
+                                   placeholder="Type your message here... Use @ to reference your data" autocomplete="off" required>
+                            <!-- @-mention autocomplete dropdown -->
+                            <div id="mentionDropdown" class="mention-dropdown" style="display: none;">
+                                <div class="mention-header">
+                                    <small class="text-muted">Reference your data:</small>
+                                </div>
+                                <div class="mention-options">
+                                    <div class="mention-option" data-mention="@journal:recent">
+                                        <i class="fas fa-book me-2"></i>
+                                        <span>Recent Journal Entries</span>
+                                        <small class="text-muted">Last 7 days</small>
+                                    </div>
+                                    <div class="mention-option" data-mention="@symptoms:all">
+                                        <i class="fas fa-heartbeat me-2"></i>
+                                        <span>All Symptoms</span>
+                                        <small class="text-muted">Symptom logs</small>
+                                    </div>
+                                    <div class="mention-option" data-mention="@medications:all">
+                                        <i class="fas fa-pills me-2"></i>
+                                        <span>All Medications</span>
+                                        <small class="text-muted">Current meds</small>
+                                    </div>
+                                    <div class="mention-option" data-mention="@profile">
+                                        <i class="fas fa-user me-2"></i>
+                                        <span>Profile Data</span>
+                                        <small class="text-muted">Health info</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                         <button type="submit" class="btn btn-primary send-btn" id="sendBtn">
                             <i class="fas fa-paper-plane"></i>
                         </button>
@@ -253,7 +373,7 @@
                     <div class="mt-2">
                         <small class="text-muted">
                             <i class="fas fa-info-circle me-1"></i>
-                            Press Enter to send, Shift+Enter for new line
+                            Press Enter to send, Shift+Enter for new line. Use @ to reference your data.
                         </small>
                     </div>
                 </div>
@@ -352,6 +472,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const chatMessages = document.getElementById('chatMessages');
     const typingIndicator = document.getElementById('typingIndicator');
     const sendBtn = document.getElementById('sendBtn');
+    const mentionDropdown = document.getElementById('mentionDropdown');
     
     // Auto-scroll to bottom
     function scrollToBottom() {
@@ -474,6 +595,97 @@ document.addEventListener('DOMContentLoaded', function() {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
             chatForm.dispatchEvent(new Event('submit'));
+        }
+    });
+    
+    // @-mention functionality
+    let mentionStart = -1;
+    let currentMention = '';
+    
+    // Show mention dropdown
+    function showMentionDropdown() {
+        mentionDropdown.style.display = 'block';
+    }
+    
+    // Hide mention dropdown
+    function hideMentionDropdown() {
+        mentionDropdown.style.display = 'none';
+        mentionStart = -1;
+        currentMention = '';
+    }
+    
+    // Handle mention input
+    messageInput.addEventListener('input', function(e) {
+        const value = e.target.value;
+        const cursorPos = e.target.selectionStart;
+        
+        // Find @ symbol before cursor
+        const beforeCursor = value.substring(0, cursorPos);
+        const atIndex = beforeCursor.lastIndexOf('@');
+        
+        if (atIndex !== -1) {
+            const afterAt = beforeCursor.substring(atIndex + 1);
+            if (afterAt.length === 0 || !afterAt.includes(' ')) {
+                mentionStart = atIndex;
+                currentMention = afterAt;
+                showMentionDropdown();
+                return;
+            }
+        }
+        
+        hideMentionDropdown();
+    });
+    
+    // Handle mention selection
+    document.querySelectorAll('.mention-option').forEach(option => {
+        option.addEventListener('click', function() {
+            const mention = this.getAttribute('data-mention');
+            const value = messageInput.value;
+            const beforeMention = value.substring(0, mentionStart);
+            const afterMention = value.substring(mentionStart + currentMention.length + 1);
+            
+            messageInput.value = beforeMention + mention + ' ' + afterMention;
+            hideMentionDropdown();
+            messageInput.focus();
+        });
+    });
+    
+    // Hide dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!mentionDropdown.contains(e.target) && e.target !== messageInput) {
+            hideMentionDropdown();
+        }
+    });
+    
+    // Handle keyboard navigation in dropdown
+    messageInput.addEventListener('keydown', function(e) {
+        if (mentionDropdown.style.display === 'block') {
+            const options = document.querySelectorAll('.mention-option');
+            let activeIndex = -1;
+            
+            // Find currently active option
+            options.forEach((option, index) => {
+                if (option.classList.contains('active')) {
+                    activeIndex = index;
+                }
+            });
+            
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                activeIndex = Math.min(activeIndex + 1, options.length - 1);
+                options.forEach(option => option.classList.remove('active'));
+                options[activeIndex].classList.add('active');
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                activeIndex = Math.max(activeIndex - 1, 0);
+                options.forEach(option => option.classList.remove('active'));
+                options[activeIndex].classList.add('active');
+            } else if (e.key === 'Enter' && activeIndex >= 0) {
+                e.preventDefault();
+                options[activeIndex].click();
+            } else if (e.key === 'Escape') {
+                hideMentionDropdown();
+            }
         }
     });
     

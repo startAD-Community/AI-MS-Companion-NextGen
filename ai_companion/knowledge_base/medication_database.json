@@ -1,0 +1,92 @@
+[
+  {
+    "id": "med_dmt_injectable_001",
+    "title": "Interferon Beta Medications",
+    "content": "Interferon beta medications are injectable disease-modifying therapies (DMTs) for MS. Common brands include Avonex (interferon beta-1a), Betaseron (interferon beta-1b), and Rebif (interferon beta-1a). These medications work by modulating the immune system to reduce inflammation and slow disease progression. They are typically injected subcutaneously or intramuscularly 1-3 times per week. Common side effects include flu-like symptoms, injection site reactions, and blood abnormalities. Regular blood monitoring is required. These medications are often used as first-line treatments for relapsing-remitting MS.",
+    "category": "dmt_injectable",
+    "tags": ["interferon", "injectable", "DMT", "first-line", "RRMS"],
+    "source": "FDA Drug Information",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_dmt_oral_001",
+    "title": "Oral Disease-Modifying Therapies",
+    "content": "Oral DMTs offer convenience for MS treatment. Common options include: 1) Fingolimod (Gilenya) - Once-daily capsule that prevents immune cells from leaving lymph nodes. 2) Dimethyl fumarate (Tecfidera) - Twice-daily capsule with anti-inflammatory properties. 3) Teriflunomide (Aubagio) - Once-daily tablet that blocks immune cell division. 4) Siponimod (Mayzent) - Once-daily tablet for relapsing and secondary progressive MS. 5) Ozanimod (Zeposia) - Once-daily capsule with similar mechanism to fingolimod. These medications require regular monitoring and have specific safety considerations including liver function tests and blood counts.",
+    "category": "dmt_oral",
+    "tags": ["oral", "DMT", "fingolimod", "dimethyl fumarate", "teriflunomide", "convenience"],
+    "source": "American Academy of Neurology",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_dmt_infusion_001",
+    "title": "Infusion Disease-Modifying Therapies",
+    "content": "Infusion DMTs are administered intravenously and often provide high efficacy for MS treatment. Options include: 1) Natalizumab (Tysabri) - Monthly infusion that prevents immune cells from crossing the blood-brain barrier. 2) Ocrelizumab (Ocrevus) - Twice-yearly infusion that targets B cells, approved for both RRMS and PPMS. 3) Alemtuzumab (Lemtrada) - Annual infusion that resets the immune system, used for highly active MS. 4) Rituximab (Rituxan) - Off-label use, similar to ocrelizumab. These treatments require specialized infusion centers and careful monitoring for potential serious side effects including infections and autoimmune complications.",
+    "category": "dmt_infusion",
+    "tags": ["infusion", "DMT", "natalizumab", "ocrelizumab", "alemtuzumab", "high-efficacy"],
+    "source": "Multiple Sclerosis International Federation",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_symptom_fatigue_001",
+    "title": "Fatigue Management Medications",
+    "content": "Several medications can help manage MS-related fatigue: 1) Amantadine - Originally an antiviral, found to help with MS fatigue in some people. 2) Modafinil (Provigil) - Wakefulness-promoting agent that can improve alertness and reduce fatigue. 3) Armodafinil (Nuvigil) - Similar to modafinil with longer duration of action. 4) Methylphenidate (Ritalin) - Stimulant medication that may help with fatigue and cognitive symptoms. 5) Fluoxetine (Prozac) - Antidepressant that may help with both depression and fatigue. These medications should be used under medical supervision and may have side effects including insomnia, anxiety, and gastrointestinal issues.",
+    "category": "symptom_fatigue",
+    "tags": ["fatigue", "amantadine", "modafinil", "methylphenidate", "stimulants"],
+    "source": "National MS Society",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_symptom_spasticity_001",
+    "title": "Spasticity Management Medications",
+    "content": "Spasticity (muscle stiffness and spasms) can be managed with several medications: 1) Baclofen (Lioresal) - Oral muscle relaxant that can be taken as tablets or delivered via intrathecal pump for severe cases. 2) Tizanidine (Zanaflex) - Alpha-2 adrenergic agonist that reduces muscle tone. 3) Dantrolene (Dantrium) - Works directly on muscle fibers to reduce contractions. 4) Diazepam (Valium) - Benzodiazepine that can help with spasticity and anxiety. 5) Botulinum toxin (Botox) - Injected into specific muscles to provide localized relief. These medications may cause drowsiness, weakness, and other side effects, so careful dosing and monitoring are important.",
+    "category": "symptom_spasticity",
+    "tags": ["spasticity", "baclofen", "tizanidine", "dantrolene", "botox", "muscle relaxants"],
+    "source": "American Academy of Physical Medicine and Rehabilitation",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_symptom_pain_001",
+    "title": "Pain Management for MS",
+    "content": "MS-related pain can be neuropathic (nerve pain) or musculoskeletal. Treatment options include: 1) Gabapentin (Neurontin) - Anticonvulsant that helps with neuropathic pain. 2) Pregabalin (Lyrica) - Similar to gabapentin, often more effective for nerve pain. 3) Amitriptyline (Elavil) - Tricyclic antidepressant that can help with neuropathic pain and sleep. 4) Duloxetine (Cymbalta) - SNRI antidepressant that helps with both depression and neuropathic pain. 5) Carbamazepine (Tegretol) - Anticonvulsant for trigeminal neuralgia. 6) Topical treatments - Capsaicin cream or lidocaine patches for localized pain. 7) Opioids - May be used for severe pain but with caution due to addiction risk. Pain management often requires a multidisciplinary approach.",
+    "category": "symptom_pain",
+    "tags": ["pain", "neuropathic", "gabapentin", "pregabalin", "amitriptyline", "duloxetine"],
+    "source": "International Association for the Study of Pain",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_symptom_bladder_001",
+    "title": "Bladder Management Medications",
+    "content": "MS can cause bladder dysfunction including urgency, frequency, and incontinence. Treatment options include: 1) Oxybutynin (Ditropan) - Anticholinergic that reduces bladder muscle contractions. 2) Tolterodine (Detrol) - Similar to oxybutynin with fewer side effects. 3) Solifenacin (Vesicare) - Once-daily anticholinergic for overactive bladder. 4) Mirabegron (Myrbetriq) - Beta-3 adrenergic agonist that relaxes bladder muscle. 5) Desmopressin (DDAVP) - Reduces urine production, helpful for nocturia. 6) Botulinum toxin (Botox) - Injected into bladder muscle for severe overactivity. These medications may cause dry mouth, constipation, and blurred vision. Regular monitoring and dose adjustments may be needed.",
+    "category": "symptom_bladder",
+    "tags": ["bladder", "incontinence", "oxybutynin", "tolterodine", "mirabegron", "anticholinergics"],
+    "source": "Urology Care Foundation",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_symptom_depression_001",
+    "title": "Depression and Anxiety Medications",
+    "content": "Depression and anxiety are common in MS and can be treated with various medications: 1) Selective Serotonin Reuptake Inhibitors (SSRIs) - Fluoxetine (Prozac), sertraline (Zoloft), escitalopram (Lexapro). 2) Serotonin-Norepinephrine Reuptake Inhibitors (SNRIs) - Venlafaxine (Effexor), duloxetine (Cymbalta). 3) Tricyclic Antidepressants (TCAs) - Amitriptyline, nortriptyline, helpful for both depression and neuropathic pain. 4) Atypical Antidepressants - Bupropion (Wellbutrin), mirtazapine (Remeron). 5) Anxiolytics - Lorazepam (Ativan), alprazolam (Xanax) for short-term anxiety relief. These medications may take 4-6 weeks to show full effect and should be used in combination with therapy and lifestyle modifications.",
+    "category": "symptom_depression",
+    "tags": ["depression", "anxiety", "SSRI", "SNRI", "antidepressants", "mental health"],
+    "source": "American Psychiatric Association",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_supplement_001",
+    "title": "Supplements and MS",
+    "content": "Some supplements may be beneficial for MS, though evidence varies: 1) Vitamin D - Important for immune function and bone health, often deficient in MS patients. 2) Omega-3 fatty acids - May have anti-inflammatory properties and support brain health. 3) B-complex vitamins - Important for nerve function, especially B12. 4) Magnesium - May help with muscle spasms and sleep. 5) Coenzyme Q10 - Antioxidant that may help with fatigue. 6) Probiotics - May support gut health and immune function. 7) Turmeric/Curcumin - Anti-inflammatory properties, though evidence is limited. It's important to discuss supplements with your healthcare provider as they may interact with medications or have side effects. High doses of some vitamins can be harmful.",
+    "category": "supplements",
+    "tags": ["supplements", "vitamin D", "omega-3", "B vitamins", "magnesium", "probiotics"],
+    "source": "National Center for Complementary and Integrative Health",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_steroid_001",
+    "title": "Corticosteroids for MS Relapses",
+    "content": "Corticosteroids are used to treat MS relapses by reducing inflammation and speeding recovery. Common options include: 1) Methylprednisolone (Solu-Medrol) - High-dose intravenous steroid given for 3-5 days for severe relapses. 2) Prednisone - Oral steroid that may be used for less severe relapses or as a taper after IV steroids. 3) Dexamethasone - Alternative steroid option. Steroids work by suppressing the immune system and reducing inflammation around damaged nerves. They can provide rapid relief of symptoms but do not affect long-term disease progression. Common side effects include insomnia, mood changes, increased appetite, and elevated blood sugar. Long-term use can cause serious side effects including osteoporosis and diabetes.",
+    "category": "steroids",
+    "tags": ["steroids", "relapse", "methylprednisolone", "prednisone", "inflammation", "recovery"],
+    "source": "Multiple Sclerosis Trust",
+    "last_updated": "2024-01-01"
+  }
+]

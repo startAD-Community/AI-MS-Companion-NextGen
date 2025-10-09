@@ -1,0 +1,92 @@
+[
+  {
+    "id": "ms_basics_001",
+    "title": "What is Multiple Sclerosis?",
+    "content": "Multiple Sclerosis (MS) is a chronic autoimmune disease that affects the central nervous system (brain and spinal cord). In MS, the immune system mistakenly attacks the protective covering of nerve fibers (myelin), causing inflammation and damage. This damage disrupts the normal flow of electrical impulses along the nerves, leading to various neurological symptoms. MS is not contagious or directly inherited, but there may be genetic factors that increase susceptibility.",
+    "category": "basics",
+    "tags": ["definition", "autoimmune", "nervous system", "myelin"],
+    "source": "National MS Society",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_types_001",
+    "title": "Types of Multiple Sclerosis",
+    "content": "There are four main types of MS: 1) Relapsing-Remitting MS (RRMS) - Most common form (85% of cases), characterized by clearly defined attacks followed by periods of partial or complete recovery. 2) Secondary Progressive MS (SPMS) - Initially RRMS that transitions to steady progression with or without relapses. 3) Primary Progressive MS (PPMS) - Steady progression from onset with no distinct relapses (10-15% of cases). 4) Progressive Relapsing MS (PRMS) - Rare form with steady progression and occasional relapses.",
+    "category": "types",
+    "tags": ["RRMS", "SPMS", "PPMS", "PRMS", "progression"],
+    "source": "Multiple Sclerosis International Federation",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_symptoms_001",
+    "title": "Common MS Symptoms",
+    "content": "MS symptoms vary widely among individuals and can include: Fatigue (most common), numbness or tingling, muscle weakness or spasms, balance problems and dizziness, vision problems (blurred vision, double vision, optic neuritis), cognitive changes (memory problems, difficulty concentrating), bladder and bowel dysfunction, sexual dysfunction, pain (neuropathic or musculoskeletal), depression and anxiety, speech and swallowing difficulties, tremors, and heat sensitivity. Symptoms can come and go or persist, and their severity can change over time.",
+    "category": "symptoms",
+    "tags": ["fatigue", "numbness", "weakness", "balance", "vision", "cognitive", "bladder", "pain"],
+    "source": "Mayo Clinic",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_diagnosis_001",
+    "title": "MS Diagnosis Process",
+    "content": "MS diagnosis is complex and requires ruling out other conditions. The McDonald Criteria is commonly used, which requires evidence of damage in at least two separate areas of the central nervous system occurring at different times. Diagnostic tools include: neurological examination, MRI scans (most important), lumbar puncture (spinal tap) to analyze cerebrospinal fluid, evoked potential tests to measure electrical activity, and blood tests to rule out other conditions. There is no single test for MS, and diagnosis often takes time.",
+    "category": "diagnosis",
+    "tags": ["McDonald criteria", "MRI", "lumbar puncture", "evoked potentials", "diagnosis"],
+    "source": "International Panel on MS Diagnosis",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_treatments_001",
+    "title": "MS Treatment Options",
+    "content": "MS treatment focuses on three main areas: 1) Disease-modifying therapies (DMTs) - Medications that slow disease progression and reduce relapse frequency. These include injectables (interferons, glatiramer acetate), oral medications (fingolimod, dimethyl fumarate, teriflunomide), and infusions (natalizumab, ocrelizumab, alemtuzumab). 2) Symptom management - Treatments for specific symptoms like fatigue, spasticity, pain, and bladder issues. 3) Rehabilitation - Physical therapy, occupational therapy, and speech therapy to maintain function and independence. Treatment plans are individualized based on MS type, symptoms, and patient preferences.",
+    "category": "treatments",
+    "tags": ["DMTs", "disease-modifying", "symptom management", "rehabilitation", "medications"],
+    "source": "American Academy of Neurology",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_lifestyle_001",
+    "title": "Lifestyle Management for MS",
+    "content": "Living well with MS involves several lifestyle factors: 1) Exercise - Regular physical activity helps maintain strength, balance, and cardiovascular health. Low-impact activities like swimming, yoga, and walking are often recommended. 2) Diet - A balanced diet rich in fruits, vegetables, whole grains, and lean proteins. Some people find anti-inflammatory diets helpful. 3) Stress management - Stress can worsen symptoms, so techniques like meditation, deep breathing, and counseling can be beneficial. 4) Sleep - Good sleep hygiene is important for managing fatigue. 5) Heat management - Avoiding overheating and staying cool can help prevent symptom flare-ups. 6) Social support - Maintaining relationships and support networks is crucial for mental health.",
+    "category": "lifestyle",
+    "tags": ["exercise", "diet", "stress management", "sleep", "heat", "social support"],
+    "source": "National MS Society",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_prognosis_001",
+    "title": "MS Prognosis and Outlook",
+    "content": "MS prognosis varies greatly among individuals. Most people with MS have a normal or near-normal life expectancy. The course of MS is unpredictable, but early diagnosis and treatment can significantly improve outcomes. Factors that may influence prognosis include: age at onset, type of MS, early treatment with DMTs, and overall health. While MS is a lifelong condition, many people live active, fulfilling lives with proper management. Advances in treatment options continue to improve quality of life and long-term outcomes for people with MS.",
+    "category": "prognosis",
+    "tags": ["prognosis", "life expectancy", "outlook", "treatment", "quality of life"],
+    "source": "Multiple Sclerosis Trust",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_research_001",
+    "title": "Current MS Research",
+    "content": "MS research is rapidly advancing in several areas: 1) New DMTs - Researchers are developing more effective and convenient treatment options, including new oral medications and targeted therapies. 2) Remyelination - Studies are exploring ways to repair damaged myelin and restore nerve function. 3) Stem cell therapy - Research is investigating the potential of stem cells to repair MS damage. 4) Biomarkers - Scientists are working to identify biomarkers that could improve diagnosis and treatment monitoring. 5) Precision medicine - Personalized treatment approaches based on individual genetic and molecular profiles. 6) Symptom management - New approaches to managing fatigue, cognitive changes, and other symptoms. Clinical trials are essential for advancing MS treatment options.",
+    "category": "research",
+    "tags": ["research", "DMTs", "remyelination", "stem cells", "biomarkers", "clinical trials"],
+    "source": "MS Society of Canada",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_pregnancy_001",
+    "title": "MS and Pregnancy",
+    "content": "MS does not prevent women from having children, and pregnancy often has a protective effect on MS activity. Most women experience fewer relapses during pregnancy, particularly in the third trimester. However, there may be an increased risk of relapse in the first 3-6 months postpartum. It's important to discuss family planning with your healthcare team, as some MS medications are not safe during pregnancy and breastfeeding. Planning ahead allows for medication adjustments and optimal timing. Most women with MS have healthy pregnancies and babies, and MS does not affect fertility.",
+    "category": "pregnancy",
+    "tags": ["pregnancy", "fertility", "relapses", "medications", "breastfeeding"],
+    "source": "MS International Federation",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_work_001",
+    "title": "MS and Employment",
+    "content": "Many people with MS continue to work successfully throughout their careers. Workplace accommodations can help manage symptoms and maintain productivity. Common accommodations include: flexible work schedules, remote work options, ergonomic equipment, accessible workspaces, and task modifications. The Americans with Disabilities Act (ADA) protects employees with MS from discrimination and requires reasonable accommodations. It's important to communicate with employers about your needs and rights. Career counseling and vocational rehabilitation services can help with job transitions or retraining if needed.",
+    "category": "employment",
+    "tags": ["work", "employment", "accommodations", "ADA", "disability rights"],
+    "source": "Job Accommodation Network",
+    "last_updated": "2024-01-01"
+  }
+]

@@ -312,9 +312,18 @@ ENCRYPTION_KEY = os.getenv('ENCRYPTION_KEY', 'your-32-byte-encryption-key-here!'
 
 # AI/LLM Configuration
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
 LANGCHAIN_API_KEY = os.getenv('LANGCHAIN_API_KEY')
-LANGCHAIN_TRACING_V2 = True
-LANGCHAIN_PROJECT = 'ms-companion'
+LANGCHAIN_TRACING_V2 = os.getenv('LANGCHAIN_TRACING_V2', 'True').lower() == 'true'
+LANGCHAIN_PROJECT = os.getenv('LANGCHAIN_PROJECT', 'ms-companion')
+
+# Web Search Configuration
+TAVILY_API_KEY = os.getenv('TAVILY_API_KEY')
+
+# Vector Store Configuration
+VECTOR_DB_TYPE = os.getenv('VECTOR_DB_TYPE', 'chromadb')
+PINECONE_API_KEY = os.getenv('PINECONE_API_KEY')
+PINECONE_ENVIRONMENT = os.getenv('PINECONE_ENVIRONMENT')
 
 # Email Configuration
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'

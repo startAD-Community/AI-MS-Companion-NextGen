@@ -104,6 +104,27 @@ class ChatMessage(models.Model):
         help_text="AI confidence score (0.0-1.0)"
     )
     
+    # Enhanced AI fields
+    referenced_data = models.JSONField(
+        blank=True,
+        null=True,
+        help_text="Data referenced via @-mentions"
+    )
+    agent_path = models.JSONField(
+        blank=True,
+        null=True,
+        help_text="List of agents that processed this message"
+    )
+    web_search_used = models.BooleanField(
+        default=False,
+        help_text="Whether web search was used"
+    )
+    knowledge_sources = models.JSONField(
+        blank=True,
+        null=True,
+        help_text="Sources and citations from knowledge base"
+    )
+    
     # User feedback
     user_rating = models.PositiveIntegerField(
         blank=True,
@@ -187,3 +208,100 @@ class MotivationalNudge(models.Model):
     
     def __str__(self):
         return f"{self.get_nudge_type_display()} - {self.user.email}"
+
+
+class AIAgentLog(models.Model):
+    """
+    Logs for AI agent invocations and performance tracking.
+    """
+    
+    # Primary key
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    
+    # Session and message reference
+    session = models.ForeignKey(
+        ChatSession,
+        on_delete=models.CASCADE,
+        related_name='agent_logs'
+    )
+    message = models.ForeignKey(
+        ChatMessage,
+        on_delete=models.CASCADE,
+        related_name='agent_logs',
+        null=True,
+        blank=True
+    )
+    
+    # Agent details
+    agent_name = models.CharField(max_length=50, help_text="Name of the agent")
+    agent_type = models.CharField(max_length=50, help_text="Type of agent (safety, knowledge, etc.)")
+    
+    # Processing details
+    input_data = models.JSONField(
+        blank=True,
+        null=True,
+        help_text="Input data provided to agent"
+    )
+    output_data = models.JSONField(
+        blank=True,
+        null=True,
+        help_text="Output data from agent"
+    )
+    
+    # Performance metrics
+    processing_time_ms = models.FloatField(
+        blank=True,
+        null=True,
+        help_text="Processing time in milliseconds"
+    )
+    token_usage = models.JSONField(
+        blank=True,
+        null=True,
+        help_text="Token usage by model"
+    )
+    confidence_score = models.FloatField(
+        blank=True,
+        null=True,
+        help_text="Agent confidence score"
+    )
+    
+    # Status and errors
+    status = models.CharField(
+        max_length=20,
+        choices=[
+            ('success', 'Success'),
+            ('error', 'Error'),
+            ('timeout', 'Timeout'),
+            ('cancelled', 'Cancelled')
+        ],
+        default='success'
+    )
+    error_message = models.TextField(
+        blank=True,
+        help_text="Error message if status is error"
+    )
+    
+    # Timestamps
+    started_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(blank=True, null=True)
+    
+    class Meta:
+        db_table = 'ai_agent_log'
+        verbose_name = 'AI Agent Log'
+        verbose_name_plural = 'AI Agent Logs'
+        ordering = ['-started_at']
+        indexes = [
+            models.Index(fields=['session', 'agent_name']),
+            models.Index(fields=['agent_type', 'status']),
+            models.Index(fields=['started_at']),
+        ]
+    
+    def __str__(self):
+        return f"{self.agent_name} - {self.session.session_id} - {self.get_status_display()}"
+    
+    @property
+    def duration_seconds(self):
+        """Get processing duration in seconds."""
+        if self.completed_at and self.started_at:
+            return (self.completed_at - self.started_at).total_seconds()
+        return None
