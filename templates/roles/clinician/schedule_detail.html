@@ -1,0 +1,545 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Appointment Details - Clinician Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+.appointment-header {
+    background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+    color: white;
+    border-radius: 8px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.status-badge {
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.status-pending {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.status-confirmed {
+    background-color: #D1FAE5;
+    color: #065F46;
+}
+
+.status-cancelled {
+    background-color: #F3F4F6;
+    color: #374151;
+}
+
+.status-completed {
+    background-color: #DBEAFE;
+    color: #1E40AF;
+}
+
+.detail-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1.5rem;
+}
+
+.detail-card-header {
+    background: #F9FAFB;
+    border-bottom: 1px solid #E5E7EB;
+    padding: 1rem 1.5rem;
+    border-radius: 8px 8px 0 0;
+}
+
+.detail-card-body {
+    padding: 1.5rem;
+}
+
+.info-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.info-row:last-child {
+    margin-bottom: 0;
+}
+
+.info-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    flex-shrink: 0;
+}
+
+.info-content {
+    flex-grow: 1;
+}
+
+.info-label {
+    font-size: 0.875rem;
+    color: #6B7280;
+    margin-bottom: 0.25rem;
+}
+
+.info-value {
+    font-weight: 500;
+    color: #111827;
+}
+
+.participant-card {
+    background: #F9FAFB;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.participant-card:last-child {
+    margin-bottom: 0;
+}
+
+.action-buttons {
+    position: sticky;
+    bottom: 0;
+    background: white;
+    border-top: 1px solid #E5E7EB;
+    padding: 1rem 0;
+    margin-top: 2rem;
+}
+
+@media (max-width: 768px) {
+    .appointment-header {
+        padding: 1.5rem;
+    }
+    
+    .info-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .info-icon {
+        margin-right: 0;
+        margin-bottom: 0.5rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Appointment Header -->
+    <div class="appointment-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="mb-2">
+                    {% if appointment.appointment_type == 'medical' %}
+                        <i class="fas fa-stethoscope me-2"></i>
+                    {% elif appointment.appointment_type == 'therapy' %}
+                        <i class="fas fa-brain me-2"></i>
+                    {% elif appointment.appointment_type == 'emergency' %}
+                        <i class="fas fa-ambulance me-2"></i>
+                    {% elif appointment.appointment_type == 'home_care' %}
+                        <i class="fas fa-home me-2"></i>
+                    {% else %}
+                        <i class="fas fa-calendar me-2"></i>
+                    {% endif %}
+                    {{ appointment.title }}
+                </h1>
+                <p class="mb-0 opacity-90">{{ appointment.description|default:"No description provided" }}</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="d-flex flex-column align-items-end">
+                    <span class="status-badge status-{{ appointment.status }} mb-2">
+                        {{ appointment.get_status_display }}
+                    </span>
+                    <small class="opacity-75">
+                        Created {{ appointment.created_at|date:"M d, Y" }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Details -->
+        <div class="col-lg-8">
+            <!-- Patient Information -->
+            <div class="detail-card">
+                <div class="detail-card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user me-2 text-primary"></i>Patient Information
+                    </h5>
+                </div>
+                <div class="detail-card-body">
+                    <div class="info-row">
+                        <div class="info-icon bg-primary text-white">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Patient Name</div>
+                            <div class="info-value">{{ appointment.patient.first_name|default:appointment.patient.username }} {{ appointment.patient.last_name|default:"" }}</div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-icon bg-info text-white">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Email</div>
+                            <div class="info-value">{{ appointment.patient.email }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appointment Details -->
+            <div class="detail-card">
+                <div class="detail-card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-alt me-2 text-success"></i>Appointment Details
+                    </h5>
+                </div>
+                <div class="detail-card-body">
+                    <div class="info-row">
+                        <div class="info-icon bg-success text-white">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Date & Time</div>
+                            <div class="info-value">
+                                {{ appointment.start_time|date:"l, F d, Y" }} at {{ appointment.start_time|time:"g:i A" }}
+                                <br>
+                                <small class="text-muted">
+                                    Duration: {{ appointment.start_time|timesince:appointment.end_time }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if appointment.location %}
+                    <div class="info-row">
+                        <div class="info-icon bg-warning text-white">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Location</div>
+                            <div class="info-value">{{ appointment.location }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if appointment.is_virtual and appointment.meeting_link %}
+                    <div class="info-row">
+                        <div class="info-icon bg-purple text-white">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Virtual Meeting</div>
+                            <div class="info-value">
+                                <a href="{{ appointment.meeting_link }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-external-link-alt me-1"></i>Join Meeting
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="info-row">
+                        <div class="info-icon bg-secondary text-white">
+                            <i class="fas fa-tag"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Appointment Type</div>
+                            <div class="info-value">{{ appointment.get_appointment_type_display }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes -->
+            {% if appointment.notes or appointment.preparation_notes %}
+            <div class="detail-card">
+                <div class="detail-card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-sticky-note me-2 text-warning"></i>Notes
+                    </h5>
+                </div>
+                <div class="detail-card-body">
+                    {% if appointment.notes %}
+                    <div class="mb-3">
+                        <h6 class="text-muted">Clinical Notes</h6>
+                        <p class="mb-0">{{ appointment.notes }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if appointment.preparation_notes %}
+                    <div>
+                        <h6 class="text-muted">Patient Preparation</h6>
+                        <p class="mb-0">{{ appointment.preparation_notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Participants -->
+            {% if participants %}
+            <div class="detail-card">
+                <div class="detail-card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users me-2 text-info"></i>Participants
+                    </h5>
+                </div>
+                <div class="detail-card-body">
+                    {% for participant in participants %}
+                    <div class="participant-card">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 35px; height: 35px;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold">{{ participant.participant.first_name|default:participant.participant.username }}</div>
+                                    <small class="text-muted">{{ participant.participant.email }}</small>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="badge bg-{% if participant.rsvp_status == 'accepted' %}success{% elif participant.rsvp_status == 'declined' %}danger{% elif participant.rsvp_status == 'tentative' %}warning{% else %}secondary{% endif %}">
+                                    {{ participant.get_rsvp_status_display }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="detail-card">
+                <div class="detail-card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="detail-card-body">
+                    <div class="d-grid gap-2">
+                        {% if appointment.status == 'pending' %}
+                        <button class="btn btn-success" onclick="confirmAppointment('{{ appointment.id }}')">
+                            <i class="fas fa-check me-1"></i>Confirm Appointment
+                        </button>
+                        {% endif %}
+                        
+                        {% if appointment.status in 'pending,confirmed' %}
+                        <button class="btn btn-warning" onclick="rescheduleAppointment('{{ appointment.id }}')">
+                            <i class="fas fa-calendar-alt me-1"></i>Reschedule
+                        </button>
+                        <button class="btn btn-danger" onclick="cancelAppointment('{{ appointment.id }}')">
+                            <i class="fas fa-times me-1"></i>Cancel Appointment
+                        </button>
+                        {% endif %}
+                        
+                        <a href="{% url 'clinician_patient_overview' appointment.patient.id %}" class="btn btn-outline-primary">
+                            <i class="fas fa-user me-1"></i>View Patient Profile
+                        </a>
+                        
+                        <a href="{% url 'chat_list' %}" class="btn btn-outline-info">
+                            <i class="fas fa-comment me-1"></i>Message Patient
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appointment History -->
+            <div class="detail-card">
+                <div class="detail-card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2 text-secondary"></i>Appointment History
+                    </h5>
+                </div>
+                <div class="detail-card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Appointment Created</h6>
+                                <small class="text-muted">{{ appointment.created_at|date:"M d, Y g:i A" }}</small>
+                            </div>
+                        </div>
+                        
+                        {% if appointment.caregiver_confirmed %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Confirmed</h6>
+                                <small class="text-muted">Confirmed by clinician</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if appointment.status == 'cancelled' and appointment.cancelled_at %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-danger"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Cancelled</h6>
+                                <small class="text-muted">{{ appointment.cancelled_at|date:"M d, Y g:i A" }}</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if appointment.status == 'completed' and appointment.completed_at %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-info"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Completed</h6>
+                                <small class="text-muted">{{ appointment.completed_at|date:"M d, Y g:i A" }}</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <div class="d-flex justify-content-between align-items-center">
+            <a href="{% url 'clinician_schedule' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Back to Schedule
+            </a>
+            <div class="d-flex gap-2">
+                <a href="{% url 'clinician_schedule_create' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-plus me-1"></i>New Appointment
+                </a>
+                <button class="btn btn-primary" onclick="editAppointment('{{ appointment.id }}')">
+                    <i class="fas fa-edit me-1"></i>Edit Appointment
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function confirmAppointment(appointmentId) {
+    if (confirm('Confirm this appointment?')) {
+        fetch(`/clinician/schedule/${appointmentId}/confirm/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Failed to confirm appointment');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Failed to confirm appointment');
+        });
+    }
+}
+
+function cancelAppointment(appointmentId) {
+    const reason = prompt('Please provide a reason for cancellation (optional):');
+    
+    if (reason !== null) { // User didn't cancel the prompt
+        fetch(`/clinician/schedule/${appointmentId}/cancel/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ reason: reason })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Failed to cancel appointment');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Failed to cancel appointment');
+        });
+    }
+}
+
+function rescheduleAppointment(appointmentId) {
+    // For now, redirect to create form with pre-filled data
+    // In a real implementation, this would be a separate reschedule form
+    window.location.href = `/clinician/schedule/create/?reschedule=${appointmentId}`;
+}
+
+function editAppointment(appointmentId) {
+    // For now, redirect to create form with pre-filled data
+    // In a real implementation, this would be a separate edit form
+    window.location.href = `/clinician/schedule/create/?edit=${appointmentId}`;
+}
+</script>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #E5E7EB;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.timeline-item:last-child {
+    margin-bottom: 0;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -2rem;
+    top: 0.25rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 0 2px #E5E7EB;
+}
+
+.timeline-content h6 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+</style>
+{% endblock %}

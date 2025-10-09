@@ -1,0 +1,402 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Create Appointment - Clinician Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-section {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1.5rem;
+}
+
+.form-section-header {
+    background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 8px 8px 0 0;
+    margin: 0;
+}
+
+.form-section-body {
+    padding: 1.5rem;
+}
+
+.required-field::after {
+    content: " *";
+    color: #dc3545;
+}
+
+.datetime-input {
+    position: relative;
+}
+
+.datetime-input input {
+    padding-right: 2.5rem;
+}
+
+.datetime-input .input-group-text {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 3;
+    border: none;
+    background: transparent;
+    pointer-events: none;
+}
+
+.patient-card {
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.patient-card:hover {
+    border-color: #3B82F6;
+    background-color: #f8fafc;
+}
+
+.patient-card.selected {
+    border-color: #3B82F6;
+    background-color: #eff6ff;
+}
+
+.participant-tag {
+    background-color: #e5e7eb;
+    color: #374151;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    margin: 0.125rem;
+    display: inline-block;
+}
+
+.participant-tag .remove {
+    margin-left: 0.5rem;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+.participant-tag .remove:hover {
+    color: #dc2626;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-2">
+                        <i class="fas fa-calendar-plus me-2 text-primary"></i>
+                        Create New Appointment
+                    </h2>
+                    <p class="text-muted mb-0">Schedule a new patient appointment</p>
+                </div>
+                <div>
+                    <a href="{% url 'clinician_schedule' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back to Schedule
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" id="appointmentForm">
+        {% csrf_token %}
+        
+        <!-- Patient Selection -->
+        <div class="form-section">
+            <h5 class="form-section-header">
+                <i class="fas fa-user me-2"></i>Patient Selection
+            </h5>
+            <div class="form-section-body">
+                {% if linked_patients %}
+                    <div class="row">
+                        {% for patient in linked_patients %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="patient-card" onclick="selectPatient('{{ patient.id }}', this)">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">{{ patient.first_name|default:patient.username }}</h6>
+                                        <small class="text-muted">{{ patient.email }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <input type="hidden" name="patient" id="selectedPatient" required>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-user-plus fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No patients available</h5>
+                        <p class="text-muted">You need to have active patient relationships to create appointments.</p>
+                        <a href="{% url 'clinician_add_patient' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Add Patient
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Appointment Details -->
+        <div class="form-section">
+            <h5 class="form-section-header">
+                <i class="fas fa-calendar-alt me-2"></i>Appointment Details
+            </h5>
+            <div class="form-section-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="title" class="form-label required-field">Appointment Title</label>
+                        <input type="text" class="form-control" id="title" name="title" required
+                               placeholder="e.g., Follow-up Consultation">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="appointment_type" class="form-label required-field">Appointment Type</label>
+                        <select class="form-select" id="appointment_type" name="appointment_type" required>
+                            {% for value, label in appointment_types %}
+                            <option value="{{ value }}" {% if value == 'medical' %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="3"
+                              placeholder="Brief description of the appointment purpose..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scheduling -->
+        <div class="form-section">
+            <h5 class="form-section-header">
+                <i class="fas fa-clock me-2"></i>Date & Time
+            </h5>
+            <div class="form-section-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="start_time" class="form-label required-field">Start Time</label>
+                        <div class="datetime-input">
+                            <input type="datetime-local" class="form-control" id="start_time" name="start_time" required>
+                            <span class="input-group-text">
+                                <i class="fas fa-calendar"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="end_time" class="form-label required-field">End Time</label>
+                        <div class="datetime-input">
+                            <input type="datetime-local" class="form-control" id="end_time" name="end_time" required>
+                            <span class="input-group-text">
+                                <i class="fas fa-calendar"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Location & Meeting Details -->
+        <div class="form-section">
+            <h5 class="form-section-header">
+                <i class="fas fa-map-marker-alt me-2"></i>Location & Meeting Details
+            </h5>
+            <div class="form-section-body">
+                <div class="row">
+                    <div class="col-md-8 mb-3">
+                        <label for="location" class="form-label">Location</label>
+                        <input type="text" class="form-control" id="location" name="location"
+                               placeholder="e.g., Main Clinic, Room 101">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="form-check mt-4">
+                            <input class="form-check-input" type="checkbox" id="is_virtual" name="is_virtual">
+                            <label class="form-check-label" for="is_virtual">
+                                Virtual Appointment
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3" id="meetingLinkSection" style="display: none;">
+                    <label for="meeting_link" class="form-label">Meeting Link</label>
+                    <input type="url" class="form-control" id="meeting_link" name="meeting_link"
+                           placeholder="https://meet.example.com/room">
+                </div>
+            </div>
+        </div>
+
+        <!-- Participants -->
+        <div class="form-section">
+            <h5 class="form-section-header">
+                <i class="fas fa-users me-2"></i>Additional Participants
+            </h5>
+            <div class="form-section-body">
+                <div class="mb-3">
+                    <label for="participantSelect" class="form-label">Add Participants</label>
+                    <select class="form-select" id="participantSelect">
+                        <option value="">Select a participant...</option>
+                        {% for caregiver in caregivers %}
+                        <option value="{{ caregiver.id }}">{{ caregiver.first_name|default:caregiver.username }} (Caregiver)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div id="selectedParticipants" class="mb-3">
+                    <!-- Selected participants will appear here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="form-section">
+            <h5 class="form-section-header">
+                <i class="fas fa-sticky-note me-2"></i>Additional Notes
+            </h5>
+            <div class="form-section-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="notes" class="form-label">Clinical Notes</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3"
+                                  placeholder="Internal notes for this appointment..."></textarea>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="preparation_notes" class="form-label">Patient Preparation</label>
+                        <textarea class="form-control" id="preparation_notes" name="preparation_notes" rows="3"
+                                  placeholder="Instructions for patient preparation..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{% url 'clinician_schedule' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-times me-1"></i>Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i>Create Appointment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let selectedParticipants = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Set default time to next hour
+    const now = new Date();
+    now.setHours(now.getHours() + 1, 0, 0, 0);
+    const startTime = now.toISOString().slice(0, 16);
+    document.getElementById('start_time').value = startTime;
+    
+    // Set end time to 1 hour later
+    now.setHours(now.getHours() + 1);
+    const endTime = now.toISOString().slice(0, 16);
+    document.getElementById('end_time').value = endTime;
+    
+    // Handle virtual appointment toggle
+    document.getElementById('is_virtual').addEventListener('change', function() {
+        const meetingLinkSection = document.getElementById('meetingLinkSection');
+        const meetingLinkInput = document.getElementById('meeting_link');
+        
+        if (this.checked) {
+            meetingLinkSection.style.display = 'block';
+            meetingLinkInput.required = true;
+        } else {
+            meetingLinkSection.style.display = 'none';
+            meetingLinkInput.required = false;
+        }
+    });
+    
+    // Handle participant selection
+    document.getElementById('participantSelect').addEventListener('change', function() {
+        const participantId = this.value;
+        if (participantId && !selectedParticipants.includes(participantId)) {
+            addParticipant(participantId, this.options[this.selectedIndex].text);
+            this.value = '';
+        }
+    });
+    
+    // Handle form submission
+    document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+        if (!document.getElementById('selectedPatient').value) {
+            e.preventDefault();
+            alert('Please select a patient for this appointment.');
+            return;
+        }
+        
+        // Add selected participants to form
+        selectedParticipants.forEach(participantId => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'participants';
+            input.value = participantId;
+            this.appendChild(input);
+        });
+    });
+});
+
+function selectPatient(patientId, element) {
+    // Remove selection from all patient cards
+    document.querySelectorAll('.patient-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    
+    // Select this patient
+    element.classList.add('selected');
+    document.getElementById('selectedPatient').value = patientId;
+}
+
+function addParticipant(participantId, participantName) {
+    selectedParticipants.push(participantId);
+    
+    const tag = document.createElement('span');
+    tag.className = 'participant-tag';
+    tag.innerHTML = `${participantName} <span class="remove" onclick="removeParticipant('${participantId}', this)">&times;</span>`;
+    
+    document.getElementById('selectedParticipants').appendChild(tag);
+}
+
+function removeParticipant(participantId, element) {
+    selectedParticipants = selectedParticipants.filter(id => id !== participantId);
+    element.parentElement.remove();
+}
+
+// Handle URL parameters for pre-filling date
+const urlParams = new URLSearchParams(window.location.search);
+const dateParam = urlParams.get('date');
+if (dateParam) {
+    const date = new Date(dateParam);
+    const startTime = date.toISOString().slice(0, 16);
+    document.getElementById('start_time').value = startTime;
+    
+    // Set end time to 1 hour later
+    date.setHours(date.getHours() + 1);
+    const endTime = date.toISOString().slice(0, 16);
+    document.getElementById('end_time').value = endTime;
+}
+</script>
+{% endblock %}

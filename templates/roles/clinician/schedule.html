@@ -1,0 +1,312 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Clinical Schedule - Clinician Dashboard{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css" rel="stylesheet">
+<style>
+.calendar-container {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.fc-event {
+    border-radius: 4px !important;
+    border: none !important;
+    font-size: 0.8rem !important;
+    padding: 2px 4px !important;
+}
+
+.fc-event-title {
+    font-weight: 600 !important;
+}
+
+.fc-daygrid-event {
+    margin: 1px 0 !important;
+}
+
+.fc-toolbar {
+    background-color: #F9FAFB;
+    border-bottom: 1px solid #E5E7EB;
+    padding: 1rem;
+}
+
+.fc-button {
+    background-color: #3B82F6 !important;
+    border-color: #3B82F6 !important;
+    color: white !important;
+    border-radius: 6px !important;
+    font-weight: 500 !important;
+}
+
+.fc-button:hover {
+    background-color: #2563EB !important;
+    border-color: #2563EB !important;
+}
+
+.fc-button:focus {
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+}
+
+.fc-today-button {
+    background-color: #10B981 !important;
+    border-color: #10B981 !important;
+}
+
+.fc-today-button:hover {
+    background-color: #059669 !important;
+    border-color: #059669 !important;
+}
+
+.appointment-card {
+    border-left: 4px solid;
+    transition: all 0.2s ease;
+}
+
+.appointment-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.appointment-pending {
+    border-left-color: #FACC15;
+}
+
+.appointment-confirmed {
+    border-left-color: #10B981;
+}
+
+.appointment-cancelled {
+    border-left-color: #6B7280;
+}
+
+.appointment-completed {
+    border-left-color: #3B82F6;
+}
+
+.status-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+}
+
+.status-pending {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.status-confirmed {
+    background-color: #D1FAE5;
+    color: #065F46;
+}
+
+.status-cancelled {
+    background-color: #F3F4F6;
+    color: #374151;
+}
+
+.status-completed {
+    background-color: #DBEAFE;
+    color: #1E40AF;
+}
+
+.quick-actions {
+    background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+    color: white;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-2">
+                        <i class="fas fa-calendar-alt me-2 text-primary"></i>
+                        Clinical Schedule
+                    </h2>
+                    <p class="text-muted mb-0">Manage appointments and patient visits</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary" onclick="refreshCalendar()">
+                        <i class="fas fa-sync-alt me-1"></i>
+                        Refresh
+                    </button>
+                    <a href="{% url 'clinician_schedule_create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>
+                        New Appointment
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h5 class="mb-1">Quick Actions</h5>
+                <p class="mb-0 opacity-90">Create appointments, manage schedules, and coordinate patient care</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="d-flex gap-2 justify-content-end">
+                    <a href="{% url 'clinician_schedule_create' %}" class="btn btn-light btn-sm">
+                        <i class="fas fa-plus me-1"></i>New Appointment
+                    </a>
+                    <button class="btn btn-outline-light btn-sm" onclick="showToday()">
+                        <i class="fas fa-calendar-day me-1"></i>Today
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar and List View Toggle -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-primary active" id="calendarViewBtn" onclick="showCalendarView()">
+                    <i class="fas fa-calendar-alt me-1"></i>Calendar View
+                </button>
+                <button type="button" class="btn btn-outline-primary" id="listViewBtn" onclick="showListView()">
+                    <i class="fas fa-list me-1"></i>List View
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar View -->
+    <div class="row" id="calendarView">
+        <div class="col-12">
+            <div class="calendar-container">
+                <div id="calendar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- List View -->
+    <div class="row d-none" id="listView">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>
+                        Upcoming Appointments
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if appointments %}
+                        {% for appointment in appointments %}
+                        <div class="appointment-card p-3 border-bottom status-{{ appointment.status }}">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <div class="d-flex align-items-start">
+                                        <div class="me-3">
+                                            {% if appointment.appointment_type == 'medical' %}
+                                                <i class="fas fa-stethoscope text-primary fa-lg"></i>
+                                            {% elif appointment.appointment_type == 'therapy' %}
+                                                <i class="fas fa-brain text-purple fa-lg"></i>
+                                            {% elif appointment.appointment_type == 'emergency' %}
+                                                <i class="fas fa-ambulance text-danger fa-lg"></i>
+                                            {% elif appointment.appointment_type == 'home_care' %}
+                                                <i class="fas fa-home text-success fa-lg"></i>
+                                            {% else %}
+                                                <i class="fas fa-calendar text-secondary fa-lg"></i>
+                                            {% endif %}
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex align-items-center mb-1">
+                                                <h6 class="mb-0 me-2">{{ appointment.title }}</h6>
+                                                <span class="status-badge status-{{ appointment.status }}">
+                                                    {{ appointment.get_status_display }}
+                                                </span>
+                                            </div>
+                                            <p class="text-muted mb-2">{{ appointment.description|truncatewords:20 }}</p>
+                                            <div class="d-flex align-items-center text-muted small">
+                                                <i class="fas fa-user me-1"></i>
+                                                <span class="me-3">{{ appointment.patient.first_name|default:appointment.patient.username }}</span>
+                                                <i class="fas fa-clock me-1"></i>
+                                                <span class="me-3">{{ appointment.start_time|date:"M d, Y" }} at {{ appointment.start_time|time:"g:i A" }}</span>
+                                                {% if appointment.location %}
+                                                <i class="fas fa-map-marker-alt me-1"></i>
+                                                <span>{{ appointment.location }}</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a href="{% url 'clinician_schedule_detail' appointment.id %}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye me-1"></i>View
+                                        </a>
+                                        {% if appointment.status == 'pending' %}
+                                        <button class="btn btn-sm btn-outline-success" 
+                                                onclick="confirmAppointment('{{ appointment.id }}')">
+                                            <i class="fas fa-check me-1"></i>Confirm
+                                        </button>
+                                        {% endif %}
+                                        {% if appointment.status in 'pending,confirmed' %}
+                                        <button class="btn btn-sm btn-outline-danger" 
+                                                onclick="cancelAppointment('{{ appointment.id }}')">
+                                            <i class="fas fa-times me-1"></i>Cancel
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-calendar-plus fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No appointments scheduled</h5>
+                            <p class="text-muted">Create your first appointment to get started.</p>
+                            <a href="{% url 'clinician_schedule_create' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Create Appointment
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Appointment Detail Modal -->
+<div class="modal fade" id="appointmentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="appointmentModalTitle">Appointment Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="appointmentModalBody">
+                <!-- Content will be loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="editAppointmentBtn" style="display: none;">
+                    <i class="fas fa-edit me-1"></i>Edit
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+<script src="{% static 'js/clinician-appointments.js' %}"></script>
+{% endblock %}
