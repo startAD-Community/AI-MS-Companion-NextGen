@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import User, Profile, Consent, CaregiverLink
+from .models import User, Profile, Consent, CaregiverLink, PatientPrivacySettings
 from .caregiver_models import CaregiverAlert, CareAppointment, AppointmentParticipant, PatientStatusSnapshot
 
 @admin.register(User)
@@ -275,3 +275,34 @@ class PatientStatusSnapshotAdmin(admin.ModelAdmin):
     
     def get_queryset(self, request):
         return super().get_queryset(request).select_related('patient', 'caregiver')
+
+
+@admin.register(PatientPrivacySettings)
+class PatientPrivacySettingsAdmin(admin.ModelAdmin):
+    list_display = ('patient', 'privacy_level', 'share_journal_entries', 'share_symptom_logs', 'share_medication_data', 'updated_at')
+    list_filter = ('privacy_level', 'share_journal_entries', 'share_symptom_logs', 'share_medication_data', 'share_mood_energy', 'share_ai_chats', 'updated_at')
+    search_fields = ('patient__username', 'patient__email', 'patient__first_name', 'patient__last_name')
+    readonly_fields = ('created_at', 'updated_at', 'last_reviewed_at')
+    ordering = ('-updated_at',)
+    
+    fieldsets = (
+        ('Patient Information', {
+            'fields': ('patient', 'privacy_level')
+        }),
+        ('Data Sharing Permissions', {
+            'fields': ('share_journal_entries', 'share_symptom_logs', 'share_medication_data', 'share_mood_energy', 'share_ai_chats', 'share_appointment_data')
+        }),
+        ('Alert Preferences', {
+            'fields': ('allow_health_alerts', 'allow_medication_reminders', 'allow_emergency_alerts')
+        }),
+        ('Data Retention', {
+            'fields': ('data_retention_days',)
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at', 'last_reviewed_at'),
+            'classes': ('collapse',)
+        })
+    )
+    
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related('patient')

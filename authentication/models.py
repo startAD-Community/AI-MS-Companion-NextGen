@@ -392,3 +392,163 @@ from .caregiver_models import CaregiverAlert, CareAppointment, AppointmentPartic
 
 # Import alert service to register signals
 from . import alert_service
+
+
+class PatientPrivacySettings(models.Model):
+    """
+    Patient privacy settings controlling what data can be shared with caregivers and clinicians.
+    """
+    
+    # Primary key
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    
+    # Patient who owns these settings
+    patient = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='privacy_settings'
+    )
+    
+    # General privacy level
+    class PrivacyLevel(models.TextChoices):
+        RESTRICTED = 'restricted', 'Restricted - Minimal data sharing'
+        LIMITED = 'limited', 'Limited - Basic health data only'
+        MODERATE = 'moderate', 'Moderate - Most health data'
+        OPEN = 'open', 'Open - Full data sharing'
+    
+    privacy_level = models.CharField(
+        max_length=20,
+        choices=PrivacyLevel.choices,
+        default=PrivacyLevel.MODERATE,
+        help_text="Overall privacy level for data sharing"
+    )
+    
+    # Specific data sharing permissions
+    share_journal_entries = models.BooleanField(
+        default=True,
+        help_text="Allow caregivers and clinicians to view journal entries"
+    )
+    share_symptom_logs = models.BooleanField(
+        default=True,
+        help_text="Allow caregivers and clinicians to view symptom logs"
+    )
+    share_medication_data = models.BooleanField(
+        default=True,
+        help_text="Allow caregivers and clinicians to view medication data"
+    )
+    share_mood_energy = models.BooleanField(
+        default=True,
+        help_text="Allow caregivers and clinicians to view mood and energy levels"
+    )
+    share_ai_chats = models.BooleanField(
+        default=False,
+        help_text="Allow caregivers and clinicians to view AI chat conversations"
+    )
+    share_appointment_data = models.BooleanField(
+        default=True,
+        help_text="Allow caregivers and clinicians to view appointment information"
+    )
+    
+    # Alert preferences
+    allow_health_alerts = models.BooleanField(
+        default=True,
+        help_text="Allow automatic health alerts to be sent to caregivers"
+    )
+    allow_medication_reminders = models.BooleanField(
+        default=True,
+        help_text="Allow medication reminder alerts to caregivers"
+    )
+    allow_emergency_alerts = models.BooleanField(
+        default=True,
+        help_text="Allow emergency alerts to be sent to caregivers"
+    )
+    
+    # Data retention preferences
+    data_retention_days = models.PositiveIntegerField(
+        default=365,
+        help_text="Number of days to retain health data for sharing"
+    )
+    
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    last_reviewed_at = models.DateTimeField(blank=True, null=True)
+    
+    class Meta:
+        db_table = 'patient_privacy_settings'
+        verbose_name = 'Patient Privacy Settings'
+        verbose_name_plural = 'Patient Privacy Settings'
+    
+    def __str__(self):
+        return f"Privacy Settings for {self.patient.email} ({self.get_privacy_level_display()})"
+    
+    def get_effective_permissions(self, user_role):
+        """
+        Get effective permissions for a specific user role based on privacy settings.
+        """
+        if user_role == 'admin':
+            return {
+                'can_view_journals': True,
+                'can_view_symptoms': True,
+                'can_view_medications': True,
+                'can_view_mood_energy': True,
+                'can_view_ai_chats': True,
+                'can_view_appointments': True,
+                'can_receive_alerts': True,
+            }
+        
+        # For caregivers and clinicians, respect privacy settings
+        return {
+            'can_view_journals': self.share_journal_entries,
+            'can_view_symptoms': self.share_symptom_logs,
+            'can_view_medications': self.share_medication_data,
+            'can_view_mood_energy': self.share_mood_energy,
+            'can_view_ai_chats': self.share_ai_chats,
+            'can_view_appointments': self.share_appointment_data,
+            'can_receive_alerts': self.allow_health_alerts,
+        }
+    
+    def update_from_privacy_level(self):
+        """
+        Update specific permissions based on the privacy level.
+        """
+        if self.privacy_level == self.PrivacyLevel.RESTRICTED:
+            self.share_journal_entries = False
+            self.share_symptom_logs = False
+            self.share_medication_data = True  # Keep medication for safety
+            self.share_mood_energy = False
+            self.share_ai_chats = False
+            self.share_appointment_data = True  # Keep appointments for coordination
+            self.allow_health_alerts = False
+            self.allow_medication_reminders = True  # Keep medication reminders
+            self.allow_emergency_alerts = True  # Keep emergency alerts
+        elif self.privacy_level == self.PrivacyLevel.LIMITED:
+            self.share_journal_entries = False
+            self.share_symptom_logs = True
+            self.share_medication_data = True
+            self.share_mood_energy = True
+            self.share_ai_chats = False
+            self.share_appointment_data = True
+            self.allow_health_alerts = True
+            self.allow_medication_reminders = True
+            self.allow_emergency_alerts = True
+        elif self.privacy_level == self.PrivacyLevel.MODERATE:
+            self.share_journal_entries = True
+            self.share_symptom_logs = True
+            self.share_medication_data = True
+            self.share_mood_energy = True
+            self.share_ai_chats = False
+            self.share_appointment_data = True
+            self.allow_health_alerts = True
+            self.allow_medication_reminders = True
+            self.allow_emergency_alerts = True
+        elif self.privacy_level == self.PrivacyLevel.OPEN:
+            self.share_journal_entries = True
+            self.share_symptom_logs = True
+            self.share_medication_data = True
+            self.share_mood_energy = True
+            self.share_ai_chats = True
+            self.share_appointment_data = True
+            self.allow_health_alerts = True
+            self.allow_medication_reminders = True
+            self.allow_emergency_alerts = True

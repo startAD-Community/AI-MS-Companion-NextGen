@@ -208,6 +208,15 @@
                     </button>
                 </div>
             </div>
+            
+            <!-- Privacy Notice -->
+            {% if privacy_settings and not effective_permissions.can_view_journals %}
+            <div class="alert alert-warning mt-3">
+                <i class="fas fa-shield-alt me-2"></i>
+                <strong>Limited Access:</strong> You have limited access to this patient's data. 
+                Journal entries and detailed health information are not available due to privacy settings.
+            </div>
+            {% endif %}
         </div>
     </div>
 
