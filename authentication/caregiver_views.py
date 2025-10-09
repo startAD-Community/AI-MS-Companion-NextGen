@@ -548,7 +548,7 @@ def caregiver_patient_status(request, patient_id):
             'can_receive_alerts': True,
         }
     
-    # Get health data based on privacy settings
+    # Get health data based on privacy settings (limit to last 7 days for performance)
     journal_entries = []
     symptom_entries = []
     medication_logs = []
@@ -557,13 +557,13 @@ def caregiver_patient_status(request, patient_id):
         journal_entries = JournalEntry.objects.filter(
             user=patient,
             created_at__date__gte=start_date
-        ).order_by('-created_at')
+        ).order_by('-created_at')[:50]  # Limit to 50 most recent entries
     
     if effective_permissions.get('can_view_symptoms', True):
         symptom_entries = SymptomEntry.objects.filter(
             user=patient,
             created_at__date__gte=start_date
-        ).order_by('-created_at')
+        ).order_by('-created_at')[:50]  # Limit to 50 most recent entries
     
     # Get medication data based on privacy settings
     medications = []
@@ -574,7 +574,7 @@ def caregiver_patient_status(request, patient_id):
         medication_logs = MedicationLog.objects.filter(
             user=patient,
             actual_time__date__gte=start_date
-        ).order_by('-actual_time')
+        ).order_by('-actual_time')[:100]  # Limit to 100 most recent logs
     
     # Calculate medication adherence
     total_scheduled_doses = 0

@@ -1,0 +1,197 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Patient List - MS Companion{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-2">
+                        <i class="fas fa-users me-2 text-primary"></i>
+                        Patient List
+                    </h2>
+                    <p class="text-muted mb-0">Manage and monitor all patients under your care</p>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-primary fs-6">{{ total_patients }} Patient{{ total_patients|pluralize }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="search" class="form-label">Search Patients</label>
+                            <input type="text" class="form-control" id="search" name="q" 
+                                   value="{{ search_query }}" placeholder="Search by name, email, or username">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="status" class="form-label">Health Status</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Patients</option>
+                                <option value="stable" {% if status_filter == 'stable' %}selected{% endif %}>Stable</option>
+                                <option value="needs_attention" {% if status_filter == 'needs_attention' %}selected{% endif %}>Needs Attention</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="sort" class="form-label">Sort By</label>
+                            <select class="form-select" id="sort" name="sort">
+                                <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Name</option>
+                                <option value="last_activity" {% if sort_by == 'last_activity' %}selected{% endif %}>Last Activity</option>
+                                <option value="health_status" {% if sort_by == 'health_status' %}selected{% endif %}>Health Status</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="order" class="form-label">Order</label>
+                            <select class="form-select" id="order" name="order">
+                                <option value="asc" {% if sort_order == 'asc' %}selected{% endif %}>Ascending</option>
+                                <option value="desc" {% if sort_order == 'desc' %}selected{% endif %}>Descending</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-1"></i>Search
+                            </button>
+                            <a href="{% url 'clinician_patients_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-1"></i>Clear
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient List -->
+    <div class="row">
+        <div class="col-12">
+            {% if patients_data %}
+                <div class="row">
+                    {% for patient_data in patients_data %}
+                        <div class="col-lg-6 col-xl-4 mb-4">
+                            <div class="card h-100 {% if patient_data.health_status == 'needs_attention' %}border-warning{% endif %}">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0">{{ patient_data.patient.first_name|default:patient_data.patient.username }}</h6>
+                                            <small class="text-muted">{{ patient_data.patient.email }}</small>
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-{% if patient_data.health_status == 'needs_attention' %}warning{% else %}success{% endif %}">
+                                        {% if patient_data.health_status == 'needs_attention' %}Needs Attention{% else %}Stable{% endif %}
+                                    </span>
+                                </div>
+                                <div class="card-body">
+                                    <!-- Health Metrics -->
+                                    <div class="row mb-3">
+                                        <div class="col-6">
+                                            <div class="text-center">
+                                                <div class="h5 mb-0 text-{% if patient_data.avg_mood != 'N/A' and patient_data.avg_mood >= 4 %}success{% elif patient_data.avg_mood != 'N/A' and patient_data.avg_mood >= 3 %}warning{% else %}danger{% endif %}">
+                                                    {{ patient_data.avg_mood }}
+                                                </div>
+                                                <small class="text-muted">Avg Mood</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="text-center">
+                                                <div class="h5 mb-0 text-{% if patient_data.avg_energy != 'N/A' and patient_data.avg_energy >= 4 %}success{% elif patient_data.avg_energy != 'N/A' and patient_data.avg_energy >= 3 %}warning{% else %}danger{% endif %}">
+                                                    {{ patient_data.avg_energy }}
+                                                </div>
+                                                <small class="text-muted">Avg Energy</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Additional Info -->
+                                    <div class="row mb-3">
+                                        <div class="col-6">
+                                            <small class="text-muted">Medications:</small>
+                                            <div class="fw-bold">{{ patient_data.medication_count }}</div>
+                                        </div>
+                                        <div class="col-6">
+                                            <small class="text-muted">Adherence:</small>
+                                            <div class="fw-bold text-{% if patient_data.adherence_rate >= 80 %}success{% elif patient_data.adherence_rate >= 60 %}warning{% else %}danger{% endif %}">
+                                                {{ patient_data.adherence_rate }}%
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Last Activity -->
+                                    <div class="mb-3">
+                                        <small class="text-muted">Last Activity:</small>
+                                        <div class="fw-bold">
+                                            {% if patient_data.last_entry %}
+                                                {{ patient_data.last_entry.created_at|timesince }} ago
+                                            {% else %}
+                                                No recent entries
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Recent Symptoms -->
+                                    {% if patient_data.last_symptom %}
+                                        <div class="mb-3">
+                                            <small class="text-muted">Latest Symptoms:</small>
+                                            <div class="fw-bold text-{% if patient_data.last_symptom.overall_severity >= 7 %}danger{% elif patient_data.last_symptom.overall_severity >= 5 %}warning{% else %}success{% endif %}">
+                                                Severity: {{ patient_data.last_symptom.overall_severity }}/10
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="card-footer">
+                                    <div class="btn-group w-100" role="group">
+                                        <a href="{% url 'clinician_patient_overview' patient_data.patient.id %}" 
+                                           class="btn btn-outline-primary btn-sm" title="Patient Overview">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'clinician_prescribe_medication' patient_data.patient.id %}" 
+                                           class="btn btn-outline-success btn-sm" title="Prescribe Medication">
+                                            <i class="fas fa-pills"></i>
+                                        </a>
+                                        <a href="{% url 'clinician_message_patient' patient_data.patient.id %}" 
+                                           class="btn btn-outline-info btn-sm" title="Message Patient">
+                                            <i class="fas fa-comment"></i>
+                                        </a>
+                                        <a href="{% url 'clinician_patient_treatment_plan' patient_data.patient.id %}" 
+                                           class="btn btn-outline-warning btn-sm" title="Treatment Plan">
+                                            <i class="fas fa-clipboard-list"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-user-plus fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No patients found</h5>
+                    <p class="text-muted">
+                        {% if search_query or status_filter != 'all' %}
+                            No patients match your current search criteria.
+                        {% else %}
+                            You don't have any patients assigned yet.
+                        {% endif %}
+                    </p>
+                    {% if not search_query and status_filter == 'all' %}
+                        <a href="{% url 'clinician_add_patient' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Add First Patient
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

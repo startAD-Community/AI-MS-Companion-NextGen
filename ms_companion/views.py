@@ -234,9 +234,17 @@ def caregiver_dashboard(request):
     from django.utils import timezone
     from datetime import timedelta
     
-    # Get linked patients
+    # Get linked patients with alert counts
     linked_patients = CaregiverLink.objects.filter(caregiver=request.user, status='active')
     patient_ids = [link.patient.id for link in linked_patients]
+    
+    # Add alert counts for each patient
+    for link in linked_patients:
+        link.unread_alerts_count = CaregiverAlert.objects.filter(
+            caregiver=request.user,
+            patient=link.patient,
+            is_read=False
+        ).count()
     
     # Get recent alerts
     recent_alerts = CaregiverAlert.objects.filter(
@@ -353,14 +361,106 @@ def clinician_dashboard(request):
         messages.error(request, 'Access denied. This area is for clinicians only.')
         return redirect('home')
     
-    # Get clinician-specific data
-    from authentication.models import User
-    from journaling.models import JournalEntry
+    from authentication.models import ClinicianLink, User
+    from journaling.models import JournalEntry, SymptomEntry, Medication
+    from django.db.models import Avg, Count, Max
+    from django.utils import timezone
+    from datetime import timedelta
     
-    # Get assigned patients (for now, all patients - in real app, this would be based on assignments)
-    assigned_patients = User.objects.filter(role='patient')
+    # Get assigned patients through ClinicianLink
+    patient_links = ClinicianLink.objects.filter(
+        clinician=request.user,
+        status='active',
+        can_view_journals=True
+    ).select_related('patient', 'patient__profile')
     
-    # Recent patient activity
+    assigned_patients = [link.patient for link in patient_links]
+    
+    # Get patient data with health metrics for Patient Overview
+    patients_data = []
+    thirty_days_ago = timezone.now() - timedelta(days=30)
+    
+    for link in patient_links:
+        patient = link.patient
+        
+        # Get recent journal entries
+        recent_entries = JournalEntry.objects.filter(
+            user=patient,
+            created_at__gte=thirty_days_ago
+        ).order_by('-created_at')
+        
+        # Get recent symptom entries
+        recent_symptoms = SymptomEntry.objects.filter(
+            user=patient,
+            created_at__gte=thirty_days_ago
+        ).order_by('-created_at')
+        
+        # Get current medications
+        current_medications = Medication.objects.filter(
+            user=patient,
+            is_active=True
+        )
+        
+        # Calculate health metrics
+        last_entry = recent_entries.first()
+        last_symptom = recent_symptoms.first()
+        
+        # Calculate average mood and energy
+        avg_mood = recent_entries.filter(mood_level__isnull=False).aggregate(
+            avg_mood=Avg('mood_level')
+        )['avg_mood'] or 0
+        
+        avg_energy = recent_entries.filter(energy_level__isnull=False).aggregate(
+            avg_energy=Avg('energy_level')
+        )['avg_energy'] or 0
+        
+        # Calculate medication adherence
+        total_medications = current_medications.count()
+        adherence_rate = 0
+        if total_medications > 0:
+            # Simple adherence calculation - in real app, this would be more sophisticated
+            adherence_rate = 85  # Placeholder
+        
+        # Determine health status
+        health_status = 'stable'
+        if last_symptom and last_symptom.overall_severity and last_symptom.overall_severity > 7:
+            health_status = 'needs_attention'
+        elif avg_mood and avg_mood < 3:
+            health_status = 'needs_attention'
+        elif adherence_rate < 70:
+            health_status = 'needs_attention'
+        
+        # Get most common symptom
+        most_common_symptom = 'None'
+        if last_symptom and last_symptom.symptoms:
+            try:
+                import json
+                if isinstance(last_symptom.symptoms, str):
+                    symptoms_dict = json.loads(last_symptom.symptoms)
+                else:
+                    symptoms_dict = last_symptom.symptoms
+                
+                if symptoms_dict:
+                    # Get the symptom with highest severity
+                    most_common_symptom = max(symptoms_dict.items(), key=lambda x: x[1])[0]
+            except (json.JSONDecodeError, TypeError, ValueError):
+                most_common_symptom = 'Unknown'
+        
+        patients_data.append({
+            'patient': patient,
+            'link': link,
+            'last_entry': last_entry,
+            'last_symptom': last_symptom,
+            'avg_mood': round(avg_mood, 1) if avg_mood else 0,
+            'avg_energy': round(avg_energy, 1) if avg_energy else 0,
+            'adherence_rate': adherence_rate,
+            'health_status': health_status,
+            'medication_count': total_medications,
+            'recent_entries_count': recent_entries.count(),
+            'most_common_symptom': most_common_symptom,
+        })
+    
+    # Recent patient activity (all patients)
     recent_entries = JournalEntry.objects.filter(
         user__in=assigned_patients
     ).order_by('-created_at')[:10]
@@ -368,7 +468,8 @@ def clinician_dashboard(request):
     context = {
         'user': request.user,
         'assigned_patients': assigned_patients,
-        'patient_count': assigned_patients.count(),
+        'patients_data': patients_data,  # New detailed patient data
+        'patient_count': len(assigned_patients),
         'recent_entries': recent_entries,
     }
     
@@ -1471,3 +1572,827 @@ def clinician_message_patient(request, patient_id):
     }
     
     return render(request, 'roles/clinician/message_patient.html', context)
+
+
+@login_required
+def clinician_patients_list(request):
+    """Dedicated patient list page with search, filters, and sorting."""
+    if request.user.role != 'clinician':
+        messages.error(request, 'Access denied. This area is for clinicians only.')
+        return redirect('home')
+    
+    from authentication.models import ClinicianLink, User
+    from journaling.models import JournalEntry, SymptomEntry, Medication
+    from django.db.models import Q, Count, Avg, Max
+    from django.utils import timezone
+    from datetime import timedelta
+    
+    # Get search and filter parameters
+    search_query = request.GET.get('q', '').strip()
+    status_filter = request.GET.get('status', 'all')
+    sort_by = request.GET.get('sort', 'name')
+    sort_order = request.GET.get('order', 'asc')
+    
+    # Get active patient links
+    patient_links = ClinicianLink.objects.filter(
+        clinician=request.user,
+        status='active',
+        can_view_journals=True
+    ).select_related('patient', 'patient__profile')
+    
+    # Apply search filter
+    if search_query:
+        patient_links = patient_links.filter(
+            Q(patient__first_name__icontains=search_query) |
+            Q(patient__last_name__icontains=search_query) |
+            Q(patient__username__icontains=search_query) |
+            Q(patient__email__icontains=search_query)
+        )
+    
+    # Get patient data with health metrics
+    patients_data = []
+    thirty_days_ago = timezone.now() - timedelta(days=30)
+    
+    for link in patient_links:
+        patient = link.patient
+        
+        # Get recent journal entries
+        recent_entries = JournalEntry.objects.filter(
+            user=patient,
+            created_at__gte=thirty_days_ago
+        ).order_by('-created_at')
+        
+        # Get recent symptom entries
+        recent_symptoms = SymptomEntry.objects.filter(
+            user=patient,
+            created_at__gte=thirty_days_ago
+        ).order_by('-created_at')
+        
+        # Get current medications
+        current_medications = Medication.objects.filter(
+            user=patient,
+            is_active=True
+        )
+        
+        # Calculate health metrics
+        last_entry = recent_entries.first()
+        last_symptom = recent_symptoms.first()
+        
+        # Calculate average mood and energy
+        avg_mood = recent_entries.filter(mood_level__isnull=False).aggregate(
+            avg_mood=Avg('mood_level')
+        )['avg_mood'] or 0
+        
+        avg_energy = recent_entries.filter(energy_level__isnull=False).aggregate(
+            avg_energy=Avg('energy_level')
+        )['avg_energy'] or 0
+        
+        # Calculate medication adherence
+        total_medications = current_medications.count()
+        adherence_rate = 0
+        if total_medications > 0:
+            # Simple adherence calculation - in real app, this would be more sophisticated
+            adherence_rate = 85  # Placeholder
+        
+        # Determine health status
+        health_status = 'stable'
+        if last_symptom and last_symptom.overall_severity and last_symptom.overall_severity > 7:
+            health_status = 'needs_attention'
+        elif avg_mood and avg_mood < 3:
+            health_status = 'needs_attention'
+        elif adherence_rate < 70:
+            health_status = 'needs_attention'
+        
+        patients_data.append({
+            'patient': patient,
+            'link': link,
+            'last_entry': last_entry,
+            'last_symptom': last_symptom,
+            'avg_mood': round(avg_mood, 1) if avg_mood else 'N/A',
+            'avg_energy': round(avg_energy, 1) if avg_energy else 'N/A',
+            'adherence_rate': adherence_rate,
+            'health_status': health_status,
+            'medication_count': total_medications,
+            'recent_entries_count': recent_entries.count(),
+        })
+    
+    # Apply status filter
+    if status_filter != 'all':
+        patients_data = [p for p in patients_data if p['health_status'] == status_filter]
+    
+    # Apply sorting
+    if sort_by == 'name':
+        patients_data.sort(key=lambda x: f"{x['patient'].first_name or ''} {x['patient'].last_name or ''} {x['patient'].username}".strip(), reverse=(sort_order == 'desc'))
+    elif sort_by == 'last_activity':
+        patients_data.sort(key=lambda x: x['last_entry'].created_at if x['last_entry'] else timezone.now() - timedelta(days=365), reverse=(sort_order == 'desc'))
+    elif sort_by == 'health_status':
+        status_order = {'needs_attention': 0, 'stable': 1}
+        patients_data.sort(key=lambda x: status_order.get(x['health_status'], 2), reverse=(sort_order == 'desc'))
+    
+    context = {
+        'patients_data': patients_data,
+        'search_query': search_query,
+        'status_filter': status_filter,
+        'sort_by': sort_by,
+        'sort_order': sort_order,
+        'total_patients': len(patients_data),
+    }
+    
+    return render(request, 'roles/clinician/patient_list.html', context)
+
+
+@login_required
+def clinician_analytics(request):
+    """Comprehensive analytics dashboard with population health metrics and trend charts."""
+    if request.user.role != 'clinician':
+        messages.error(request, 'Access denied. This area is for clinicians only.')
+        return redirect('home')
+    
+    from authentication.models import ClinicianLink, User
+    from journaling.models import JournalEntry, SymptomEntry, Medication, MedicationLog
+    from django.db.models import Q, Count, Avg, Max, Min
+    from django.utils import timezone
+    from datetime import timedelta
+    import json
+    
+    # Get date range filter
+    days_back = int(request.GET.get('days', 30))
+    start_date = timezone.now() - timedelta(days=days_back)
+    
+    # Get active patient links
+    patient_links = ClinicianLink.objects.filter(
+        clinician=request.user,
+        status='active',
+        can_view_journals=True
+    ).select_related('patient')
+    
+    patient_ids = [link.patient_id for link in patient_links]
+    
+    if not patient_ids:
+        context = {
+            'total_patients': 0,
+            'no_data': True,
+            'days_back': days_back,
+        }
+        return render(request, 'roles/clinician/analytics.html', context)
+    
+    # Population Health Metrics
+    total_patients = len(patient_ids)
+    
+    # Get recent journal entries for all patients
+    recent_entries = JournalEntry.objects.filter(
+        user_id__in=patient_ids,
+        created_at__gte=start_date
+    )
+    
+    # Get recent symptom entries
+    recent_symptoms = SymptomEntry.objects.filter(
+        user_id__in=patient_ids,
+        created_at__gte=start_date
+    )
+    
+    # Get current medications
+    current_medications = Medication.objects.filter(
+        user_id__in=patient_ids,
+        is_active=True
+    )
+    
+    # Calculate average mood and energy levels
+    avg_mood = recent_entries.filter(mood_level__isnull=False).aggregate(
+        avg_mood=Avg('mood_level')
+    )['avg_mood'] or 0
+    
+    avg_energy = recent_entries.filter(energy_level__isnull=False).aggregate(
+        avg_energy=Avg('energy_level')
+    )['avg_energy'] or 0
+    
+    # Calculate medication adherence (simplified)
+    total_medications = current_medications.count()
+    adherence_rate = 85  # Placeholder - in real app, calculate from MedicationLog
+    
+    # Most common symptoms
+    all_symptoms = []
+    for entry in recent_symptoms:
+        if entry.symptoms:
+            if isinstance(entry.symptoms, str):
+                try:
+                    symptoms_dict = json.loads(entry.symptoms)
+                except json.JSONDecodeError:
+                    continue
+            else:
+                symptoms_dict = entry.symptoms
+            
+            for symptom, severity in symptoms_dict.items():
+                all_symptoms.append(symptom)
+    
+    from collections import Counter
+    common_symptoms = Counter(all_symptoms).most_common(5)
+    
+    # Trend data for charts
+    # Group data by day for trend analysis
+    daily_data = {}
+    for i in range(days_back):
+        date = (timezone.now() - timedelta(days=i)).date()
+        daily_data[date.isoformat()] = {
+            'mood': [],
+            'energy': [],
+            'symptom_severity': [],
+            'entries_count': 0,
+        }
+    
+    # Populate daily data
+    for entry in recent_entries:
+        date_key = entry.entry_date.isoformat()
+        if date_key in daily_data:
+            if entry.mood_level:
+                daily_data[date_key]['mood'].append(int(entry.mood_level))
+            if entry.energy_level:
+                daily_data[date_key]['energy'].append(int(entry.energy_level))
+            daily_data[date_key]['entries_count'] += 1
+    
+    for entry in recent_symptoms:
+        date_key = entry.entry_date.isoformat()
+        if date_key in daily_data and entry.overall_severity:
+            daily_data[date_key]['symptom_severity'].append(entry.overall_severity)
+    
+    # Calculate daily averages
+    trend_data = {
+        'dates': [],
+        'mood': [],
+        'energy': [],
+        'symptom_severity': [],
+        'entries_count': [],
+    }
+    
+    for date_str in sorted(daily_data.keys()):
+        data = daily_data[date_str]
+        trend_data['dates'].append(date_str)
+        trend_data['mood'].append(round(sum(data['mood']) / len(data['mood']), 1) if data['mood'] else 0)
+        trend_data['energy'].append(round(sum(data['energy']) / len(data['energy']), 1) if data['energy'] else 0)
+        trend_data['symptom_severity'].append(round(sum(data['symptom_severity']) / len(data['symptom_severity']), 1) if data['symptom_severity'] else 0)
+        trend_data['entries_count'].append(data['entries_count'])
+    
+    # Risk stratification
+    patients_needing_attention = 0
+    high_symptom_alerts = 0
+    low_adherence_warnings = 0
+    
+    for link in patient_links:
+        patient = link.patient
+        
+        # Check for high symptom severity
+        recent_patient_symptoms = SymptomEntry.objects.filter(
+            user=patient,
+            created_at__gte=start_date,
+            overall_severity__gte=7
+        ).count()
+        
+        if recent_patient_symptoms > 0:
+            high_symptom_alerts += 1
+            patients_needing_attention += 1
+        
+        # Check for low mood
+        recent_patient_entries = JournalEntry.objects.filter(
+            user=patient,
+            created_at__gte=start_date,
+            mood_level__lte='2'
+        ).count()
+        
+        if recent_patient_entries > 0:
+            patients_needing_attention += 1
+        
+        # Check for low adherence (placeholder)
+        if adherence_rate < 70:
+            low_adherence_warnings += 1
+    
+    context = {
+        'total_patients': total_patients,
+        'avg_mood': round(avg_mood, 1) if avg_mood else 'N/A',
+        'avg_energy': round(avg_energy, 1) if avg_energy else 'N/A',
+        'adherence_rate': adherence_rate,
+        'common_symptoms': common_symptoms,
+        'trend_data': json.dumps(trend_data),
+        'patients_needing_attention': patients_needing_attention,
+        'high_symptom_alerts': high_symptom_alerts,
+        'low_adherence_warnings': low_adherence_warnings,
+        'days_back': days_back,
+        'no_data': False,
+    }
+    
+    return render(request, 'roles/clinician/analytics.html', context)
+
+
+@login_required
+def clinician_treatment_plans(request):
+    """Patient selection page for treatment plan management."""
+    if request.user.role != 'clinician':
+        messages.error(request, 'Access denied. This area is for clinicians only.')
+        return redirect('home')
+    
+    from authentication.models import ClinicianLink, User
+    from journaling.models import Medication
+    from django.db.models import Q
+    
+    # Get search parameter
+    search_query = request.GET.get('q', '').strip()
+    
+    # Get active patient links
+    patient_links = ClinicianLink.objects.filter(
+        clinician=request.user,
+        status='active',
+        can_view_journals=True
+    ).select_related('patient', 'patient__profile')
+    
+    # Apply search filter
+    if search_query:
+        patient_links = patient_links.filter(
+            Q(patient__first_name__icontains=search_query) |
+            Q(patient__last_name__icontains=search_query) |
+            Q(patient__username__icontains=search_query) |
+            Q(patient__email__icontains=search_query)
+        )
+    
+    # Get treatment plan data for each patient
+    patients_data = []
+    for link in patient_links:
+        patient = link.patient
+        
+        # Get current medications
+        current_medications = Medication.objects.filter(
+            user=patient,
+            is_active=True
+        )
+        
+        # Get total medications (active + inactive)
+        total_medications = Medication.objects.filter(user=patient).count()
+        
+        patients_data.append({
+            'patient': patient,
+            'link': link,
+            'current_medications': current_medications,
+            'medication_count': current_medications.count(),
+            'total_medications': total_medications,
+        })
+    
+    context = {
+        'patients_data': patients_data,
+        'search_query': search_query,
+        'total_patients': len(patients_data),
+    }
+    
+    return render(request, 'roles/clinician/treatment_plans.html', context)
+
+
+@login_required
+def clinician_patient_treatment_plan(request, patient_id):
+    """Individual patient treatment plan management."""
+    if request.user.role != 'clinician':
+        messages.error(request, 'Access denied. This area is for clinicians only.')
+        return redirect('home')
+    
+    from authentication.models import ClinicianLink, User
+    from journaling.models import Medication, MedicationLog, JournalEntry, SymptomEntry
+    from django.db.models import Avg, Count
+    from django.utils import timezone
+    from datetime import timedelta
+    
+    # Check if clinician has permission to view this patient
+    clinician_link = ClinicianLink.objects.filter(
+        clinician=request.user,
+        patient_id=patient_id,
+        status='active',
+        can_view_journals=True
+    ).first()
+    
+    if not clinician_link:
+        messages.error(request, 'Access denied. You do not have permission to view this patient.')
+        return redirect('clinician_treatment_plans')
+    
+    # Get the patient
+    try:
+        patient = User.objects.get(id=patient_id, role='patient')
+    except User.DoesNotExist:
+        messages.error(request, 'Patient not found.')
+        return redirect('clinician_treatment_plans')
+    
+    # Get current medications with adherence data
+    current_medications = Medication.objects.filter(
+        user=patient,
+        is_active=True
+    ).order_by('-created_at')
+    
+    # Calculate adherence for each medication
+    thirty_days_ago = timezone.now() - timedelta(days=30)
+    for medication in current_medications:
+        # Get recent logs for this medication
+        recent_logs = MedicationLog.objects.filter(
+            medication=medication,
+            actual_time__gte=thirty_days_ago
+        )
+        
+        taken_doses = recent_logs.filter(log_type='dose_taken').count()
+        missed_doses = recent_logs.filter(log_type='dose_missed').count()
+        side_effects = recent_logs.filter(log_type='side_effect').count()
+        
+        total_doses = taken_doses + missed_doses
+        adherence_rate = (taken_doses / total_doses * 100) if total_doses > 0 else 0
+        
+        medication.adherence_data = {
+            'taken': taken_doses,
+            'missed': missed_doses,
+            'side_effects': side_effects,
+            'adherence_rate': round(adherence_rate, 1),
+        }
+    
+    # Get recent symptom entries for timeline
+    recent_symptoms = SymptomEntry.objects.filter(
+        user=patient,
+        created_at__gte=thirty_days_ago
+    ).order_by('-created_at')[:10]
+    
+    # Get recent journal entries
+    recent_entries = JournalEntry.objects.filter(
+        user=patient,
+        created_at__gte=thirty_days_ago
+    ).order_by('-created_at')[:10]
+    
+    # Calculate treatment effectiveness metrics
+    avg_mood = recent_entries.filter(mood_level__isnull=False).aggregate(
+        avg_mood=Avg('mood_level')
+    )['avg_mood'] or 0
+    
+    avg_energy = recent_entries.filter(energy_level__isnull=False).aggregate(
+        avg_energy=Avg('energy_level')
+    )['avg_energy'] or 0
+    
+    avg_symptom_severity = recent_symptoms.aggregate(
+        avg_severity=Avg('overall_severity')
+    )['avg_severity'] or 0
+    
+    # Get treatment history (all medications)
+    treatment_history = Medication.objects.filter(
+        user=patient
+    ).order_by('-created_at')
+    
+    context = {
+        'patient': patient,
+        'clinician_link': clinician_link,
+        'current_medications': current_medications,
+        'recent_symptoms': recent_symptoms,
+        'recent_entries': recent_entries,
+        'treatment_history': treatment_history,
+        'health_metrics': {
+            'avg_mood': round(avg_mood, 1) if avg_mood else 'N/A',
+            'avg_energy': round(avg_energy, 1) if avg_energy else 'N/A',
+            'avg_symptom_severity': round(avg_symptom_severity, 1) if avg_symptom_severity else 'N/A',
+        },
+        'thirty_days_ago': thirty_days_ago,
+    }
+    
+    return render(request, 'roles/clinician/patient_treatment_plan.html', context)
+
+
+# =============================================================================
+# CLINICIAN APPOINTMENT MANAGEMENT
+# =============================================================================
+
+@login_required
+def clinician_schedule_list(request):
+    """
+    Display calendar view of all appointments for the clinician.
+    """
+    if request.user.role != 'clinician':
+        messages.error(request, 'Access denied. This area is for clinicians only.')
+        return redirect('home')
+    
+    from authentication.models import ClinicianLink, CareAppointment, AppointmentParticipant
+    from django.utils import timezone
+    from datetime import datetime
+    
+    # Get date range for calendar
+    today = timezone.now().date()
+    month = request.GET.get('month', today.month)
+    year = request.GET.get('year', today.year)
+    
+    try:
+        month = int(month)
+        year = int(year)
+    except (ValueError, TypeError):
+        month = today.month
+        year = today.year
+    
+    # Get appointments for the month where clinician is either:
+    # 1. The primary caregiver (if they have caregiver role)
+    # 2. A participant in the appointment
+    start_date = datetime(year, month, 1).date()
+    if month == 12:
+        end_date = datetime(year + 1, 1, 1).date()
+    else:
+        end_date = datetime(year, month + 1, 1).date()
+    
+    # Get appointments where clinician is the primary caregiver
+    primary_appointments = CareAppointment.objects.filter(
+        caregiver=request.user,
+        start_time__date__gte=start_date,
+        start_time__date__lt=end_date
+    ).order_by('start_time')
+    
+    # Get appointments where clinician is a participant
+    participant_appointments = CareAppointment.objects.filter(
+        participants__participant=request.user,
+        start_time__date__gte=start_date,
+        start_time__date__lt=end_date
+    ).order_by('start_time')
+    
+    # Combine and deduplicate
+    all_appointments = (primary_appointments | participant_appointments).distinct()
+    
+    # Get linked patients for filter
+    linked_patients = User.objects.filter(
+        clinician_links_as_patient__clinician=request.user,
+        clinician_links_as_patient__status='active'
+    ).distinct()
+    
+    context = {
+        'appointments': all_appointments,
+        'linked_patients': linked_patients,
+        'current_month': month,
+        'current_year': year,
+        'today': today,
+    }
+    
+    return render(request, 'roles/clinician/schedule.html', context)
+
+
+@login_required
+def clinician_schedule_create(request):
+    """
+    Create a new appointment for a patient.
+    """
+    if request.user.role != 'clinician':
+        messages.error(request, 'Access denied. This area is for clinicians only.')
+        return redirect('home')
+    
+    from authentication.models import ClinicianLink, CareAppointment, AppointmentParticipant
+    from django.utils import timezone
+    from datetime import datetime
+    
+    if request.method == 'POST':
+        try:
+            # Get form data
+            title = request.POST.get('title', '').strip()
+            description = request.POST.get('description', '').strip()
+            appointment_type = request.POST.get('appointment_type', 'medical')
+            patient_id = request.POST.get('patient')
+            start_time_str = request.POST.get('start_time')
+            end_time_str = request.POST.get('end_time')
+            location = request.POST.get('location', '').strip()
+            is_virtual = request.POST.get('is_virtual') == 'on'
+            meeting_link = request.POST.get('meeting_link', '').strip()
+            notes = request.POST.get('notes', '').strip()
+            preparation_notes = request.POST.get('preparation_notes', '').strip()
+            participant_ids = request.POST.getlist('participants')
+            
+            # Validate required fields
+            if not all([title, patient_id, start_time_str, end_time_str]):
+                messages.error(request, 'Please fill in all required fields.')
+                return redirect('clinician_schedule_create')
+            
+            # Parse datetime strings
+            start_time = datetime.fromisoformat(start_time_str.replace('Z', '+00:00'))
+            end_time = datetime.fromisoformat(end_time_str.replace('Z', '+00:00'))
+            
+            # Validate patient relationship
+            patient = get_object_or_404(
+                User,
+                id=patient_id,
+                clinician_links_as_patient__clinician=request.user,
+                clinician_links_as_patient__status='active'
+            )
+            
+            # Create appointment with clinician as caregiver (for compatibility)
+            appointment = CareAppointment.objects.create(
+                title=title,
+                description=description,
+                appointment_type=appointment_type,
+                start_time=start_time,
+                end_time=end_time,
+                location=location,
+                is_virtual=is_virtual,
+                meeting_link=meeting_link,
+                notes=notes,
+                preparation_notes=preparation_notes,
+                created_by=request.user,
+                patient=patient,
+                caregiver=request.user,  # Clinician acts as primary caregiver for the appointment
+                reminder_times=[24, 2, 0.5]  # 24 hours, 2 hours, 30 minutes before
+            )
+            
+            # Add participants
+            for participant_id in participant_ids:
+                if participant_id:
+                    participant = User.objects.get(id=participant_id)
+                    AppointmentParticipant.objects.create(
+                        appointment=appointment,
+                        participant=participant
+                    )
+            
+            messages.success(request, f'Appointment "{title}" created successfully.')
+            return redirect('clinician_schedule_detail', appointment_id=appointment.id)
+            
+        except Exception as e:
+            messages.error(request, f'Error creating appointment: {str(e)}')
+    
+    # Get linked patients and potential participants
+    linked_patients = User.objects.filter(
+        clinician_links_as_patient__clinician=request.user,
+        clinician_links_as_patient__status='active'
+    ).distinct()
+    
+    caregivers = User.objects.filter(role='caregiver')
+    
+    context = {
+        'linked_patients': linked_patients,
+        'caregivers': caregivers,
+        'appointment_types': CareAppointment.AppointmentType.choices,
+    }
+    
+    return render(request, 'roles/clinician/schedule_form.html', context)
+
+
+@login_required
+def clinician_schedule_detail(request, appointment_id):
+    """
+    View and edit appointment details.
+    """
+    if request.user.role != 'clinician':
+        messages.error(request, 'Access denied. This area is for clinicians only.')
+        return redirect('home')
+    
+    from authentication.models import CareAppointment, AppointmentParticipant
+    
+    appointment = get_object_or_404(
+        CareAppointment,
+        id=appointment_id
+    )
+    
+    # Check if clinician has access to this appointment
+    has_access = (
+        appointment.caregiver == request.user or
+        appointment.participants.filter(participant=request.user).exists()
+    )
+    
+    if not has_access:
+        messages.error(request, 'You do not have access to this appointment.')
+        return redirect('clinician_schedule')
+    
+    participants = appointment.participants.all()
+    
+    context = {
+        'appointment': appointment,
+        'participants': participants,
+    }
+    
+    return render(request, 'roles/clinician/schedule_detail.html', context)
+
+
+@login_required
+@require_http_methods(["POST"])
+def clinician_schedule_confirm(request, appointment_id):
+    """
+    Confirm an appointment.
+    """
+    if request.user.role != 'clinician':
+        return JsonResponse({'error': 'Access denied'}, status=403)
+    
+    from authentication.models import CareAppointment
+    
+    try:
+        appointment = get_object_or_404(CareAppointment, id=appointment_id)
+        
+        # Check if clinician has access
+        has_access = (
+            appointment.caregiver == request.user or
+            appointment.participants.filter(participant=request.user).exists()
+        )
+        
+        if not has_access:
+            return JsonResponse({'error': 'Access denied'}, status=403)
+        
+        appointment.status = 'confirmed'
+        appointment.caregiver_confirmed = True
+        appointment.save()
+        
+        return JsonResponse({'success': True})
+        
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
+
+
+@login_required
+@require_http_methods(["POST"])
+def clinician_schedule_cancel(request, appointment_id):
+    """
+    Cancel an appointment.
+    """
+    if request.user.role != 'clinician':
+        return JsonResponse({'error': 'Access denied'}, status=403)
+    
+    from authentication.models import CareAppointment
+    from django.utils import timezone
+    
+    try:
+        appointment = get_object_or_404(CareAppointment, id=appointment_id)
+        
+        # Check if clinician has access
+        has_access = (
+            appointment.caregiver == request.user or
+            appointment.participants.filter(participant=request.user).exists()
+        )
+        
+        if not has_access:
+            return JsonResponse({'error': 'Access denied'}, status=403)
+        
+        reason = request.POST.get('reason', '')
+        appointment.cancel(reason)
+        
+        return JsonResponse({'success': True})
+        
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
+
+
+@login_required
+def clinician_schedule_api_events(request):
+    """
+    JSON API endpoint for calendar events.
+    """
+    if request.user.role != 'clinician':
+        return JsonResponse({'error': 'Access denied'}, status=403)
+    
+    from authentication.models import CareAppointment
+    from datetime import datetime
+    
+    # Get date range
+    start = request.GET.get('start')
+    end = request.GET.get('end')
+    
+    if not start or not end:
+        return JsonResponse({'error': 'Start and end dates required'}, status=400)
+    
+    try:
+        start_date = datetime.fromisoformat(start.replace('Z', '+00:00'))
+        end_date = datetime.fromisoformat(end.replace('Z', '+00:00'))
+    except ValueError:
+        return JsonResponse({'error': 'Invalid date format'}, status=400)
+    
+    # Get appointments in date range where clinician has access
+    primary_appointments = CareAppointment.objects.filter(
+        caregiver=request.user,
+        start_time__gte=start_date,
+        start_time__lt=end_date
+    )
+    
+    participant_appointments = CareAppointment.objects.filter(
+        participants__participant=request.user,
+        start_time__gte=start_date,
+        start_time__lt=end_date
+    )
+    
+    appointments = (primary_appointments | participant_appointments).distinct()
+    
+    # Format events for calendar
+    events = []
+    for appointment in appointments:
+        events.append({
+            'id': str(appointment.id),
+            'title': appointment.title,
+            'start': appointment.start_time.isoformat(),
+            'end': appointment.end_time.isoformat(),
+            'allDay': False,
+            'backgroundColor': _get_clinician_appointment_color(appointment),
+            'borderColor': _get_clinician_appointment_color(appointment),
+            'textColor': '#ffffff',
+            'extendedProps': {
+                'appointment_type': appointment.appointment_type,
+                'status': appointment.status,
+                'location': appointment.location,
+                'patient': appointment.patient.username,
+            }
+        })
+    
+    return JsonResponse(events, safe=False)
+
+
+def _get_clinician_appointment_color(appointment):
+    """Get color for appointment based on type and status."""
+    if appointment.status == 'cancelled':
+        return '#6B7280'
+    elif appointment.status == 'completed':
+        return '#3B82F6'
+    elif appointment.status == 'confirmed':
+        return '#10B981'
+    elif appointment.status == 'pending':
+        return '#F59E0B'
+    else:
+        return '#8B5CF6'

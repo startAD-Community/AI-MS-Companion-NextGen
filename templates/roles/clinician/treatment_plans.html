@@ -1,0 +1,172 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Treatment Plans - MS Companion{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-2">
+                        <i class="fas fa-prescription me-2 text-primary"></i>
+                        Treatment Plans
+                    </h2>
+                    <p class="text-muted mb-0">Manage treatment plans for all patients under your care</p>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-primary fs-6">{{ total_patients }} Patient{{ total_patients|pluralize }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-6">
+                            <label for="search" class="form-label">Search Patients</label>
+                            <input type="text" class="form-control" id="search" name="q" 
+                                   value="{{ search_query }}" placeholder="Search by name, email, or username">
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="fas fa-search me-1"></i>Search
+                            </button>
+                            <a href="{% url 'clinician_treatment_plans' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-1"></i>Clear
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient List -->
+    <div class="row">
+        <div class="col-12">
+            {% if patients_data %}
+                <div class="row">
+                    {% for patient_data in patients_data %}
+                        <div class="col-lg-6 col-xl-4 mb-4">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0">{{ patient_data.patient.first_name|default:patient_data.patient.username }}</h6>
+                                            <small class="text-muted">{{ patient_data.patient.email }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <!-- Treatment Summary -->
+                                    <div class="row mb-3">
+                                        <div class="col-6">
+                                            <div class="text-center">
+                                                <div class="h5 text-primary mb-0">{{ patient_data.medication_count }}</div>
+                                                <small class="text-muted">Active Medications</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="text-center">
+                                                <div class="h5 text-info mb-0">{{ patient_data.total_medications }}</div>
+                                                <small class="text-muted">Total Medications</small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Current Medications Preview -->
+                                    {% if patient_data.current_medications %}
+                                        <div class="mb-3">
+                                            <small class="text-muted">Current Medications:</small>
+                                            <div class="mt-1">
+                                                {% for medication in patient_data.current_medications|slice:":3" %}
+                                                    <span class="badge bg-light text-dark me-1 mb-1">
+                                                        {{ medication.name }} ({{ medication.dosage }})
+                                                    </span>
+                                                {% endfor %}
+                                                {% if patient_data.current_medications.count > 3 %}
+                                                    <span class="badge bg-secondary">
+                                                        +{{ patient_data.current_medications.count|add:"-3" }} more
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    {% else %}
+                                        <div class="mb-3">
+                                            <div class="alert alert-info py-2 mb-0">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                No active medications
+                                            </div>
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- Treatment Status -->
+                                    <div class="mb-3">
+                                        <small class="text-muted">Treatment Status:</small>
+                                        <div class="mt-1">
+                                            {% if patient_data.medication_count > 0 %}
+                                                <span class="badge bg-success">Active Treatment</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">No Active Treatment</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <div class="d-grid">
+                                        <a href="{% url 'clinician_patient_treatment_plan' patient_data.patient.id %}" 
+                                           class="btn btn-primary">
+                                            <i class="fas fa-clipboard-list me-1"></i>
+                                            Manage Treatment Plan
+                                        </a>
+                                    </div>
+                                    <div class="row mt-2">
+                                        <div class="col-6">
+                                            <a href="{% url 'clinician_patient_overview' patient_data.patient.id %}" 
+                                               class="btn btn-outline-primary btn-sm w-100">
+                                                <i class="fas fa-eye me-1"></i>Overview
+                                            </a>
+                                        </div>
+                                        <div class="col-6">
+                                            <a href="{% url 'clinician_prescribe_medication' patient_data.patient.id %}" 
+                                               class="btn btn-outline-success btn-sm w-100">
+                                                <i class="fas fa-pills me-1"></i>Prescribe
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-prescription fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No patients found</h5>
+                    <p class="text-muted">
+                        {% if search_query %}
+                            No patients match your search criteria.
+                        {% else %}
+                            You don't have any patients assigned yet.
+                        {% endif %}
+                    </p>
+                    {% if not search_query %}
+                        <a href="{% url 'clinician_add_patient' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Add First Patient
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

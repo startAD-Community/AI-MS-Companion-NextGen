@@ -106,6 +106,20 @@ urlpatterns = [
     # Patient monitoring
     path("caregiver/patients/", views.caregiver_patients_list, name="caregiver_patients"),
     path("caregiver/patient/<uuid:patient_id>/status/", views.caregiver_patient_status, name="caregiver_patient_status"),
+    
+    # Clinician: Quick Actions
+    path("clinician/patients/", views.clinician_patients_list, name="clinician_patients_list"),
+    path("clinician/analytics/", views.clinician_analytics, name="clinician_analytics"),
+    path("clinician/treatment-plans/", views.clinician_treatment_plans, name="clinician_treatment_plans"),
+    path("clinician/patient/<uuid:patient_id>/treatment-plan/", views.clinician_patient_treatment_plan, name="clinician_patient_treatment_plan"),
+    
+    # Clinician: Appointment Management
+    path("clinician/schedule/", views.clinician_schedule_list, name="clinician_schedule"),
+    path("clinician/schedule/create/", views.clinician_schedule_create, name="clinician_schedule_create"),
+    path("clinician/schedule/<uuid:appointment_id>/", views.clinician_schedule_detail, name="clinician_schedule_detail"),
+    path("clinician/schedule/<uuid:appointment_id>/confirm/", views.clinician_schedule_confirm, name="clinician_schedule_confirm"),
+    path("clinician/schedule/<uuid:appointment_id>/cancel/", views.clinician_schedule_cancel, name="clinician_schedule_cancel"),
+    path("clinician/schedule/api/events/", views.clinician_schedule_api_events, name="clinician_schedule_api_events"),
 ]
 
 # Serve media and static files during development

@@ -1,0 +1,319 @@
+{% extends 'base/base.html' %}
+
+{% block title %}{{ patient.first_name|default:patient.username }} - Treatment Plan - MS Companion{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-2">
+                        <i class="fas fa-clipboard-list me-2 text-primary"></i>
+                        Treatment Plan
+                    </h2>
+                    <p class="text-muted mb-0">
+                        Managing treatment for {{ patient.first_name|default:patient.username }}
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'clinician_treatment_plans' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back to All Patients
+                    </a>
+                    <a href="{% url 'clinician_prescribe_medication' patient.id %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>Add Medication
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient Info -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div>
+                                    <h4 class="mb-1">{{ patient.first_name|default:patient.username }}</h4>
+                                    <p class="text-muted mb-0">{{ patient.email }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="h5 text-primary mb-0">{{ health_metrics.avg_mood }}</div>
+                                    <small class="text-muted">Avg Mood</small>
+                                </div>
+                                <div class="col-4">
+                                    <div class="h5 text-info mb-0">{{ health_metrics.avg_energy }}</div>
+                                    <small class="text-muted">Avg Energy</small>
+                                </div>
+                                <div class="col-4">
+                                    <div class="h5 text-warning mb-0">{{ health_metrics.avg_symptom_severity }}</div>
+                                    <small class="text-muted">Avg Symptoms</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Current Medications -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-pills me-2 text-success"></i>
+                        Current Medications
+                    </h5>
+                    <span class="badge bg-success">{{ current_medications.count }} Active</span>
+                </div>
+                <div class="card-body">
+                    {% if current_medications %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Medication</th>
+                                        <th>Dosage</th>
+                                        <th>Frequency</th>
+                                        <th>Adherence</th>
+                                        <th>Side Effects</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for medication in current_medications %}
+                                        <tr>
+                                            <td>
+                                                <div class="fw-bold">{{ medication.name }}</div>
+                                                <small class="text-muted">{{ medication.get_form_display }}</small>
+                                            </td>
+                                            <td>{{ medication.dosage }}</td>
+                                            <td>{{ medication.get_frequency_display }}</td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="progress me-2" style="width: 60px; height: 8px;">
+                                                        <div class="progress-bar bg-{% if medication.adherence_data.adherence_rate >= 80 %}success{% elif medication.adherence_data.adherence_rate >= 60 %}warning{% else %}danger{% endif %}" 
+                                                             style="width: {{ medication.adherence_data.adherence_rate }}%"></div>
+                                                    </div>
+                                                    <small class="text-muted">{{ medication.adherence_data.adherence_rate }}%</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-{% if medication.adherence_data.side_effects > 0 %}danger{% else %}success{% endif %}">
+                                                    {{ medication.adherence_data.side_effects }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="{% url 'clinician_prescribe_medication' patient.id %}?medication_id={{ medication.id }}" 
+                                                       class="btn btn-outline-primary" title="Edit">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <button class="btn btn-outline-info" title="View Details" onclick="showMedicationDetails('{{ medication.id }}')">
+                                                        <i class="fas fa-info"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-pills fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No active medications</h6>
+                            <p class="text-muted small">Start by prescribing medications for this patient.</p>
+                            <a href="{% url 'clinician_prescribe_medication' patient.id %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Prescribe First Medication
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Treatment Summary -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2 text-info"></i>
+                        Treatment Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Active Medications:</span>
+                            <span class="fw-bold">{{ current_medications.count }}</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Total Medications:</span>
+                            <span class="fw-bold">{{ treatment_history.count }}</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Recent Entries (30 days):</span>
+                            <span class="fw-bold">{{ recent_entries.count }}</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Symptom Entries (30 days):</span>
+                            <span class="fw-bold">{{ recent_symptoms.count }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2 text-warning"></i>
+                        Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'clinician_prescribe_medication' patient.id %}" class="btn btn-success">
+                            <i class="fas fa-plus me-1"></i>Add Medication
+                        </a>
+                        <a href="{% url 'clinician_patient_overview' patient.id %}" class="btn btn-outline-primary">
+                            <i class="fas fa-eye me-1"></i>Patient Overview
+                        </a>
+                        <a href="{% url 'clinician_message_patient' patient.id %}" class="btn btn-outline-info">
+                            <i class="fas fa-comment me-1"></i>Message Patient
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-journal-whills me-2 text-primary"></i>
+                        Recent Journal Entries
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_entries %}
+                        <div class="list-group list-group-flush">
+                            {% for entry in recent_entries|slice:":5" %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <div class="fw-bold">{{ entry.entry_date|date:"M d, Y" }}</div>
+                                            <div class="text-muted small">{{ entry.entry_text|truncatewords:15 }}</div>
+                                            {% if entry.mood_level %}
+                                                <span class="badge bg-{% if entry.mood_level >= '4' %}success{% elif entry.mood_level >= '3' %}warning{% else %}danger{% endif %} mt-1">
+                                                    Mood: {{ entry.get_mood_level_display }}
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                        <small class="text-muted">{{ entry.created_at|timesince }} ago</small>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-journal-whills fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">No recent journal entries</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2 text-warning"></i>
+                        Recent Symptom Entries
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_symptoms %}
+                        <div class="list-group list-group-flush">
+                            {% for symptom in recent_symptoms|slice:":5" %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <div class="fw-bold">{{ symptom.entry_date|date:"M d, Y" }}</div>
+                                            <div class="text-muted small">
+                                                Severity: {{ symptom.overall_severity }}/10
+                                            </div>
+                                            {% if symptom.notes %}
+                                                <div class="text-muted small mt-1">{{ symptom.notes|truncatewords:10 }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <span class="badge bg-{% if symptom.overall_severity >= 7 %}danger{% elif symptom.overall_severity >= 5 %}warning{% else %}success{% endif %}">
+                                            {{ symptom.overall_severity }}/10
+                                        </span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-exclamation-triangle fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">No recent symptom entries</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Medication Details Modal -->
+<div class="modal fade" id="medicationDetailsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Medication Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Details will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showMedicationDetails(medicationId) {
+    // This would typically load medication details via AJAX
+    // For now, just show a placeholder
+    document.querySelector('#medicationDetailsModal .modal-body').innerHTML = 
+        '<p>Medication details for ID: ' + medicationId + '</p>';
+    
+    const modal = new bootstrap.Modal(document.getElementById('medicationDetailsModal'));
+    modal.show();
+}
+</script>
+{% endblock %}

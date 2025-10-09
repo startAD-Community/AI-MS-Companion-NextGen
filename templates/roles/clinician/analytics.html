@@ -1,0 +1,197 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Clinical Analytics - MS Companion{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/clinician-analytics.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-2">
+                        <i class="fas fa-chart-bar me-2 text-primary"></i>
+                        Clinical Analytics
+                    </h2>
+                    <p class="text-muted mb-0">Population health metrics and trend analysis</p>
+                </div>
+                <div class="d-flex align-items-center">
+                    <label for="days" class="form-label me-2 mb-0">Time Period:</label>
+                    <select class="form-select" id="days" style="width: auto;" onchange="updateTimePeriod()">
+                        <option value="7" {% if days_back == 7 %}selected{% endif %}>Last 7 days</option>
+                        <option value="30" {% if days_back == 30 %}selected{% endif %}>Last 30 days</option>
+                        <option value="60" {% if days_back == 60 %}selected{% endif %}>Last 60 days</option>
+                        <option value="90" {% if days_back == 90 %}selected{% endif %}>Last 90 days</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if no_data %}
+        <div class="text-center py-5">
+            <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No Data Available</h5>
+            <p class="text-muted">You don't have any patients assigned yet to view analytics.</p>
+            <a href="{% url 'clinician_add_patient' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Add Patients
+            </a>
+        </div>
+    {% else %}
+        <!-- Population Health Metrics -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h4 class="mb-3">Population Health Metrics</h4>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <div class="h2 text-primary mb-0">{{ total_patients }}</div>
+                        <div class="text-muted">Total Patients</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <div class="h2 text-{% if avg_mood != 'N/A' and avg_mood >= 4 %}success{% elif avg_mood != 'N/A' and avg_mood >= 3 %}warning{% else %}danger{% endif %} mb-0">
+                            {{ avg_mood }}
+                        </div>
+                        <div class="text-muted">Average Mood</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <div class="h2 text-{% if avg_energy != 'N/A' and avg_energy >= 4 %}success{% elif avg_energy != 'N/A' and avg_energy >= 3 %}warning{% else %}danger{% endif %} mb-0">
+                            {{ avg_energy }}
+                        </div>
+                        <div class="text-muted">Average Energy</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <div class="h2 text-{% if adherence_rate >= 80 %}success{% elif adherence_rate >= 60 %}warning{% else %}danger{% endif %} mb-0">
+                            {{ adherence_rate }}%
+                        </div>
+                        <div class="text-muted">Medication Adherence</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Stratification -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h4 class="mb-3">Risk Stratification</h4>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card border-warning">
+                    <div class="card-body text-center">
+                        <div class="h2 text-warning mb-0">{{ patients_needing_attention }}</div>
+                        <div class="text-muted">Patients Needing Attention</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card border-danger">
+                    <div class="card-body text-center">
+                        <div class="h2 text-danger mb-0">{{ high_symptom_alerts }}</div>
+                        <div class="text-muted">High Symptom Alerts</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card border-info">
+                    <div class="card-body text-center">
+                        <div class="h2 text-info mb-0">{{ low_adherence_warnings }}</div>
+                        <div class="text-muted">Low Adherence Warnings</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trend Charts -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h4 class="mb-3">Trend Analysis</h4>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Mood & Energy Trends</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="moodEnergyChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Symptom Severity Trends</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="symptomChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Patient Engagement -->
+        <div class="row mb-4">
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Patient Engagement</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="engagementChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Most Common Symptoms</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if common_symptoms %}
+                            <div class="list-group list-group-flush">
+                                {% for symptom, count in common_symptoms %}
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>{{ symptom|title }}</span>
+                                        <span class="badge bg-primary rounded-pill">{{ count }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-3">
+                                <i class="fas fa-chart-pie fa-2x text-muted mb-2"></i>
+                                <p class="text-muted mb-0">No symptom data available</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+// Chart data from Django
+const trendData = {{ trend_data|safe }};
+</script>
+{% endblock %}
