@@ -19,7 +19,7 @@ from django.views import View
 import json
 from datetime import datetime, timedelta
 
-from .models import CaregiverLink
+from .models import User, CaregiverLink
 from .caregiver_models import CaregiverAlert, CareAppointment, AppointmentParticipant, PatientStatusSnapshot
 from journaling.models import JournalEntry, SymptomEntry, MedicationLog, Medication
 
