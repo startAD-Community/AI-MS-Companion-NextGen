@@ -88,6 +88,24 @@ urlpatterns = [
     path("clinician/patient/<uuid:patient_id>/overview/", views.clinician_patient_overview, name="clinician_patient_overview"),
     path("clinician/patient/<uuid:patient_id>/prescribe/", views.clinician_prescribe_medication, name="clinician_prescribe_medication"),
     path("clinician/patient/<uuid:patient_id>/message/", views.clinician_message_patient, name="clinician_message_patient"),
+    
+    # Caregiver alerts
+    path("caregiver/alerts/", views.caregiver_alerts_list, name="caregiver_alerts"),
+    path("caregiver/alerts/unread-count/", views.caregiver_alerts_unread_count, name="caregiver_alerts_unread_count"),
+    path("caregiver/alerts/<uuid:alert_id>/read/", views.caregiver_alert_mark_read, name="caregiver_alert_mark_read"),
+    path("caregiver/alerts/mark-all-read/", views.caregiver_alert_mark_all_read, name="caregiver_alert_mark_all_read"),
+    
+    # Care scheduling
+    path("caregiver/schedule/", views.caregiver_schedule_list, name="caregiver_schedule"),
+    path("caregiver/schedule/create/", views.caregiver_schedule_create, name="caregiver_schedule_create"),
+    path("caregiver/schedule/<uuid:appointment_id>/", views.caregiver_schedule_detail, name="caregiver_schedule_detail"),
+    path("caregiver/schedule/<uuid:appointment_id>/confirm/", views.caregiver_schedule_confirm, name="caregiver_schedule_confirm"),
+    path("caregiver/schedule/<uuid:appointment_id>/cancel/", views.caregiver_schedule_cancel, name="caregiver_schedule_cancel"),
+    path("caregiver/schedule/api/events/", views.caregiver_schedule_api_events, name="caregiver_schedule_api_events"),
+    
+    # Patient monitoring
+    path("caregiver/patients/", views.caregiver_patients_list, name="caregiver_patients"),
+    path("caregiver/patient/<uuid:patient_id>/status/", views.caregiver_patient_status, name="caregiver_patient_status"),
 ]
 
 # Serve media and static files during development

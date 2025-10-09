@@ -79,3 +79,4 @@ Empathetic AI companion providing 24/7 support, health education, and personaliz
 - **Video Support**: Video calls with AI avatar
 - **Integration**: Connect with healthcare providers and caregivers
 
+

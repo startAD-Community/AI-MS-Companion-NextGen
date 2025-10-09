@@ -81,3 +81,4 @@ class ComplexPasswordValidator:
             "Cannot contain common sequences or repeated characters."
         ) % {'min_length': self.min_length}
 
+

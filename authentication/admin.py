@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from .models import User, Profile, Consent, CaregiverLink
+from .caregiver_models import CaregiverAlert, CareAppointment, AppointmentParticipant, PatientStatusSnapshot
 
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
@@ -89,3 +90,188 @@ class CaregiverLinkAdmin(admin.ModelAdmin):
             'classes': ('collapse',)
         }),
     )
+
+
+# Caregiver Models Admin
+@admin.register(CaregiverAlert)
+class CaregiverAlertAdmin(admin.ModelAdmin):
+    """Admin for caregiver alerts."""
+    list_display = ('title', 'caregiver', 'patient', 'alert_type', 'severity', 'is_read', 'created_at')
+    list_filter = ('alert_type', 'severity', 'is_read', 'acknowledged', 'created_at')
+    search_fields = ('title', 'caregiver__username', 'caregiver__email', 'patient__username', 'patient__email')
+    readonly_fields = ('created_at', 'updated_at', 'read_at', 'acknowledged_at')
+    ordering = ('-created_at',)
+    
+    fieldsets = (
+        ('Alert Details', {
+            'fields': ('title', 'message', 'alert_type', 'severity')
+        }),
+        ('Users', {
+            'fields': ('caregiver', 'patient')
+        }),
+        ('Related Objects', {
+            'fields': ('journal_entry', 'symptom_entry', 'medication_log', 'appointment'),
+            'classes': ('collapse',)
+        }),
+        ('Status', {
+            'fields': ('is_read', 'read_at', 'acknowledged', 'acknowledged_at')
+        }),
+        ('Metadata', {
+            'fields': ('metadata',),
+            'classes': ('collapse',)
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )
+    
+    actions = ['mark_as_read', 'mark_as_acknowledged']
+    
+    def mark_as_read(self, request, queryset):
+        updated = queryset.update(is_read=True)
+        self.message_user(request, f'{updated} alerts marked as read.')
+    mark_as_read.short_description = "Mark selected alerts as read"
+    
+    def mark_as_acknowledged(self, request, queryset):
+        updated = queryset.update(acknowledged=True)
+        self.message_user(request, f'{updated} alerts marked as acknowledged.')
+    mark_as_acknowledged.short_description = "Mark selected alerts as acknowledged"
+
+
+@admin.register(CareAppointment)
+class CareAppointmentAdmin(admin.ModelAdmin):
+    """Admin for care appointments."""
+    list_display = ('title', 'patient', 'caregiver', 'appointment_type', 'start_time', 'status', 'created_at')
+    list_filter = ('appointment_type', 'status', 'is_virtual', 'start_time', 'created_at')
+    search_fields = ('title', 'patient__username', 'patient__email', 'caregiver__username', 'caregiver__email')
+    readonly_fields = ('created_at', 'updated_at', 'cancelled_at', 'completed_at')
+    ordering = ('-start_time',)
+    
+    fieldsets = (
+        ('Appointment Details', {
+            'fields': ('title', 'description', 'appointment_type')
+        }),
+        ('Scheduling', {
+            'fields': ('start_time', 'end_time', 'timezone')
+        }),
+        ('Location', {
+            'fields': ('location', 'is_virtual', 'meeting_link')
+        }),
+        ('Users', {
+            'fields': ('created_by', 'patient', 'caregiver')
+        }),
+        ('Status & Confirmations', {
+            'fields': ('status', 'patient_confirmed', 'caregiver_confirmed')
+        }),
+        ('Reminders', {
+            'fields': ('reminder_times', 'last_reminder_sent'),
+            'classes': ('collapse',)
+        }),
+        ('Notes', {
+            'fields': ('notes', 'preparation_notes'),
+            'classes': ('collapse',)
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at', 'cancelled_at', 'completed_at'),
+            'classes': ('collapse',)
+        }),
+    )
+    
+    actions = ['mark_as_confirmed', 'mark_as_cancelled', 'mark_as_completed']
+    
+    def mark_as_confirmed(self, request, queryset):
+        updated = queryset.update(status='confirmed')
+        self.message_user(request, f'{updated} appointments marked as confirmed.')
+    mark_as_confirmed.short_description = "Mark selected appointments as confirmed"
+    
+    def mark_as_cancelled(self, request, queryset):
+        updated = queryset.update(status='cancelled')
+        self.message_user(request, f'{updated} appointments marked as cancelled.')
+    mark_as_cancelled.short_description = "Mark selected appointments as cancelled"
+    
+    def mark_as_completed(self, request, queryset):
+        updated = queryset.update(status='completed')
+        self.message_user(request, f'{updated} appointments marked as completed.')
+    mark_as_completed.short_description = "Mark selected appointments as completed"
+
+
+@admin.register(AppointmentParticipant)
+class AppointmentParticipantAdmin(admin.ModelAdmin):
+    """Admin for appointment participants."""
+    list_display = ('appointment', 'participant', 'rsvp_status', 'invited_at', 'rsvp_at')
+    list_filter = ('rsvp_status', 'invited_at', 'rsvp_at')
+    search_fields = ('appointment__title', 'participant__username', 'participant__email')
+    readonly_fields = ('invited_at', 'rsvp_at')
+    ordering = ('-invited_at',)
+    
+    fieldsets = (
+        ('Appointment & Participant', {
+            'fields': ('appointment', 'participant')
+        }),
+        ('RSVP Details', {
+            'fields': ('rsvp_status', 'rsvp_notes', 'rsvp_at')
+        }),
+        ('Invitation', {
+            'fields': ('invited_at', 'last_reminder_sent'),
+            'classes': ('collapse',)
+        }),
+    )
+    
+    actions = ['mark_as_accepted', 'mark_as_declined', 'mark_as_tentative']
+    
+    def mark_as_accepted(self, request, queryset):
+        updated = queryset.update(rsvp_status='accepted')
+        self.message_user(request, f'{updated} participants marked as accepted.')
+    mark_as_accepted.short_description = "Mark selected participants as accepted"
+    
+    def mark_as_declined(self, request, queryset):
+        updated = queryset.update(rsvp_status='declined')
+        self.message_user(request, f'{updated} participants marked as declined.')
+    mark_as_declined.short_description = "Mark selected participants as declined"
+    
+    def mark_as_tentative(self, request, queryset):
+        updated = queryset.update(rsvp_status='tentative')
+        self.message_user(request, f'{updated} participants marked as tentative.')
+    mark_as_tentative.short_description = "Mark selected participants as tentative"
+
+
+@admin.register(PatientStatusSnapshot)
+class PatientStatusSnapshotAdmin(admin.ModelAdmin):
+    """Admin for patient status snapshots."""
+    list_display = ('patient', 'caregiver', 'snapshot_date', 'overall_health_score', 'medication_adherence_rate', 'created_at')
+    list_filter = ('snapshot_date', 'created_at')
+    search_fields = ('patient__username', 'patient__email', 'caregiver__username', 'caregiver__email')
+    readonly_fields = ('created_at', 'overall_health_score')
+    ordering = ('-snapshot_date', '-created_at')
+    
+    fieldsets = (
+        ('Users', {
+            'fields': ('patient', 'caregiver')
+        }),
+        ('Health Metrics', {
+            'fields': ('mood_level', 'energy_level', 'overall_symptom_severity')
+        }),
+        ('Medication Adherence', {
+            'fields': ('medication_adherence_rate', 'missed_doses_today')
+        }),
+        ('Activity Indicators', {
+            'fields': ('last_journal_entry', 'last_symptom_log', 'last_medication_log'),
+            'classes': ('collapse',)
+        }),
+        ('Status Summary', {
+            'fields': ('status_summary', 'concerns'),
+            'classes': ('collapse',)
+        }),
+        ('Health Score', {
+            'fields': ('overall_health_score',),
+            'classes': ('collapse',)
+        }),
+        ('Timestamps', {
+            'fields': ('snapshot_date', 'created_at'),
+            'classes': ('collapse',)
+        }),
+    )
+    
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related('patient', 'caregiver')

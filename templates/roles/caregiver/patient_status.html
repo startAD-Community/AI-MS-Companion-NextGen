@@ -1,0 +1,588 @@
+{% extends 'base/base.html' %}
+
+{% block title %}{{ patient.first_name|default:patient.username }} Status - Caregiver Dashboard{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.css" rel="stylesheet">
+<style>
+.health-card {
+    border-left: 4px solid;
+    transition: all 0.2s ease;
+}
+
+.health-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.health-card.mood {
+    border-left-color: #8B5CF6;
+}
+
+.health-card.energy {
+    border-left-color: #F97316;
+}
+
+.health-card.symptoms {
+    border-left-color: #DC2626;
+}
+
+.health-card.medication {
+    border-left-color: #10B981;
+}
+
+.trend-chart {
+    background: white;
+    border-radius: 8px;
+    padding: 1rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.adherence-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    margin-top: 1rem;
+}
+
+.adherence-day {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: white;
+}
+
+.adherence-excellent {
+    background-color: #10B981;
+}
+
+.adherence-good {
+    background-color: #34D399;
+}
+
+.adherence-fair {
+    background-color: #FBBF24;
+}
+
+.adherence-poor {
+    background-color: #F87171;
+}
+
+.adherence-none {
+    background-color: #D1D5DB;
+    color: #6B7280;
+}
+
+.entry-card {
+    border-left: 3px solid;
+    transition: all 0.2s ease;
+}
+
+.entry-card:hover {
+    transform: translateX(4px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.entry-journal {
+    border-left-color: #3B82F6;
+}
+
+.entry-symptom {
+    border-left-color: #DC2626;
+}
+
+.entry-medication {
+    border-left-color: #10B981;
+}
+
+.alert-item {
+    border-left: 4px solid;
+    transition: all 0.2s ease;
+}
+
+.alert-item:hover {
+    transform: translateX(4px);
+}
+
+.alert-info {
+    border-left-color: #0EA5E9;
+}
+
+.alert-warning {
+    border-left-color: #FACC15;
+}
+
+.alert-urgent {
+    border-left-color: #F97316;
+}
+
+.alert-emergency {
+    border-left-color: #DC2626;
+}
+
+.quick-actions {
+    background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+    color: white;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.consent-notice {
+    background-color: #FEF3C7;
+    border: 1px solid #FCD34D;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.consent-notice.warning {
+    background-color: #FEE2E2;
+    border-color: #FCA5A5;
+    color: #991B1B;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-2">
+                        <i class="fas fa-user-md me-2 text-primary"></i>
+                        {{ patient.first_name|default:patient.username }} Status
+                    </h2>
+                    <p class="text-muted mb-0">Health monitoring and care coordination</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'caregiver_patients' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>
+                        Back to Patients
+                    </a>
+                    <a href="{% url 'caregiver_schedule_create' %}?patient={{ patient.id }}" class="btn btn-primary">
+                        <i class="fas fa-calendar-plus me-1"></i>
+                        Schedule Appointment
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consent Notice -->
+    {% if not link.can_view_journals %}
+    <div class="consent-notice warning">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <div>
+                <strong>Limited Access:</strong> You have limited access to this patient's data. 
+                Journal entries and detailed health information are not available due to privacy settings.
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h5 class="mb-1">Quick Actions</h5>
+                <p class="mb-0 opacity-90">Monitor health, coordinate care, and communicate with patient</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="d-flex gap-2 justify-content-end">
+                    <a href="{% url 'chat_list' %}" class="btn btn-light btn-sm">
+                        <i class="fas fa-comments me-1"></i>Message
+                    </a>
+                    <a href="{% url 'caregiver_schedule_create' %}?patient={{ patient.id }}" class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-calendar-plus me-1"></i>Schedule
+                    </a>
+                    <button class="btn btn-outline-light btn-sm" onclick="refreshStatus()">
+                        <i class="fas fa-sync-alt me-1"></i>Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Health Overview Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card health-card mood">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-smile fa-2x text-purple"></i>
+                        </div>
+                        <div>
+                            <h6 class="card-title mb-1">Mood Level</h6>
+                            <h4 class="mb-0 text-purple">
+                                {% if mood_trend %}
+                                    {% with latest_mood=mood_trend.0.value %}
+                                        {% if latest_mood == 5 %}Very Good
+                                        {% elif latest_mood == 4 %}Good
+                                        {% elif latest_mood == 3 %}Neutral
+                                        {% elif latest_mood == 2 %}Low
+                                        {% elif latest_mood == 1 %}Very Low
+                                        {% else %}Unknown
+                                        {% endif %}
+                                    {% endwith %}
+                                {% else %}
+                                    No Data
+                                {% endif %}
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card health-card energy">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-battery-full fa-2x text-orange"></i>
+                        </div>
+                        <div>
+                            <h6 class="card-title mb-1">Energy Level</h6>
+                            <h4 class="mb-0 text-orange">
+                                {% if energy_trend %}
+                                    {% with latest_energy=energy_trend.0.value %}
+                                        {% if latest_energy == 5 %}Very High
+                                        {% elif latest_energy == 4 %}High
+                                        {% elif latest_energy == 3 %}Neutral
+                                        {% elif latest_energy == 2 %}Low
+                                        {% elif latest_energy == 1 %}Very Low
+                                        {% else %}Unknown
+                                        {% endif %}
+                                    {% endwith %}
+                                {% else %}
+                                    No Data
+                                {% endif %}
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card health-card symptoms">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-exclamation-triangle fa-2x text-red"></i>
+                        </div>
+                        <div>
+                            <h6 class="card-title mb-1">Symptom Severity</h6>
+                            <h4 class="mb-0 text-red">
+                                {% if symptom_trend %}
+                                    {{ symptom_trend.0.value }}/10
+                                {% else %}
+                                    No Data
+                                {% endif %}
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card health-card medication">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-pills fa-2x text-green"></i>
+                        </div>
+                        <div>
+                            <h6 class="card-title mb-1">Medication Adherence</h6>
+                            <h4 class="mb-0 text-green">
+                                {{ adherence_rate|floatformat:0 }}%
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="trend-chart">
+                <h6 class="mb-3">
+                    <i class="fas fa-chart-line me-2"></i>Mood & Energy Trends (7 Days)
+                </h6>
+                <canvas id="moodEnergyChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="trend-chart">
+                <h6 class="mb-3">
+                    <i class="fas fa-chart-area me-2"></i>Symptom Severity (7 Days)
+                </h6>
+                <canvas id="symptomChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Medication Adherence -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-pills me-2"></i>Medication Adherence (7 Days)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="adherence-calendar">
+                        {% for day in date_range %}
+                            {% if day == date_range.start %}
+                                <div class="text-center small text-muted">Mon</div>
+                                <div class="text-center small text-muted">Tue</div>
+                                <div class="text-center small text-muted">Wed</div>
+                                <div class="text-center small text-muted">Thu</div>
+                                <div class="text-center small text-muted">Fri</div>
+                                <div class="text-center small text-muted">Sat</div>
+                                <div class="text-center small text-muted">Sun</div>
+                            {% endif %}
+                            <div class="adherence-day adherence-{% if forloop.counter0 < 3 %}excellent{% elif forloop.counter0 < 5 %}good{% elif forloop.counter0 < 7 %}fair{% else %}poor{% endif %}">
+                                {{ day.day }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between small text-muted">
+                            <span>Excellent (90-100%)</span>
+                            <span>Good (70-89%)</span>
+                            <span>Fair (50-69%)</span>
+                            <span>Poor (0-49%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if journal_entries or symptom_entries or medication_logs %}
+                        {% for entry in journal_entries %}
+                        <div class="entry-card p-3 border-bottom entry-journal">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    <i class="fas fa-book text-primary"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">Journal Entry</h6>
+                                    <p class="text-muted mb-1">{{ entry.content|truncatewords:15 }}</p>
+                                    <small class="text-muted">{{ entry.created_at|timesince }} ago</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        {% for entry in symptom_entries %}
+                        <div class="entry-card p-3 border-bottom entry-symptom">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    <i class="fas fa-exclamation-triangle text-danger"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">Symptom Log</h6>
+                                    <p class="text-muted mb-1">Severity: {{ entry.overall_severity }}/10</p>
+                                    <small class="text-muted">{{ entry.created_at|timesince }} ago</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        {% for log in medication_logs %}
+                        <div class="entry-card p-3 border-bottom entry-medication">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    <i class="fas fa-pills text-success"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">Medication Log</h6>
+                                    <p class="text-muted mb-1">{{ log.medication.name }} - {{ log.get_log_type_display }}</p>
+                                    <small class="text-muted">{{ log.actual_time|timesince }} ago</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
+                            <p class="text-muted">No recent activity</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bell me-2"></i>Recent Alerts
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_alerts %}
+                        {% for alert in recent_alerts %}
+                        <div class="alert-item p-3 border-bottom alert-{{ alert.severity }}">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    {% if alert.alert_type == 'symptom_severe' %}
+                                        <i class="fas fa-exclamation-triangle text-warning"></i>
+                                    {% elif alert.alert_type == 'medication_missed' %}
+                                        <i class="fas fa-pills text-danger"></i>
+                                    {% elif alert.alert_type == 'journal_entry' %}
+                                        <i class="fas fa-book text-info"></i>
+                                    {% else %}
+                                        <i class="fas fa-bell text-secondary"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">{{ alert.title }}</h6>
+                                    <p class="text-muted mb-1">{{ alert.message }}</p>
+                                    <small class="text-muted">{{ alert.created_at|timesince }} ago</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                            <p class="text-muted">No recent alerts</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Mood & Energy Chart
+    const moodEnergyCtx = document.getElementById('moodEnergyChart').getContext('2d');
+    new Chart(moodEnergyCtx, {
+        type: 'line',
+        data: {
+            labels: [
+                {% for item in mood_trend %}
+                    '{{ item.date|date:"M d" }}'{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ],
+            datasets: [{
+                label: 'Mood',
+                data: [
+                    {% for item in mood_trend %}
+                        {{ item.value }}{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                ],
+                borderColor: '#8B5CF6',
+                backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                tension: 0.4
+            }, {
+                label: 'Energy',
+                data: [
+                    {% for item in energy_trend %}
+                        {{ item.value }}{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                ],
+                borderColor: '#F97316',
+                backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 5,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            }
+        }
+    });
+
+    // Symptom Chart
+    const symptomCtx = document.getElementById('symptomChart').getContext('2d');
+    new Chart(symptomCtx, {
+        type: 'bar',
+        data: {
+            labels: [
+                {% for item in symptom_trend %}
+                    '{{ item.date|date:"M d" }}'{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ],
+            datasets: [{
+                label: 'Symptom Severity',
+                data: [
+                    {% for item in symptom_trend %}
+                        {{ item.value }}{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                ],
+                backgroundColor: 'rgba(220, 38, 38, 0.8)',
+                borderColor: '#DC2626',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 10,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+});
+
+function refreshStatus() {
+    location.reload();
+}
+
+// Auto-refresh every 5 minutes
+setInterval(refreshStatus, 300000);
+</script>
+{% endblock %}

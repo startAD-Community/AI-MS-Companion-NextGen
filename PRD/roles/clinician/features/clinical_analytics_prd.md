@@ -75,3 +75,4 @@ Advanced analytics and reporting system for healthcare providers to analyze pati
 - **Integration**: Connect with external research databases
 - **Collaboration**: Multi-site research and data sharing
 
+

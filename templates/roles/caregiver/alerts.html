@@ -1,0 +1,432 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Alerts - Caregiver Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+.alert-card {
+    border-left: 4px solid;
+    transition: all 0.2s ease;
+}
+
+.alert-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.alert-card.severity-info {
+    border-left-color: #0EA5E9;
+}
+
+.alert-card.severity-warning {
+    border-left-color: #FACC15;
+}
+
+.alert-card.severity-urgent {
+    border-left-color: #F97316;
+}
+
+.alert-card.severity-emergency {
+    border-left-color: #DC2626;
+}
+
+.severity-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+}
+
+.severity-info {
+    background-color: #E0F2FE;
+    color: #0C4A6E;
+}
+
+.severity-warning {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.severity-urgent {
+    background-color: #FED7AA;
+    color: #9A3412;
+}
+
+.severity-emergency {
+    background-color: #FEE2E2;
+    color: #991B1B;
+}
+
+.filter-section {
+    background-color: #F9FAFB;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.stats-card {
+    background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+    color: white;
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.stats-card.warning {
+    background: linear-gradient(135deg, #FACC15 0%, #D97706 100%);
+}
+
+.stats-card.danger {
+    background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-2">
+                        <i class="fas fa-bell me-2 text-primary"></i>
+                        Alerts & Notifications
+                    </h2>
+                    <p class="text-muted mb-0">Monitor patient health events and important updates</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary" onclick="markAllRead()">
+                        <i class="fas fa-check-double me-1"></i>
+                        Mark All Read
+                    </button>
+                    <button class="btn btn-primary" onclick="refreshAlerts()">
+                        <i class="fas fa-sync-alt me-1"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="fas fa-bell fa-2x"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0">{{ total_alerts }}</h3>
+                        <small>Total Alerts</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card warning">
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0">{{ unread_count }}</h3>
+                        <small>Unread Alerts</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card danger">
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="fas fa-exclamation-circle fa-2x"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0">{{ urgent_count }}</h3>
+                        <small>Urgent Alerts</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%);">
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0">{{ linked_patients.count }}</h3>
+                        <small>Monitored Patients</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-section">
+        <form method="GET" id="filterForm">
+            <div class="row">
+                <div class="col-md-3">
+                    <label for="severity" class="form-label">Severity</label>
+                    <select class="form-select" id="severity" name="severity">
+                        <option value="">All Severities</option>
+                        {% for value, label in severity_choices %}
+                        <option value="{{ value }}" {% if filters.severity == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="patient" class="form-label">Patient</label>
+                    <select class="form-select" id="patient" name="patient">
+                        <option value="">All Patients</option>
+                        {% for patient in linked_patients %}
+                        <option value="{{ patient.id }}" {% if filters.patient == patient.id|stringformat:"s" %}selected{% endif %}>
+                            {{ patient.first_name|default:patient.username }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="type" class="form-label">Alert Type</label>
+                    <select class="form-select" id="type" name="type">
+                        <option value="">All Types</option>
+                        {% for value, label in alert_type_choices %}
+                        <option value="{{ value }}" {% if filters.type == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-filter me-1"></i>Filter
+                        </button>
+                        <a href="{% url 'caregiver_alerts' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-1"></i>Clear
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="unread" name="unread" 
+                               {% if filters.unread %}checked{% endif %}>
+                        <label class="form-check-label" for="unread">
+                            Show only unread alerts
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Alerts List -->
+    <div class="row">
+        <div class="col-12">
+            {% if page_obj %}
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list me-2"></i>
+                            Alerts ({{ page_obj.paginator.count }} total)
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        {% for alert in page_obj %}
+                        <div class="alert-card p-3 border-bottom severity-{{ alert.severity }} {% if not alert.is_read %}bg-light{% endif %}" 
+                             data-alert-id="{{ alert.id }}">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <div class="d-flex align-items-start">
+                                        <div class="me-3">
+                                            {% if alert.alert_type == 'symptom_severe' %}
+                                                <i class="fas fa-exclamation-triangle text-warning fa-lg"></i>
+                                            {% elif alert.alert_type == 'medication_missed' %}
+                                                <i class="fas fa-pills text-danger fa-lg"></i>
+                                            {% elif alert.alert_type == 'journal_entry' %}
+                                                <i class="fas fa-book text-info fa-lg"></i>
+                                            {% elif alert.alert_type == 'appointment_reminder' %}
+                                                <i class="fas fa-calendar text-primary fa-lg"></i>
+                                            {% elif alert.alert_type == 'message_received' %}
+                                                <i class="fas fa-comments text-success fa-lg"></i>
+                                            {% else %}
+                                                <i class="fas fa-bell text-secondary fa-lg"></i>
+                                            {% endif %}
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex align-items-center mb-1">
+                                                <h6 class="mb-0 me-2">{{ alert.title }}</h6>
+                                                <span class="severity-badge severity-{{ alert.severity }}">
+                                                    {{ alert.get_severity_display }}
+                                                </span>
+                                                {% if not alert.is_read %}
+                                                <span class="badge bg-primary ms-2">New</span>
+                                                {% endif %}
+                                            </div>
+                                            <p class="text-muted mb-2">{{ alert.message }}</p>
+                                            <div class="d-flex align-items-center text-muted small">
+                                                <i class="fas fa-user me-1"></i>
+                                                <span class="me-3">{{ alert.patient.first_name|default:alert.patient.username }}</span>
+                                                <i class="fas fa-clock me-1"></i>
+                                                <span>{{ alert.created_at|timesince }} ago</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        {% if not alert.is_read %}
+                                        <button class="btn btn-sm btn-outline-primary" 
+                                                onclick="markAsRead('{{ alert.id }}')">
+                                            <i class="fas fa-check me-1"></i>Mark Read
+                                        </button>
+                                        {% endif %}
+                                        <button class="btn btn-sm btn-outline-info" 
+                                                onclick="viewDetails('{{ alert.id }}')">
+                                            <i class="fas fa-eye me-1"></i>Details
+                                        </button>
+                                        <a href="{% url 'caregiver_patient_status' alert.patient.id %}" 
+                                           class="btn btn-sm btn-outline-success">
+                                            <i class="fas fa-user me-1"></i>Patient Status
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                <nav aria-label="Alerts pagination" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if filters.severity %}&severity={{ filters.severity }}{% endif %}{% if filters.patient %}&patient={{ filters.patient }}{% endif %}{% if filters.type %}&type={{ filters.type }}{% endif %}{% if filters.unread %}&unread=true{% endif %}">First</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if filters.severity %}&severity={{ filters.severity }}{% endif %}{% if filters.patient %}&patient={{ filters.patient }}{% endif %}{% if filters.type %}&type={{ filters.type }}{% endif %}{% if filters.unread %}&unread=true{% endif %}">Previous</a>
+                        </li>
+                        {% endif %}
+
+                        <li class="page-item active">
+                            <span class="page-link">
+                                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if filters.severity %}&severity={{ filters.severity }}{% endif %}{% if filters.patient %}&patient={{ filters.patient }}{% endif %}{% if filters.type %}&type={{ filters.type }}{% endif %}{% if filters.unread %}&unread=true{% endif %}">Next</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if filters.severity %}&severity={{ filters.severity }}{% endif %}{% if filters.patient %}&patient={{ filters.patient }}{% endif %}{% if filters.type %}&type={{ filters.type }}{% endif %}{% if filters.unread %}&unread=true{% endif %}">Last</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-bell-slash fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No alerts found</h5>
+                    <p class="text-muted">No alerts match your current filters.</p>
+                    <a href="{% url 'caregiver_alerts' %}" class="btn btn-primary">
+                        <i class="fas fa-refresh me-1"></i>Clear Filters
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function markAsRead(alertId) {
+    fetch(`/caregiver/alerts/${alertId}/read/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Remove the alert from the list or mark as read
+            const alertCard = document.querySelector(`[data-alert-id="${alertId}"]`);
+            if (alertCard) {
+                alertCard.classList.remove('bg-light');
+                alertCard.querySelector('.badge.bg-primary')?.remove();
+                alertCard.querySelector('button[onclick*="markAsRead"]')?.remove();
+            }
+            updateBadgeCount();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to mark alert as read');
+    });
+}
+
+function markAllRead() {
+    if (confirm('Mark all alerts as read?')) {
+        fetch('/caregiver/alerts/mark-all-read/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Failed to mark all alerts as read');
+        });
+    }
+}
+
+function viewDetails(alertId) {
+    // For now, just show an alert with the ID
+    // In a real implementation, this would open a modal or navigate to a detail page
+    alert(`Alert details for ID: ${alertId}`);
+}
+
+function refreshAlerts() {
+    location.reload();
+}
+
+function updateBadgeCount() {
+    fetch('/caregiver/alerts/unread-count/')
+    .then(response => response.json())
+    .then(data => {
+        // Update badge counters in sidebar and header
+        const badges = document.querySelectorAll('.alert-badge');
+        badges.forEach(badge => {
+            badge.textContent = data.unread_count;
+        });
+    });
+}
+
+// Auto-refresh every 30 seconds
+setInterval(updateBadgeCount, 30000);
+
+// Update badge count on page load
+document.addEventListener('DOMContentLoaded', updateBadgeCount);
+</script>
+{% endblock %}

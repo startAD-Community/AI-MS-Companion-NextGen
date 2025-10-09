@@ -19,3 +19,4 @@ urlpatterns = [
     path('consents/', views.consents, name='consents'),
 ]
 
+

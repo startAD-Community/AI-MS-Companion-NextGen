@@ -81,3 +81,4 @@ Comprehensive patient management system for healthcare providers to monitor, tre
 - **Telemedicine Integration**: Virtual care capabilities
 - **Research Integration**: Connect with clinical trials and research
 
+
