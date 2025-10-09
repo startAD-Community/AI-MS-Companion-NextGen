@@ -612,6 +612,12 @@ def caregiver_patient_status(request, patient_id):
             'value': entry.overall_severity
         })
     
+    # Ensure trend data is properly formatted
+    import json
+    mood_trend_json = json.dumps(mood_trend)
+    energy_trend_json = json.dumps(energy_trend)
+    symptom_trend_json = json.dumps(symptom_trend)
+    
     context = {
         'patient': patient,
         'link': link,
@@ -624,6 +630,9 @@ def caregiver_patient_status(request, patient_id):
         'mood_trend': mood_trend,
         'energy_trend': energy_trend,
         'symptom_trend': symptom_trend,
+        'mood_trend_json': mood_trend_json,
+        'energy_trend_json': energy_trend_json,
+        'symptom_trend_json': symptom_trend_json,
         'date_range': {
             'start': start_date,
             'end': end_date

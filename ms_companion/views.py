@@ -323,6 +323,14 @@ def caregiver_dashboard(request):
         status='pending'
     )
     
+    # Add alert counts for each patient
+    for link in linked_patients:
+        link.patient_alert_count = CaregiverAlert.objects.filter(
+            caregiver=request.user,
+            patient=link.patient,
+            is_read=False
+        ).count()
+    
     context = {
         'user': request.user,
         'linked_patients': linked_patients,
