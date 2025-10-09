@@ -327,7 +327,17 @@
                 <h6 class="mb-3">
                     <i class="fas fa-chart-line me-2"></i>Mood & Energy Trends (7 Days)
                 </h6>
-                <canvas id="moodEnergyChart" width="400" height="200"></canvas>
+                <div style="height: 200px; position: relative;">
+                    <div id="moodEnergyLoading" class="d-flex align-items-center justify-content-center h-100">
+                        <div class="text-center">
+                            <div class="spinner-border text-primary mb-2" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="text-muted mb-0 small">Loading chart data...</p>
+                        </div>
+                    </div>
+                    <canvas id="moodEnergyChart" width="400" height="200" style="display: none;"></canvas>
+                </div>
             </div>
         </div>
         <div class="col-md-6">
@@ -335,7 +345,17 @@
                 <h6 class="mb-3">
                     <i class="fas fa-chart-area me-2"></i>Symptom Severity (7 Days)
                 </h6>
-                <canvas id="symptomChart" width="400" height="200"></canvas>
+                <div style="height: 200px; position: relative;">
+                    <div id="symptomLoading" class="d-flex align-items-center justify-content-center h-100">
+                        <div class="text-center">
+                            <div class="spinner-border text-primary mb-2" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="text-muted mb-0 small">Loading chart data...</p>
+                        </div>
+                    </div>
+                    <canvas id="symptomChart" width="400" height="200" style="display: none;"></canvas>
+                </div>
             </div>
         </div>
     </div>
@@ -491,6 +511,7 @@
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
 <script>
+// Optimized chart rendering with performance improvements
 document.addEventListener('DOMContentLoaded', function() {
     // Check if Chart.js is loaded
     if (typeof Chart === 'undefined') {
@@ -498,111 +519,244 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
+    // Pre-process data for better performance
+    const moodData = {{ mood_trend_json|safe }};
+    const energyData = {{ energy_trend_json|safe }};
+    const symptomData = {{ symptom_trend_json|safe }};
+
+    // Create data maps for O(1) lookup instead of O(n) find operations
+    const moodMap = new Map(moodData.map(item => [item.date, item.value]));
+    const energyMap = new Map(energyData.map(item => [item.date, item.value]));
+
+    // Get unique sorted dates efficiently
+    const allDates = [...new Set([...moodData.map(item => item.date), ...energyData.map(item => item.date)])].sort();
+    
+    // Limit data to last 7 days for better performance
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    const recentDates = allDates.filter(date => new Date(date) >= sevenDaysAgo);
+
     // Mood & Energy Chart
     const moodEnergyCtx = document.getElementById('moodEnergyChart');
+    const moodEnergyLoading = document.getElementById('moodEnergyLoading');
+    
     if (moodEnergyCtx) {
-        const moodData = {{ mood_trend_json|safe }};
-        const energyData = {{ energy_trend_json|safe }};
-        
         if (moodData.length > 0 || energyData.length > 0) {
-            const labels = [...new Set([...moodData.map(item => item.date), ...energyData.map(item => item.date)])].sort();
+            // Pre-calculate data arrays
+            const moodValues = recentDates.map(date => moodMap.get(date) || null);
+            const energyValues = recentDates.map(date => energyMap.get(date) || null);
+            
+            // Hide loading spinner and show chart
+            if (moodEnergyLoading) {
+                moodEnergyLoading.style.display = 'none';
+            }
+            moodEnergyCtx.style.display = 'block';
             
             new Chart(moodEnergyCtx.getContext('2d'), {
-            type: 'line',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Mood',
-                    data: labels.map(date => {
-                        const item = moodData.find(d => d.date === date);
-                        return item ? item.value : null;
-                    }),
-                    borderColor: '#8B5CF6',
-                    backgroundColor: 'rgba(139, 92, 246, 0.1)',
-                    tension: 0.4
-                }, {
-                    label: 'Energy',
-                    data: labels.map(date => {
-                        const item = energyData.find(d => d.date === date);
-                        return item ? item.value : null;
-                    }),
-                    borderColor: '#F97316',
-                    backgroundColor: 'rgba(249, 115, 22, 0.1)',
-                    tension: 0.4
-                }]
-            },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    max: 5,
-                    ticks: {
-                        stepSize: 1
+                type: 'line',
+                data: {
+                    labels: recentDates,
+                    datasets: [{
+                        label: 'Mood',
+                        data: moodValues,
+                        borderColor: '#8B5CF6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        tension: 0.4,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        fill: false
+                    }, {
+                        label: 'Energy',
+                        data: energyValues,
+                        borderColor: '#F97316',
+                        backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                        tension: 0.4,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 750, // Faster animation
+                        easing: 'easeInOutQuart'
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 5,
+                            ticks: {
+                                stepSize: 1,
+                                callback: function(value) {
+                                    return value;
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Level (1-5)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: 'white',
+                            bodyColor: 'white',
+                            borderColor: '#E5E7EB',
+                            borderWidth: 1
+                        }
                     }
                 }
-            },
-            plugins: {
-                legend: {
-                    position: 'top',
-                }
-            }
-        }
-        });
+            });
         } else {
+            // Hide loading spinner and show no data message
+            if (moodEnergyLoading) {
+                moodEnergyLoading.style.display = 'none';
+            }
             moodEnergyCtx.parentElement.innerHTML = '<div class="text-center py-4"><i class="fas fa-chart-line fa-2x text-muted mb-2"></i><p class="text-muted">No mood/energy data available</p></div>';
         }
     }
 
     // Symptom Chart
     const symptomCtx = document.getElementById('symptomChart');
+    const symptomLoading = document.getElementById('symptomLoading');
+    
     if (symptomCtx) {
-        const symptomData = {{ symptom_trend_json|safe }};
-        
         if (symptomData.length > 0) {
+            // Hide loading spinner and show chart
+            if (symptomLoading) {
+                symptomLoading.style.display = 'none';
+            }
+            symptomCtx.style.display = 'block';
+            // Limit symptom data to last 7 days
+            const recentSymptomData = symptomData.filter(item => {
+                const itemDate = new Date(item.date);
+                return itemDate >= sevenDaysAgo;
+            });
+            
             new Chart(symptomCtx.getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: symptomData.map(item => item.date),
-                datasets: [{
-                    label: 'Symptom Severity',
-                    data: symptomData.map(item => item.value),
-                    backgroundColor: 'rgba(220, 38, 38, 0.8)',
-                    borderColor: '#DC2626',
-                    borderWidth: 1
-                }]
-            },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    max: 10,
-                    ticks: {
-                        stepSize: 1
+                type: 'bar',
+                data: {
+                    labels: recentSymptomData.map(item => item.date),
+                    datasets: [{
+                        label: 'Symptom Severity',
+                        data: recentSymptomData.map(item => item.value),
+                        backgroundColor: 'rgba(220, 38, 38, 0.8)',
+                        borderColor: '#DC2626',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 750,
+                        easing: 'easeInOutQuart'
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 10,
+                            ticks: {
+                                stepSize: 1,
+                                callback: function(value) {
+                                    return value;
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Severity (1-10)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: 'white',
+                            bodyColor: 'white',
+                            borderColor: '#E5E7EB',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return `Severity: ${context.parsed.y}/10`;
+                                }
+                            }
+                        }
                     }
                 }
-            },
-            plugins: {
-                legend: {
-                    display: false
-                }
-            }
-        }
-        });
+            });
         } else {
+            // Hide loading spinner and show no data message
+            if (symptomLoading) {
+                symptomLoading.style.display = 'none';
+            }
             symptomCtx.parentElement.innerHTML = '<div class="text-center py-4"><i class="fas fa-chart-bar fa-2x text-muted mb-2"></i><p class="text-muted">No symptom data available</p></div>';
         }
     }
 });
 
+// Optimized refresh function with loading state
 function refreshStatus() {
+    const refreshBtn = document.querySelector('button[onclick="refreshStatus()"]');
+    if (refreshBtn) {
+        refreshBtn.disabled = true;
+        refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Refreshing...';
+    }
     location.reload();
 }
 
-// Auto-refresh every 5 minutes
-setInterval(refreshStatus, 300000);
+// Auto-refresh every 5 minutes (only if page is visible)
+let refreshInterval;
+document.addEventListener('visibilitychange', function() {
+    if (document.hidden) {
+        if (refreshInterval) {
+            clearInterval(refreshInterval);
+            refreshInterval = null;
+        }
+    } else {
+        if (!refreshInterval) {
+            refreshInterval = setInterval(refreshStatus, 300000); // 5 minutes
+        }
+    }
+});
+
+// Initialize auto-refresh
+if (!document.hidden) {
+    refreshInterval = setInterval(refreshStatus, 300000);
+}
 </script>
 {% endblock %}
