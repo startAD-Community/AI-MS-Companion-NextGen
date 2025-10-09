@@ -18,3 +18,5 @@ urlpatterns = [
     path('profile/', views.profile, name='profile'),
     path('consents/', views.consents, name='consents'),
 ]
+
+

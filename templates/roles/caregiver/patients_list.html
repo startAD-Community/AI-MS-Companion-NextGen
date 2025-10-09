@@ -1,0 +1,346 @@
+{% extends 'base/base.html' %}
+
+{% block title %}My Patients - Caregiver Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+.patient-card {
+    border-left: 4px solid;
+    transition: all 0.2s ease;
+}
+
+.patient-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.patient-card.status-good {
+    border-left-color: #10B981;
+}
+
+.patient-card.status-warning {
+    border-left-color: #FACC15;
+}
+
+.patient-card.status-urgent {
+    border-left-color: #F97316;
+}
+
+.patient-card.status-emergency {
+    border-left-color: #DC2626;
+}
+
+.status-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 0.5rem;
+}
+
+.status-good {
+    background-color: #10B981;
+}
+
+.status-warning {
+    background-color: #FACC15;
+}
+
+.status-urgent {
+    background-color: #F97316;
+}
+
+.status-emergency {
+    background-color: #DC2626;
+}
+
+.alert-badge {
+    background-color: #DC2626;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.quick-stats {
+    background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+    color: white;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.consent-badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    font-weight: 600;
+}
+
+.consent-full {
+    background-color: #D1FAE5;
+    color: #065F46;
+}
+
+.consent-limited {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.consent-none {
+    background-color: #FEE2E2;
+    color: #991B1B;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-2">
+                        <i class="fas fa-users me-2 text-primary"></i>
+                        My Patients
+                    </h2>
+                    <p class="text-muted mb-0">Monitor and coordinate care for your patients</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary" onclick="refreshPatients()">
+                        <i class="fas fa-sync-alt me-1"></i>
+                        Refresh
+                    </button>
+                    <a href="{% url 'caregiver_add_patient' %}" class="btn btn-primary">
+                        <i class="fas fa-user-plus me-1"></i>
+                        Add Patient
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="quick-stats">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h5 class="mb-1">Patient Overview</h5>
+                <p class="mb-0 opacity-90">Monitor health status and coordinate care for all your patients</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="d-flex justify-content-end gap-4">
+                    <div class="text-center">
+                        <h3 class="mb-0">{{ patient_statuses|length }}</h3>
+                        <small>Total Patients</small>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="mb-0">
+                            {% for status in patient_statuses %}
+                                {% if status.recent_alerts %}
+                                    {{ status.recent_alerts|length }}
+                                    {% if not forloop.last %}+{% endif %}
+                                {% endif %}
+                            {% endfor %}
+                        </h3>
+                        <small>Active Alerts</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patients Grid -->
+    <div class="row">
+        {% for status in patient_statuses %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card patient-card status-{% if status.recent_alerts %}{% if status.recent_alerts.0.severity == 'emergency' %}emergency{% elif status.recent_alerts.0.severity == 'urgent' %}urgent{% else %}warning{% endif %}{% else %}good{% endif %}">
+                <div class="card-body">
+                    <!-- Patient Header -->
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="me-3">
+                            <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                <i class="fas fa-user fa-lg"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">{{ status.patient.first_name|default:status.patient.username }}</h6>
+                            <small class="text-muted">{{ status.patient.email }}</small>
+                        </div>
+                        <div class="text-end">
+                            {% if status.recent_alerts %}
+                                <span class="alert-badge">{{ status.recent_alerts|length }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Status Indicator -->
+                    <div class="mb-3">
+                        <span class="status-indicator status-{% if status.recent_alerts %}{% if status.recent_alerts.0.severity == 'emergency' %}emergency{% elif status.recent_alerts.0.severity == 'urgent' %}urgent{% else %}warning{% endif %}{% else %}good{% endif %}"></span>
+                        <span class="fw-semibold">
+                            {% if status.recent_alerts %}
+                                {% if status.recent_alerts.0.severity == 'emergency' %}Emergency Alert
+                                {% elif status.recent_alerts.0.severity == 'urgent' %}Urgent Attention
+                                {% else %}Needs Attention
+                                {% endif %}
+                            {% else %}
+                                All Good
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <!-- Health Summary -->
+                    {% if status.snapshot %}
+                    <div class="row text-center mb-3">
+                        <div class="col-4">
+                            <div class="text-primary fw-bold">
+                                {% if status.snapshot.mood_level %}
+                                    {% if status.snapshot.mood_level == '5' %}😊
+                                    {% elif status.snapshot.mood_level == '4' %}🙂
+                                    {% elif status.snapshot.mood_level == '3' %}😐
+                                    {% elif status.snapshot.mood_level == '2' %}😔
+                                    {% elif status.snapshot.mood_level == '1' %}😢
+                                    {% else %}❓
+                                    {% endif %}
+                                {% else %}
+                                    ❓
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">Mood</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-success fw-bold">
+                                {% if status.snapshot.medication_adherence_rate %}
+                                    {{ status.snapshot.medication_adherence_rate|floatformat:0 }}%
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">Adherence</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-warning fw-bold">
+                                {% if status.snapshot.overall_symptom_severity %}
+                                    {{ status.snapshot.overall_symptom_severity }}/10
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">Symptoms</small>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Consent Status -->
+                    <div class="mb-3">
+                        {% if status.link.can_view_journals %}
+                            <span class="consent-badge consent-full">
+                                <i class="fas fa-check-circle me-1"></i>Full Access
+                            </span>
+                        {% else %}
+                            <span class="consent-badge consent-limited">
+                                <i class="fas fa-exclamation-triangle me-1"></i>Limited Access
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Recent Activity -->
+                    {% if status.latest_journal %}
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-book me-1"></i>
+                            Latest journal: {{ status.latest_journal.created_at|timesince }} ago
+                        </small>
+                    </div>
+                    {% endif %}
+
+                    <!-- Recent Alerts -->
+                    {% if status.recent_alerts %}
+                    <div class="mb-3">
+                        <h6 class="text-muted small mb-2">Recent Alerts:</h6>
+                        {% for alert in status.recent_alerts|slice:":2" %}
+                        <div class="d-flex align-items-center mb-1">
+                            <i class="fas fa-bell text-{% if alert.severity == 'emergency' %}danger{% elif alert.severity == 'urgent' %}warning{% else %}info{% endif %} me-2"></i>
+                            <small class="text-muted">{{ alert.title|truncatewords:8 }}</small>
+                        </div>
+                        {% endfor %}
+                        {% if status.recent_alerts|length > 2 %}
+                        <small class="text-muted">+{{ status.recent_alerts|length|add:"-2" }} more alerts</small>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Actions -->
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'caregiver_patient_status' status.patient.id %}" 
+                           class="btn btn-sm btn-outline-primary flex-grow-1">
+                            <i class="fas fa-eye me-1"></i>View Status
+                        </a>
+                        <a href="{% url 'caregiver_schedule_create' %}?patient={{ status.patient.id }}" 
+                           class="btn btn-sm btn-outline-success">
+                            <i class="fas fa-calendar-plus"></i>
+                        </a>
+                        <a href="{% url 'chat_list' %}" 
+                           class="btn btn-sm btn-outline-info">
+                            <i class="fas fa-comments"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-user-plus fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No patients connected yet</h5>
+                <p class="text-muted">Connect with patients to start providing care support.</p>
+                <a href="{% url 'caregiver_add_patient' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>Add First Patient
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function refreshPatients() {
+    location.reload();
+}
+
+// Auto-refresh every 2 minutes
+setInterval(refreshPatients, 120000);
+
+// Update alert badges periodically
+function updateAlertBadges() {
+    fetch('/caregiver/alerts/unread-count/')
+    .then(response => response.json())
+    .then(data => {
+        // Update any alert badges on the page
+        const badges = document.querySelectorAll('.alert-badge');
+        badges.forEach(badge => {
+            // This is a simplified update - in a real app you'd update specific patient counts
+            if (data.unread_count > 0) {
+                badge.style.display = 'inline-flex';
+            }
+        });
+    })
+    .catch(error => {
+        console.error('Error updating alert badges:', error);
+    });
+}
+
+// Update badges every 30 seconds
+setInterval(updateAlertBadges, 30000);
+
+// Update badges on page load
+document.addEventListener('DOMContentLoaded', updateAlertBadges);
+</script>
+{% endblock %}

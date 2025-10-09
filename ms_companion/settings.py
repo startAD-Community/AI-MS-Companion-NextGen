@@ -100,13 +100,15 @@ INSTALLED_APPS = [
     'django_extensions',
     'channels',
     
-    # Local apps
-    'authentication',
-    'journaling',
-    'ai_companion',
-    'data_security',
-    'chat',
+# Local apps
+'authentication',
+'journaling',
+'ai_companion',
+'data_security',
+'chat',
+'community',
 ]
+
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
@@ -219,6 +221,12 @@ STATICFILES_DIRS = []
 if (BASE_DIR / 'static').exists():
     STATICFILES_DIRS.append(BASE_DIR / 'static')
 
+# Static files finders
+STATICFILES_FINDERS = [
+    'django.contrib.staticfiles.finders.FileSystemFinder',
+    'django.contrib.staticfiles.finders.AppDirectoriesFinder',
+]
+
 # Media files
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
@@ -228,6 +236,11 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Custom User Model
 AUTH_USER_MODEL = 'authentication.User'
+
+# Login/Logout URLs
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/'
 
 # REST Framework Configuration
 REST_FRAMEWORK = {

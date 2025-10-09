@@ -63,3 +63,5 @@ Personalized dashboard providing MS patients with a comprehensive overview of th
 - **Real-time Notifications**: Live updates for important events
 - **Predictive Insights**: AI-powered health predictions
 - **Social Features**: Optional sharing with caregivers
+
+

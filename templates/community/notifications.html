@@ -1,0 +1,128 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Notifications - Community Forum{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-bell"></i> Notifications</h1>
+                <div>
+                    <form method="post" action="{% url 'notifications_mark_all_read' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-primary me-2">
+                            <i class="fas fa-check-double"></i> Mark All Read
+                        </button>
+                    </form>
+                    <a href="{% url 'forum_home' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Forum
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    {% if notifications %}
+                        {% for notification in notifications %}
+                        <div class="notification-item d-flex align-items-start mb-3 p-3 {% if not notification.is_read %}bg-light border-start border-primary border-3{% endif %}">
+                            <div class="flex-shrink-0 me-3">
+                                {% if notification.notification_type == 'new_reply' %}
+                                    <i class="fas fa-reply text-primary fa-lg"></i>
+                                {% elif notification.notification_type == 'new_like' %}
+                                    <i class="fas fa-heart text-danger fa-lg"></i>
+                                {% elif notification.notification_type == 'friend_request' %}
+                                    <i class="fas fa-user-plus text-success fa-lg"></i>
+                                {% elif notification.notification_type == 'mention' %}
+                                    <i class="fas fa-at text-warning fa-lg"></i>
+                                {% elif notification.notification_type == 'new_post_in_space' %}
+                                    <i class="fas fa-comment text-info fa-lg"></i>
+                                {% else %}
+                                    <i class="fas fa-bell text-secondary fa-lg"></i>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <p class="mb-1 {% if not notification.is_read %}fw-bold{% endif %}">
+                                            {{ notification.message }}
+                                        </p>
+                                        <small class="text-muted">
+                                            {% if notification.sender %}
+                                                from {{ notification.sender.username }}
+                                            {% endif %}
+                                            • {{ notification.created_at|timesince }} ago
+                                        </small>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        {% if not notification.is_read %}
+                                            <form method="post" action="{% url 'notification_mark_read' notification.id %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-check"></i> Mark Read
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <!-- Link to related content -->
+                                {% if notification.post %}
+                                    <div class="mt-2">
+                                        <a href="{% url 'post_detail' notification.post.id %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-external-link-alt"></i> View Post
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        <!-- Pagination if needed -->
+                        {% if notifications.has_other_pages %}
+                        <nav aria-label="Notifications pagination">
+                            <ul class="pagination justify-content-center">
+                                {% if notifications.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ notifications.previous_page_number }}">Previous</a>
+                                    </li>
+                                {% endif %}
+                                
+                                {% for num in notifications.paginator.page_range %}
+                                    {% if notifications.number == num %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ num }}</span>
+                                        </li>
+                                    {% elif num > notifications.number|add:'-3' and num < notifications.number|add:'3' %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if notifications.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ notifications.next_page_number }}">Next</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-bell-slash fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No notifications</h5>
+                            <p class="text-muted">You're all caught up! Check back later for new activity.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

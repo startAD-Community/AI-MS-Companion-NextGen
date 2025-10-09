@@ -81,3 +81,5 @@ Comprehensive medication tracking system for MS patients to manage prescriptions
 - **Pharmacy Integration**: Direct prescription ordering and refills
 - **Wearable Integration**: Medication reminders via smartwatches
 - **Family Sharing**: Optional sharing with caregivers and family
+
+

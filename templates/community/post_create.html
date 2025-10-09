@@ -1,0 +1,145 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Create Post - {{ space.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex align-items-center">
+                        <span class="display-6 me-3">{{ space.icon }}</span>
+                        <div>
+                            <h4 class="mb-0">Create Post in {{ space.name }}</h4>
+                            <small class="text-muted">{{ space.description }}</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Title (Optional)</label>
+                            <input type="text" class="form-control" id="title" name="title" 
+                                   placeholder="Give your post a title...">
+                            <div class="form-text">A catchy title can help others find your post.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="content" class="form-label">Content *</label>
+                            <textarea class="form-control" id="content" name="content" 
+                                      rows="6" placeholder="What's on your mind? Share your thoughts, experiences, or ask questions..." required></textarea>
+                            <div class="form-text">Share your thoughts, experiences, or ask questions to the community.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="post_type" class="form-label">Post Type</label>
+                            <select class="form-select" id="post_type" name="post_type">
+                                {% for value, label in post_types %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <!-- Image Upload -->
+                        <div class="mb-3" id="image-upload" style="display: none;">
+                            <label for="image" class="form-label">Image</label>
+                            <input type="file" class="form-control" id="image" name="image" 
+                                   accept="image/*">
+                            <div class="form-text">Upload an image to share with your post (max 5MB).</div>
+                        </div>
+                        
+                        <!-- Audio Upload -->
+                        <div class="mb-3" id="audio-upload" style="display: none;">
+                            <label for="audio" class="form-label">Audio</label>
+                            <input type="file" class="form-control" id="audio" name="audio" 
+                                   accept="audio/*">
+                            <div class="form-text">Upload an audio file to share with your post (max 10MB).</div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="visibility" class="form-label">Visibility</label>
+                                    <select class="form-select" id="visibility" name="visibility">
+                                        {% for value, label in visibility_choices %}
+                                            <option value="{{ value }}">{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="form-text">Who can see this post?</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Options</label>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="is_anonymous" name="is_anonymous">
+                                        <label class="form-check-label" for="is_anonymous">
+                                            Post anonymously
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="show_health_badge" name="show_health_badge">
+                                        <label class="form-check-label" for="show_health_badge">
+                                            Show health badge
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Privacy:</strong> 
+                            <ul class="mb-0 mt-2">
+                                <li><strong>Public:</strong> Visible to all users</li>
+                                <li><strong>Patients Only:</strong> Visible only to patients</li>
+                                <li><strong>Friends Only:</strong> Visible only to your friends</li>
+                                <li><strong>Private:</strong> Only you can see this (draft mode)</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'space_detail' space.id %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i> Post
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const postTypeSelect = document.getElementById('post_type');
+    const imageUpload = document.getElementById('image-upload');
+    const audioUpload = document.getElementById('audio-upload');
+    
+    function toggleUploadFields() {
+        const postType = postTypeSelect.value;
+        
+        // Hide all upload fields
+        imageUpload.style.display = 'none';
+        audioUpload.style.display = 'none';
+        
+        // Show relevant upload field
+        if (postType === 'image') {
+            imageUpload.style.display = 'block';
+        } else if (postType === 'audio') {
+            audioUpload.style.display = 'block';
+        }
+    }
+    
+    postTypeSelect.addEventListener('change', toggleUploadFields);
+    toggleUploadFields(); // Initialize on page load
+});
+</script>
+{% endblock %}

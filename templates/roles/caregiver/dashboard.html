@@ -25,7 +25,7 @@
                                 </span>
                                 <span class="badge bg-warning text-dark fs-6">
                                     <i class="fas fa-hourglass-half me-1"></i>
-                                    {{ pending_count|default:0 }} Pending
+                                    {{ pending_count }} Pending
                                 </span>
                                 <small class="text-light">Active connections</small>
                             </div>
@@ -51,24 +51,27 @@
                     </a>
                 </div>
                 <div class="col-md-3 mb-3">
-                    <a href="#" class="btn btn-outline-success btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                    <a href="{% url 'caregiver_schedule' %}" class="btn btn-outline-success btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
                         <i class="fas fa-calendar-check fa-2x mb-2"></i>
                         <span class="fw-semibold">Appointments</span>
                         <small class="text-muted">Manage medical visits</small>
                     </a>
                 </div>
                 <div class="col-md-3 mb-3">
-                    <a href="#" class="btn btn-outline-info btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
-                        <i class="fas fa-pills fa-2x mb-2"></i>
-                        <span class="fw-semibold">Medications</span>
-                        <small class="text-muted">Track patient medications</small>
+                    <a href="{% url 'caregiver_patients' %}" class="btn btn-outline-info btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                        <i class="fas fa-users fa-2x mb-2"></i>
+                        <span class="fw-semibold">My Patients</span>
+                        <small class="text-muted">View patient status</small>
                     </a>
                 </div>
                 <div class="col-md-3 mb-3">
-                    <a href="#" class="btn btn-outline-warning btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                    <a href="{% url 'caregiver_alerts' %}" class="btn btn-outline-warning btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
                         <i class="fas fa-bell fa-2x mb-2"></i>
                         <span class="fw-semibold">Alerts</span>
                         <small class="text-muted">View patient alerts</small>
+                        {% if unread_alert_count > 0 %}
+                        <span class="badge bg-danger position-absolute top-0 end-0 m-2">{{ unread_alert_count }}</span>
+                        {% endif %}
                     </a>
                 </div>
             </div>
@@ -111,20 +114,34 @@
                                             </div>
                                             <div class="row text-center">
                                                 <div class="col-4">
-                                                    <div class="text-primary fw-bold">5</div>
-                                                    <small class="text-muted">Days Active</small>
+                                                    <div class="text-primary fw-bold">
+                                                        {% if link.can_view_journals %}
+                                                            {{ link.patient.journal_entries.count }}
+                                                        {% else %}
+                                                            -
+                                                        {% endif %}
+                                                    </div>
+                                                    <small class="text-muted">Journal Entries</small>
                                                 </div>
                                                 <div class="col-4">
-                                                    <div class="text-success fw-bold">Good</div>
-                                                    <small class="text-muted">Status</small>
+                                                    <div class="text-success fw-bold">
+                                                        {% if link.can_view_journals %}
+                                                            Active
+                                                        {% else %}
+                                                            Limited
+                                                        {% endif %}
+                                                    </div>
+                                                    <small class="text-muted">Access</small>
                                                 </div>
                                                 <div class="col-4">
-                                                    <div class="text-info fw-bold">3</div>
+                                                    <div class="text-info fw-bold">
+                                                        {{ link.patient.patient_alerts.filter:caregiver=request.user,is_read=False|length|default:0 }}
+                                                    </div>
                                                     <small class="text-muted">Alerts</small>
                                                 </div>
                                             </div>
                                             <div class="mt-3 d-flex gap-2">
-                                                <a href="#" class="btn btn-sm btn-outline-primary w-100">
+                                                <a href="{% url 'caregiver_patient_status' link.patient.id %}" class="btn btn-sm btn-outline-primary w-100">
                                                     <i class="fas fa-eye me-1"></i>View Details
                                                 </a>
                                                 <form method="post" action="{% url 'caregiver_remove_patient' link.id %}" class="w-100">
@@ -193,27 +210,28 @@
                 </div>
                 <div class="card-body">
                     <div class="list-group list-group-flush">
+                        {% for activity in recent_activity %}
                         <div class="list-group-item d-flex justify-content-between align-items-start">
                             <div class="ms-2 me-auto">
-                                <div class="fw-bold">Sarah logged symptoms</div>
-                                <small class="text-muted">Fatigue level: Medium</small>
+                                <div class="fw-bold">{{ activity.message }}</div>
+                                <small class="text-muted">
+                                    {% if activity.type == 'journal' %}
+                                        Journal entry
+                                    {% elif activity.type == 'symptom' %}
+                                        Symptom tracking
+                                    {% elif activity.type == 'medication' %}
+                                        Medication log
+                                    {% endif %}
+                                </small>
                             </div>
-                            <small class="text-muted">2 hours ago</small>
+                            <small class="text-muted">{{ activity.timestamp|timesince }} ago</small>
                         </div>
-                        <div class="list-group-item d-flex justify-content-between align-items-start">
-                            <div class="ms-2 me-auto">
-                                <div class="fw-bold">John missed medication</div>
-                                <small class="text-muted">Morning dose not taken</small>
-                            </div>
-                            <small class="text-muted">4 hours ago</small>
+                        {% empty %}
+                        <div class="list-group-item text-center text-muted">
+                            <i class="fas fa-inbox fa-2x mb-2"></i>
+                            <p class="mb-0">No recent activity</p>
                         </div>
-                        <div class="list-group-item d-flex justify-content-between align-items-start">
-                            <div class="ms-2 me-auto">
-                                <div class="fw-bold">Mike's appointment reminder</div>
-                                <small class="text-muted">Neurologist visit tomorrow</small>
-                            </div>
-                            <small class="text-muted">1 day ago</small>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
             </div>
@@ -226,18 +244,18 @@
                     </h5>
                 </div>
                 <div class="card-body">
-                    <div class="alert alert-warning" role="alert">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
-                        <strong>John's medication:</strong> Missed morning dose
+                    {% for alert in recent_alerts %}
+                    <div class="alert alert-{% if alert.severity == 'emergency' %}danger{% elif alert.severity == 'urgent' %}warning{% elif alert.severity == 'warning' %}warning{% else %}info{% endif %}" role="alert">
+                        <i class="fas fa-{% if alert.alert_type == 'symptom_severe' %}exclamation-triangle{% elif alert.alert_type == 'medication_missed' %}pills{% elif alert.alert_type == 'journal_entry' %}book{% elif alert.alert_type == 'appointment_reminder' %}calendar{% else %}bell{% endif %} me-2"></i>
+                        <strong>{{ alert.patient.first_name|default:alert.patient.username }}:</strong> {{ alert.title }}
+                        <small class="d-block text-muted">{{ alert.created_at|timesince }} ago</small>
                     </div>
-                    <div class="alert alert-info" role="alert">
-                        <i class="fas fa-info-circle me-2"></i>
-                        <strong>Sarah's appointment:</strong> Upcoming in 2 days
+                    {% empty %}
+                    <div class="text-center text-muted py-3">
+                        <i class="fas fa-check-circle fa-2x mb-2 text-success"></i>
+                        <p class="mb-0">No recent alerts</p>
                     </div>
-                    <div class="alert alert-success" role="alert">
-                        <i class="fas fa-check-circle me-2"></i>
-                        <strong>Mike's progress:</strong> Consistent journaling streak
-                    </div>
+                    {% endfor %}
                 </div>
             </div>
         </div>
@@ -285,4 +303,24 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/caregiver-alerts.js' %}"></script>
+<script>
+// Initialize alert system for caregiver dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    // Update alert badges on page load
+    if (typeof updateAlertBadges === 'function') {
+        updateAlertBadges();
+    }
+    
+    // Set up auto-refresh for alert badges
+    setInterval(function() {
+        if (typeof updateAlertBadges === 'function') {
+            updateAlertBadges();
+        }
+    }, 30000); // Every 30 seconds
+});
+</script>
 {% endblock %}

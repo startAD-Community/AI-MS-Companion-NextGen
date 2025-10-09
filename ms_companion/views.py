@@ -15,7 +15,19 @@ from django.db import transaction, IntegrityError
 from authentication.models import Profile, Consent, CaregiverLink, ClinicianLink
 import json
 
+# Import caregiver views
+from authentication.caregiver_views import *
+
 User = get_user_model()
+
+
+def health_check(request):
+    """Health check endpoint for production monitoring."""
+    return JsonResponse({
+        'status': 'healthy',
+        'timestamp': timezone.now().isoformat(),
+        'version': '1.0.0'
+    })
 
 
 def home(request):
@@ -217,14 +229,110 @@ def caregiver_dashboard(request):
     
     # Get caregiver-specific data
     from authentication.models import CaregiverLink
+    from authentication.caregiver_models import CaregiverAlert, CareAppointment
+    from journaling.models import JournalEntry, SymptomEntry, MedicationLog
+    from django.utils import timezone
+    from datetime import timedelta
     
     # Get linked patients
     linked_patients = CaregiverLink.objects.filter(caregiver=request.user, status='active')
+    patient_ids = [link.patient.id for link in linked_patients]
+    
+    # Get recent alerts
+    recent_alerts = CaregiverAlert.objects.filter(
+        caregiver=request.user,
+        is_read=False
+    ).order_by('-created_at')[:5]
+    
+    # Get upcoming appointments
+    upcoming_appointments = CareAppointment.objects.filter(
+        caregiver=request.user,
+        start_time__gte=timezone.now(),
+        status__in=['pending', 'confirmed']
+    ).order_by('start_time')[:3]
+    
+    # Get recent patient activity
+    recent_activity = []
+    
+    # Recent journal entries (if permitted)
+    for link in linked_patients:
+        if link.can_view_journals:
+            journal_entries = JournalEntry.objects.filter(
+                user=link.patient
+            ).order_by('-created_at')[:2]
+            for entry in journal_entries:
+                recent_activity.append({
+                    'type': 'journal',
+                    'patient': link.patient,
+                    'entry': entry,
+                    'timestamp': entry.created_at,
+                    'message': f"{link.patient.first_name or link.patient.username} created a journal entry"
+                })
+    
+    # Recent symptom entries
+    if patient_ids:
+        symptom_entries = SymptomEntry.objects.filter(
+            user_id__in=patient_ids
+        ).order_by('-created_at')[:3]
+        for entry in symptom_entries:
+            patient = next((p for p in linked_patients if p.patient.id == entry.user_id), None)
+            if patient:
+                recent_activity.append({
+                    'type': 'symptom',
+                    'patient': patient.patient,
+                    'entry': entry,
+                    'timestamp': entry.created_at,
+                    'message': f"{patient.patient.first_name or patient.patient.username} logged symptoms (severity: {entry.overall_severity}/10)"
+                })
+    
+    # Recent medication logs
+    if patient_ids:
+        medication_logs = MedicationLog.objects.filter(
+            user_id__in=patient_ids
+        ).order_by('-actual_time')[:3]
+        for log in medication_logs:
+            patient = next((p for p in linked_patients if p.patient.id == log.user_id), None)
+            if patient:
+                recent_activity.append({
+                    'type': 'medication',
+                    'patient': patient.patient,
+                    'entry': log,
+                    'timestamp': log.actual_time,
+                    'message': f"{patient.patient.first_name or patient.patient.username} {log.get_log_type_display().lower()} {log.medication.name}"
+                })
+    
+    # Sort activity by timestamp
+    recent_activity.sort(key=lambda x: x['timestamp'], reverse=True)
+    recent_activity = recent_activity[:5]
+    
+    # Get alert counts
+    unread_alert_count = CaregiverAlert.objects.filter(
+        caregiver=request.user,
+        is_read=False
+    ).count()
+    
+    urgent_alert_count = CaregiverAlert.objects.filter(
+        caregiver=request.user,
+        severity__in=['urgent', 'emergency'],
+        is_read=False
+    ).count()
+    
+    # Get pending caregiver links
+    pending_links = CaregiverLink.objects.filter(
+        caregiver=request.user,
+        status='pending'
+    )
     
     context = {
         'user': request.user,
         'linked_patients': linked_patients,
         'patient_count': linked_patients.count(),
+        'pending_count': pending_links.count(),
+        'recent_alerts': recent_alerts,
+        'upcoming_appointments': upcoming_appointments,
+        'recent_activity': recent_activity,
+        'unread_alert_count': unread_alert_count,
+        'urgent_alert_count': urgent_alert_count,
     }
     
     return render(request, 'roles/caregiver/dashboard.html', context)
@@ -1186,13 +1294,35 @@ def clinician_patient_overview(request, patient_id):
         created_at__gte=thirty_days_ago
     )
     
-    # Average mood and energy levels
+    # Average mood and energy levels (convert CharField to integer for averaging)
+    from django.db.models import Case, When, IntegerField, Avg
+    
     avg_mood = recent_entries.filter(mood_level__isnull=False).aggregate(
-        avg_mood=Avg('mood_level')
+        avg_mood=Avg(
+            Case(
+                When(mood_level='1', then=1),
+                When(mood_level='2', then=2),
+                When(mood_level='3', then=3),
+                When(mood_level='4', then=4),
+                When(mood_level='5', then=5),
+                default=3,
+                output_field=IntegerField()
+            )
+        )
     )['avg_mood'] or 0
     
     avg_energy = recent_entries.filter(energy_level__isnull=False).aggregate(
-        avg_energy=Avg('energy_level')
+        avg_energy=Avg(
+            Case(
+                When(energy_level='1', then=1),
+                When(energy_level='2', then=2),
+                When(energy_level='3', then=3),
+                When(energy_level='4', then=4),
+                When(energy_level='5', then=5),
+                default=3,
+                output_field=IntegerField()
+            )
+        )
     )['avg_energy'] or 0
     
     # Average symptom severity

@@ -146,3 +146,5 @@ class DataRetentionPolicy(models.Model):
     def retention_days(self):
         """Return retention period in days."""
         return self.retention_years * 365
+
+

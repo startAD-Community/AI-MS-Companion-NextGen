@@ -1,0 +1,449 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Create Appointment - Caregiver Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-section {
+    background-color: #F9FAFB;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.form-section h6 {
+    color: #374151;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #E5E7EB;
+}
+
+.required-field::after {
+    content: " *";
+    color: #DC2626;
+}
+
+.participant-card {
+    border: 1px solid #E5E7EB;
+    border-radius: 6px;
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    background-color: white;
+    transition: all 0.2s ease;
+}
+
+.participant-card:hover {
+    border-color: #3B82F6;
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.1);
+}
+
+.participant-card.selected {
+    border-color: #3B82F6;
+    background-color: #EFF6FF;
+}
+
+.participant-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #3B82F6;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+}
+
+.timezone-info {
+    background-color: #F0F9FF;
+    border: 1px solid #BAE6FD;
+    border-radius: 6px;
+    padding: 0.75rem;
+    font-size: 0.875rem;
+    color: #0C4A6E;
+}
+
+.preview-card {
+    background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+    color: white;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-2">
+                        <i class="fas fa-calendar-plus me-2 text-primary"></i>
+                        Create New Appointment
+                    </h2>
+                    <p class="text-muted mb-0">Schedule care appointments with patients and healthcare providers</p>
+                </div>
+                <div>
+                    <a href="{% url 'caregiver_schedule' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>
+                        Back to Schedule
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="POST" id="appointmentForm">
+        {% csrf_token %}
+        
+        <div class="row">
+            <!-- Main Form -->
+            <div class="col-lg-8">
+                <!-- Basic Information -->
+                <div class="form-section">
+                    <h6><i class="fas fa-info-circle me-2"></i>Basic Information</h6>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <label for="title" class="form-label required-field">Appointment Title</label>
+                            <input type="text" class="form-control" id="title" name="title" 
+                                   placeholder="e.g., Neurologist Consultation" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="appointment_type" class="form-label required-field">Type</label>
+                            <select class="form-select" id="appointment_type" name="appointment_type" required>
+                                {% for value, label in appointment_types %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="3" 
+                                      placeholder="Brief description of the appointment..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scheduling -->
+                <div class="form-section">
+                    <h6><i class="fas fa-clock me-2"></i>Scheduling</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="start_time" class="form-label required-field">Start Time</label>
+                            <input type="datetime-local" class="form-control" id="start_time" name="start_time" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="end_time" class="form-label required-field">End Time</label>
+                            <input type="datetime-local" class="form-control" id="end_time" name="end_time" required>
+                        </div>
+                    </div>
+                    <div class="timezone-info mt-2">
+                        <i class="fas fa-info-circle me-1"></i>
+                        All times are displayed in your local timezone. Participants will see times in their own timezone.
+                    </div>
+                </div>
+
+                <!-- Location -->
+                <div class="form-section">
+                    <h6><i class="fas fa-map-marker-alt me-2"></i>Location</h6>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <label for="location" class="form-label">Location</label>
+                            <input type="text" class="form-control" id="location" name="location" 
+                                   placeholder="e.g., Dr. Smith's Office, 123 Main St">
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mt-4">
+                                <input class="form-check-input" type="checkbox" id="is_virtual" name="is_virtual">
+                                <label class="form-check-label" for="is_virtual">
+                                    Virtual Appointment
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3" id="virtualFields" style="display: none;">
+                        <div class="col-12">
+                            <label for="meeting_link" class="form-label">Meeting Link</label>
+                            <input type="url" class="form-control" id="meeting_link" name="meeting_link" 
+                                   placeholder="https://zoom.us/j/...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Participants -->
+                <div class="form-section">
+                    <h6><i class="fas fa-users me-2"></i>Participants</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="patient" class="form-label required-field">Patient</label>
+                            <select class="form-select" id="patient" name="patient" required>
+                                <option value="">Select a patient</option>
+                                {% for patient in linked_patients %}
+                                <option value="{{ patient.id }}">{{ patient.first_name|default:patient.username }} ({{ patient.email }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Additional Participants</label>
+                            <div class="form-text">Select healthcare providers to include</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Clinician Selection -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h6 class="text-muted">Healthcare Providers</h6>
+                            <div class="row">
+                                {% for clinician in clinicians %}
+                                <div class="col-md-6 mb-2">
+                                    <div class="participant-card" onclick="toggleParticipant('clinician_{{ clinician.id }}')">
+                                        <div class="d-flex align-items-center">
+                                            <div class="participant-avatar me-3">
+                                                {{ clinician.first_name.0|default:clinician.username.0|upper }}
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-semibold">{{ clinician.first_name|default:clinician.username }}</div>
+                                                <small class="text-muted">{{ clinician.email }}</small>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" 
+                                                       id="clinician_{{ clinician.id }}" 
+                                                       name="participants" 
+                                                       value="{{ clinician.id }}">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="form-section">
+                    <h6><i class="fas fa-sticky-note me-2"></i>Additional Information</h6>
+                    <div class="row">
+                        <div class="col-12">
+                            <label for="notes" class="form-label">Notes</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3" 
+                                      placeholder="Any additional notes about this appointment..."></textarea>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <label for="preparation_notes" class="form-label">Preparation Instructions</label>
+                            <textarea class="form-control" id="preparation_notes" name="preparation_notes" rows="2" 
+                                      placeholder="Instructions for the patient to prepare for this appointment..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Sidebar -->
+            <div class="col-lg-4">
+                <div class="preview-card">
+                    <h6 class="mb-3">
+                        <i class="fas fa-eye me-2"></i>Appointment Preview
+                    </h6>
+                    <div id="previewContent">
+                        <p class="mb-2"><strong>Title:</strong> <span id="previewTitle">-</span></p>
+                        <p class="mb-2"><strong>Type:</strong> <span id="previewType">-</span></p>
+                        <p class="mb-2"><strong>Date:</strong> <span id="previewDate">-</span></p>
+                        <p class="mb-2"><strong>Time:</strong> <span id="previewTime">-</span></p>
+                        <p class="mb-2"><strong>Location:</strong> <span id="previewLocation">-</span></p>
+                        <p class="mb-2"><strong>Patient:</strong> <span id="previewPatient">-</span></p>
+                        <p class="mb-0"><strong>Participants:</strong> <span id="previewParticipants">-</span></p>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title">Actions</h6>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-calendar-plus me-1"></i>
+                                Create Appointment
+                            </button>
+                            <a href="{% url 'caregiver_schedule' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-1"></i>
+                                Cancel
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help -->
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            <i class="fas fa-question-circle me-1"></i>Help
+                        </h6>
+                        <ul class="list-unstyled small mb-0">
+                            <li class="mb-1">• All participants will receive email invitations</li>
+                            <li class="mb-1">• Reminders will be sent 24h, 2h, and 30min before</li>
+                            <li class="mb-1">• Virtual appointments require a meeting link</li>
+                            <li class="mb-1">• Patients can confirm or decline participation</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set default time (next hour)
+    const now = new Date();
+    now.setHours(now.getHours() + 1, 0, 0, 0);
+    const startTime = now.toISOString().slice(0, 16);
+    
+    // Set default end time (1 hour later)
+    const endTime = new Date(now.getTime() + 60 * 60 * 1000).toISOString().slice(0, 16);
+    
+    document.getElementById('start_time').value = startTime;
+    document.getElementById('end_time').value = endTime;
+    
+    // Update preview on form changes
+    updatePreview();
+    
+    // Add event listeners
+    document.getElementById('title').addEventListener('input', updatePreview);
+    document.getElementById('appointment_type').addEventListener('change', updatePreview);
+    document.getElementById('start_time').addEventListener('change', updatePreview);
+    document.getElementById('end_time').addEventListener('change', updatePreview);
+    document.getElementById('location').addEventListener('input', updatePreview);
+    document.getElementById('patient').addEventListener('change', updatePreview);
+    document.getElementById('is_virtual').addEventListener('change', toggleVirtualFields);
+    
+    // Add listeners for participant checkboxes
+    document.querySelectorAll('input[name="participants"]').forEach(checkbox => {
+        checkbox.addEventListener('change', updatePreview);
+    });
+});
+
+function toggleVirtualFields() {
+    const isVirtual = document.getElementById('is_virtual').checked;
+    const virtualFields = document.getElementById('virtualFields');
+    
+    if (isVirtual) {
+        virtualFields.style.display = 'block';
+    } else {
+        virtualFields.style.display = 'none';
+    }
+    
+    updatePreview();
+}
+
+function toggleParticipant(checkboxId) {
+    const checkbox = document.getElementById(checkboxId);
+    const card = checkbox.closest('.participant-card');
+    
+    checkbox.checked = !checkbox.checked;
+    
+    if (checkbox.checked) {
+        card.classList.add('selected');
+    } else {
+        card.classList.remove('selected');
+    }
+    
+    updatePreview();
+}
+
+function updatePreview() {
+    // Title
+    const title = document.getElementById('title').value || '-';
+    document.getElementById('previewTitle').textContent = title;
+    
+    // Type
+    const typeSelect = document.getElementById('appointment_type');
+    const type = typeSelect.options[typeSelect.selectedIndex].text;
+    document.getElementById('previewType').textContent = type;
+    
+    // Date and Time
+    const startTime = document.getElementById('start_time').value;
+    const endTime = document.getElementById('end_time').value;
+    
+    if (startTime) {
+        const startDate = new Date(startTime);
+        const endDate = new Date(endTime);
+        
+        document.getElementById('previewDate').textContent = startDate.toLocaleDateString();
+        document.getElementById('previewTime').textContent = 
+            `${startDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} - ${endDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+    } else {
+        document.getElementById('previewDate').textContent = '-';
+        document.getElementById('previewTime').textContent = '-';
+    }
+    
+    // Location
+    const location = document.getElementById('location').value;
+    const isVirtual = document.getElementById('is_virtual').checked;
+    const meetingLink = document.getElementById('meeting_link').value;
+    
+    if (isVirtual && meetingLink) {
+        document.getElementById('previewLocation').textContent = 'Virtual: ' + meetingLink;
+    } else if (location) {
+        document.getElementById('previewLocation').textContent = location;
+    } else {
+        document.getElementById('previewLocation').textContent = '-';
+    }
+    
+    // Patient
+    const patientSelect = document.getElementById('patient');
+    const patient = patientSelect.options[patientSelect.selectedIndex].text;
+    document.getElementById('previewPatient').textContent = patient;
+    
+    // Participants
+    const selectedParticipants = Array.from(document.querySelectorAll('input[name="participants"]:checked'))
+        .map(checkbox => {
+            const card = checkbox.closest('.participant-card');
+            return card.querySelector('.fw-semibold').textContent;
+        });
+    
+    if (selectedParticipants.length > 0) {
+        document.getElementById('previewParticipants').textContent = selectedParticipants.join(', ');
+    } else {
+        document.getElementById('previewParticipants').textContent = 'None';
+    }
+}
+
+// Form validation
+document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+    const startTime = new Date(document.getElementById('start_time').value);
+    const endTime = new Date(document.getElementById('end_time').value);
+    
+    if (endTime <= startTime) {
+        e.preventDefault();
+        alert('End time must be after start time');
+        return;
+    }
+    
+    if (startTime < new Date()) {
+        e.preventDefault();
+        alert('Appointment cannot be scheduled in the past');
+        return;
+    }
+    
+    const isVirtual = document.getElementById('is_virtual').checked;
+    const meetingLink = document.getElementById('meeting_link').value;
+    
+    if (isVirtual && !meetingLink) {
+        e.preventDefault();
+        alert('Please provide a meeting link for virtual appointments');
+        return;
+    }
+});
+</script>
+{% endblock %}

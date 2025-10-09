@@ -7,6 +7,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 from django.db.models import Q
+from django.conf import settings
 from .models import ChatRoom, ChatMessage
 from django.contrib.auth import get_user_model
 from authentication.models import CaregiverLink, ClinicianLink
@@ -210,7 +211,8 @@ def chat_room_view(request, other_user_id):
         'other_user': other_user,
         'relationship': relationship,
         'messages': messages,
-        'user_role': user.role
+        'user_role': user.role,
+        'websocket_port': getattr(settings, 'WEBSOCKET_PORT', '9000')
     }
     
     # Determine template based on user role

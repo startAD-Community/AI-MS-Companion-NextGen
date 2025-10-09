@@ -72,3 +72,5 @@ Real-time monitoring system for caregivers to track patient health status, recei
 - **AI Insights**: AI-powered care recommendations
 - **Telehealth Integration**: Virtual care coordination
 - **Community Features**: Connect with other caregivers
+
+

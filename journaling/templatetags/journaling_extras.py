@@ -15,3 +15,5 @@ def get_symptom_value(entry_symptoms, category_name):
     if entry_symptoms and category_name in entry_symptoms:
         return entry_symptoms[category_name]
     return 0
+
+

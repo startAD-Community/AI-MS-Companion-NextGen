@@ -385,3 +385,10 @@ class ClinicianLink(models.Model):
         if self.expires_at and timezone.now() > self.expires_at:
             return False
         return True
+
+
+# Import caregiver models
+from .caregiver_models import CaregiverAlert, CareAppointment, AppointmentParticipant, PatientStatusSnapshot
+
+# Import alert service to register signals
+from . import alert_service
