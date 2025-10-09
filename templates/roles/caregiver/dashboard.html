@@ -135,7 +135,7 @@
                                                 </div>
                                                 <div class="col-4">
                                                     <div class="text-info fw-bold">
-                                                        {{ link.patient.patient_alerts.filter:caregiver=request.user,is_read=False|length|default:0 }}
+                                                        {{ link.patient_alert_count|default:0 }}
                                                     </div>
                                                     <small class="text-muted">Alerts</small>
                                                 </div>
