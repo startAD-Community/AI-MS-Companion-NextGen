@@ -105,8 +105,8 @@ INSTALLED_APPS = [
 'journaling',
 'ai_companion',
 'data_security',
-'chat',
 'community',
+'chat',
 ]
 
 
