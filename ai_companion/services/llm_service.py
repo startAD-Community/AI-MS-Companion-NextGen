@@ -47,10 +47,8 @@ class LLMService:
             # Initialize Gemini (Primary)
             if settings.GEMINI_API_KEY:
                 self.gemini_client = ChatGoogleGenerativeAI(
-                    model="gemini-1.5-pro",
+                    model="gemini-2.5-flash",
                     google_api_key=settings.GEMINI_API_KEY,
-                    temperature=0.7,
-                    max_output_tokens=2048,
                     convert_system_message_to_human=True
                 )
                 logger.info("Gemini client initialized successfully")
@@ -132,9 +130,13 @@ class LLMService:
     ) -> Optional[LLMResponse]:
         """Generate response using Gemini."""
         try:
+            # Filter out unsupported parameters for Gemini
+            gemini_kwargs = {k: v for k, v in kwargs.items() 
+                           if k not in ['temperature', 'max_tokens', 'max_output_tokens']}
+            
             if stream:
                 # For streaming, we'll handle it differently
-                response = self.gemini_client.stream(messages, **kwargs)
+                response = self.gemini_client.stream(messages, **gemini_kwargs)
                 content = ""
                 for chunk in response:
                     if hasattr(chunk, 'content'):
@@ -142,18 +144,18 @@ class LLMService:
                 
                 return LLMResponse(
                     content=content,
-                    model_used="gemini-1.5-pro",
+                    model_used="gemini-2.5-flash",
                     tokens_used=self._estimate_tokens(content),
                     latency_ms=0,  # Will be set by caller
                     confidence=0.9
                 )
             else:
-                response = self.gemini_client.invoke(messages, **kwargs)
+                response = self.gemini_client.invoke(messages, **gemini_kwargs)
                 content = response.content if hasattr(response, 'content') else str(response)
                 
                 return LLMResponse(
                     content=content,
-                    model_used="gemini-1.5-pro",
+                    model_used="gemini-2.5-flash",
                     tokens_used=self._estimate_tokens(content),
                     latency_ms=0,  # Will be set by caller
                     confidence=0.9
