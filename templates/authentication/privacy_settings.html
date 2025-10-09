@@ -1,0 +1,548 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Privacy Settings - MS Companion{% endblock %}
+
+{% block extra_css %}
+<style>
+.privacy-level-card {
+    border: 2px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.privacy-level-card:hover {
+    border-color: #3B82F6;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+}
+
+.privacy-level-card.selected {
+    border-color: #3B82F6;
+    background-color: #EFF6FF;
+}
+
+.privacy-level-card.restricted {
+    border-left: 4px solid #DC2626;
+}
+
+.privacy-level-card.limited {
+    border-left: 4px solid #F97316;
+}
+
+.privacy-level-card.moderate {
+    border-left: 4px solid #10B981;
+}
+
+.privacy-level-card.open {
+    border-left: 4px solid #3B82F6;
+}
+
+.permission-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #F3F4F6;
+}
+
+.permission-toggle:last-child {
+    border-bottom: none;
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 24px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #D1D5DB;
+    transition: 0.3s;
+    border-radius: 24px;
+}
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.3s;
+    border-radius: 50%;
+}
+
+input:checked + .toggle-slider {
+    background-color: #3B82F6;
+}
+
+input:checked + .toggle-slider:before {
+    transform: translateX(24px);
+}
+
+.data-sharing-section {
+    background: #F9FAFB;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.alert-section {
+    background: #FEF3C7;
+    border: 1px solid #F59E0B;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.retention-section {
+    background: #F0F9FF;
+    border: 1px solid #0EA5E9;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.caregiver-list {
+    background: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.caregiver-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #F3F4F6;
+}
+
+.caregiver-item:last-child {
+    border-bottom: none;
+}
+
+.access-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.access-badge.full {
+    background-color: #D1FAE5;
+    color: #065F46;
+}
+
+.access-badge.limited {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.access-badge.restricted {
+    background-color: #FEE2E2;
+    color: #991B1B;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h2 class="mb-2">
+                        <i class="fas fa-shield-alt me-2 text-primary"></i>
+                        Privacy Settings
+                    </h2>
+                    <p class="text-muted mb-0">Control what health data you share with caregivers and clinicians</p>
+                </div>
+                <a href="{% url 'privacy_preview' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-eye me-2"></i>Preview Access
+                </a>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                
+                <!-- Privacy Level Selection -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-lock me-2"></i>Privacy Level
+                        </h5>
+                        <small class="text-muted">Choose your overall privacy preference</small>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for value, label in privacy_levels %}
+                            <div class="col-md-6 col-lg-3 mb-3">
+                                <div class="privacy-level-card {{ value }} {% if privacy_settings.privacy_level == value %}selected{% endif %}" 
+                                     onclick="selectPrivacyLevel('{{ value }}')">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <input type="radio" name="privacy_level" value="{{ value }}" 
+                                               {% if privacy_settings.privacy_level == value %}checked{% endif %}
+                                               class="me-2" style="display: none;">
+                                        <h6 class="mb-0">{{ label }}</h6>
+                                    </div>
+                                    <p class="text-muted small mb-0">
+                                        {% if value == 'restricted' %}
+                                            Minimal data sharing - only essential information
+                                        {% elif value == 'limited' %}
+                                            Basic health data - symptoms and medications
+                                        {% elif value == 'moderate' %}
+                                            Most health data - journals and detailed information
+                                        {% elif value == 'open' %}
+                                            Full data sharing - all health information
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Sharing Permissions -->
+                <div class="data-sharing-section">
+                    <h5 class="mb-3">
+                        <i class="fas fa-database me-2"></i>Data Sharing Permissions
+                    </h5>
+                    <p class="text-muted mb-4">Choose which specific data types you want to share with caregivers and clinicians</p>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="permission-toggle">
+                                <div>
+                                    <h6 class="mb-1">Journal Entries</h6>
+                                    <small class="text-muted">Personal thoughts and daily experiences</small>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="share_journal_entries" 
+                                           {% if privacy_settings.share_journal_entries %}checked{% endif %}>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="permission-toggle">
+                                <div>
+                                    <h6 class="mb-1">Symptom Logs</h6>
+                                    <small class="text-muted">Detailed symptom tracking and severity</small>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="share_symptom_logs" 
+                                           {% if privacy_settings.share_symptom_logs %}checked{% endif %}>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="permission-toggle">
+                                <div>
+                                    <h6 class="mb-1">Medication Data</h6>
+                                    <small class="text-muted">Medication schedules and adherence</small>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="share_medication_data" 
+                                           {% if privacy_settings.share_medication_data %}checked{% endif %}>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="permission-toggle">
+                                <div>
+                                    <h6 class="mb-1">Mood & Energy</h6>
+                                    <small class="text-muted">Daily mood and energy level tracking</small>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="share_mood_energy" 
+                                           {% if privacy_settings.share_mood_energy %}checked{% endif %}>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="permission-toggle">
+                                <div>
+                                    <h6 class="mb-1">AI Chat Conversations</h6>
+                                    <small class="text-muted">Conversations with the AI companion</small>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="share_ai_chats" 
+                                           {% if privacy_settings.share_ai_chats %}checked{% endif %}>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="permission-toggle">
+                                <div>
+                                    <h6 class="mb-1">Appointment Data</h6>
+                                    <small class="text-muted">Scheduled appointments and medical visits</small>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="share_appointment_data" 
+                                           {% if privacy_settings.share_appointment_data %}checked{% endif %}>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alert Preferences -->
+                <div class="alert-section">
+                    <h5 class="mb-3">
+                        <i class="fas fa-bell me-2"></i>Alert Preferences
+                    </h5>
+                    <p class="text-muted mb-4">Control when caregivers receive automatic alerts about your health</p>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="permission-toggle">
+                                <div>
+                                    <h6 class="mb-1">Health Alerts</h6>
+                                    <small class="text-muted">General health status alerts</small>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="allow_health_alerts" 
+                                           {% if privacy_settings.allow_health_alerts %}checked{% endif %}>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="permission-toggle">
+                                <div>
+                                    <h6 class="mb-1">Medication Reminders</h6>
+                                    <small class="text-muted">Missed medication alerts</small>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="allow_medication_reminders" 
+                                           {% if privacy_settings.allow_medication_reminders %}checked{% endif %}>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="permission-toggle">
+                                <div>
+                                    <h6 class="mb-1">Emergency Alerts</h6>
+                                    <small class="text-muted">Critical health emergency alerts</small>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="allow_emergency_alerts" 
+                                           {% if privacy_settings.allow_emergency_alerts %}checked{% endif %}>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Retention -->
+                <div class="retention-section">
+                    <h5 class="mb-3">
+                        <i class="fas fa-clock me-2"></i>Data Retention
+                    </h5>
+                    <p class="text-muted mb-4">How long should your health data be available for sharing?</p>
+                    
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <label for="data_retention_days" class="form-label">Retention Period (days)</label>
+                            <input type="number" class="form-control" id="data_retention_days" 
+                                   name="data_retention_days" value="{{ privacy_settings.data_retention_days }}"
+                                   min="30" max="1095" step="30">
+                            <small class="text-muted">Range: 30 days to 3 years</small>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="alert alert-info mb-0">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Current setting:</strong> {{ privacy_settings.data_retention_days }} days
+                                <br>
+                                <small>Data older than this will not be shared with caregivers or clinicians</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Access Overview -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-users me-2"></i>Current Access Overview
+                        </h5>
+                        <small class="text-muted">Who currently has access to your data</small>
+                    </div>
+                    <div class="card-body">
+                        {% if caregiver_links or clinician_links %}
+                            <div class="row">
+                                {% if caregiver_links %}
+                                <div class="col-md-6">
+                                    <h6 class="mb-3">Caregivers</h6>
+                                    <div class="caregiver-list">
+                                        {% for link in caregiver_links %}
+                                        <div class="caregiver-item">
+                                            <div>
+                                                <strong>{{ link.caregiver.first_name|default:link.caregiver.username }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ link.relationship }}</small>
+                                            </div>
+                                            <span class="access-badge {% if link.can_view_journals %}full{% else %}limited{% endif %}">
+                                                {% if link.can_view_journals %}Full Access{% else %}Limited Access{% endif %}
+                                            </span>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                {% if clinician_links %}
+                                <div class="col-md-6">
+                                    <h6 class="mb-3">Clinicians</h6>
+                                    <div class="caregiver-list">
+                                        {% for link in clinician_links %}
+                                        <div class="caregiver-item">
+                                            <div>
+                                                <strong>{{ link.clinician.first_name|default:link.clinician.username }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ link.specialization|default:"Healthcare Provider" }}</small>
+                                            </div>
+                                            <span class="access-badge full">Full Access</span>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-user-friends fa-2x text-muted mb-2"></i>
+                                <p class="text-muted">No caregivers or clinicians currently have access to your data</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-save me-2"></i>Save Privacy Settings
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selectPrivacyLevel(level) {
+    // Remove selected class from all cards
+    document.querySelectorAll('.privacy-level-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    
+    // Add selected class to clicked card
+    event.currentTarget.classList.add('selected');
+    
+    // Check the radio button
+    const radio = event.currentTarget.querySelector('input[type="radio"]');
+    radio.checked = true;
+    
+    // Update specific permissions based on privacy level
+    updatePermissionsFromLevel(level);
+}
+
+function updatePermissionsFromLevel(level) {
+    const permissions = {
+        'restricted': {
+            'share_journal_entries': false,
+            'share_symptom_logs': false,
+            'share_medication_data': true,
+            'share_mood_energy': false,
+            'share_ai_chats': false,
+            'share_appointment_data': true,
+            'allow_health_alerts': false,
+            'allow_medication_reminders': true,
+            'allow_emergency_alerts': true
+        },
+        'limited': {
+            'share_journal_entries': false,
+            'share_symptom_logs': true,
+            'share_medication_data': true,
+            'share_mood_energy': true,
+            'share_ai_chats': false,
+            'share_appointment_data': true,
+            'allow_health_alerts': true,
+            'allow_medication_reminders': true,
+            'allow_emergency_alerts': true
+        },
+        'moderate': {
+            'share_journal_entries': true,
+            'share_symptom_logs': true,
+            'share_medication_data': true,
+            'share_mood_energy': true,
+            'share_ai_chats': false,
+            'share_appointment_data': true,
+            'allow_health_alerts': true,
+            'allow_medication_reminders': true,
+            'allow_emergency_alerts': true
+        },
+        'open': {
+            'share_journal_entries': true,
+            'share_symptom_logs': true,
+            'share_medication_data': true,
+            'share_mood_energy': true,
+            'share_ai_chats': true,
+            'share_appointment_data': true,
+            'allow_health_alerts': true,
+            'allow_medication_reminders': true,
+            'allow_emergency_alerts': true
+        }
+    };
+    
+    const levelPermissions = permissions[level];
+    if (levelPermissions) {
+        Object.keys(levelPermissions).forEach(permission => {
+            const checkbox = document.querySelector(`input[name="${permission}"]`);
+            if (checkbox) {
+                checkbox.checked = levelPermissions[permission];
+            }
+        });
+    }
+}
+
+// Auto-save on toggle change
+document.addEventListener('DOMContentLoaded', function() {
+    const toggles = document.querySelectorAll('.toggle-switch input');
+    toggles.forEach(toggle => {
+        toggle.addEventListener('change', function() {
+            // Optional: Auto-save individual changes
+            console.log(`${this.name} changed to ${this.checked}`);
+        });
+    });
+});
+</script>
+{% endblock %}
