@@ -404,7 +404,8 @@
             <!-- Main Content Area -->
             <div class="{% if user.is_authenticated %}col-md-9 col-lg-10{% else %}col-12{% endif %}">
                 <div class="main-content">
-                    <!-- Messages -->
+                    <!-- Messages (disabled to hide debug output) -->
+                    {% comment %}
                     {% if messages %}
                         {% for message in messages %}
                             <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
@@ -413,6 +414,7 @@
                             </div>
                         {% endfor %}
                     {% endif %}
+                    {% endcomment %}
                     
                     <!-- Page Content -->
                     {% block content %}{% endblock %}
