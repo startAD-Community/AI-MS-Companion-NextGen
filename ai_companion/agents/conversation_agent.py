@@ -168,6 +168,23 @@ Remember: You're providing emotional support, practical guidance, and medical co
         # Generate context-aware response
         context = self.format_user_context(state)
         
+        # Check if user has referenced data
+        referenced_data = state.get('referenced_data', {})
+        has_data = bool(referenced_data)
+        
+        if has_data:
+            data_summary = []
+            if referenced_data.get('journals'):
+                data_summary.append(f"{len(referenced_data['journals'])} journal entries")
+            if referenced_data.get('symptoms'):
+                data_summary.append(f"{len(referenced_data['symptoms'])} symptom logs")
+            if referenced_data.get('medications'):
+                data_summary.append(f"{len(referenced_data['medications'])} medication logs")
+            
+            data_context = f"User has shared: {', '.join(data_summary)}"
+        else:
+            data_context = "No specific data shared - user may need guidance on using @-mentions"
+        
         messages = [
             {
                 'role': 'user',
@@ -175,8 +192,9 @@ Remember: You're providing emotional support, practical guidance, and medical co
 
 Intent: {primary_intent}
 Context: {context}
+Data available: {data_context}
 
-Please provide a brief, empathetic acknowledgment of their message and indicate that you're gathering relevant information to help them. Keep it warm and supportive, acknowledging their MS journey."""
+Please provide a brief, empathetic acknowledgment. If they're asking for health analysis but haven't shared data, gently suggest using @-mentions. If they have shared data, acknowledge that you're analyzing their specific information. Keep it warm, supportive, and personalized to their MS journey."""
             }
         ]
         
@@ -271,45 +289,87 @@ Please provide a brief, empathetic acknowledgment of their message and indicate 
                     prompt_parts.append(f"Confidence: {response['confidence']}")
         
         if referenced_data:
-            prompt_parts.append(f"\nReferenced user data:")
+            prompt_parts.append(f"\nREFERENCED USER DATA (ANALYZE THIS CAREFULLY):")
+            
+            # Include detailed journal data
             if referenced_data.get('journals'):
-                prompt_parts.append(f"- {len(referenced_data['journals'])} journal entries")
+                journals = referenced_data['journals']
+                prompt_parts.append(f"\nJOURNAL ENTRIES ({len(journals)} entries):")
+                for i, journal in enumerate(journals[:5]):  # Limit to first 5 for context
+                    prompt_parts.append(f"Entry {i+1} ({journal.get('date', 'Unknown date')}):")
+                    prompt_parts.append(f"  Content: {journal.get('content', 'No content')[:200]}...")
+                    if journal.get('mood'):
+                        prompt_parts.append(f"  Mood: {journal.get('mood')}")
+                    if journal.get('symptoms_mentioned'):
+                        prompt_parts.append(f"  Symptoms mentioned: {', '.join(journal.get('symptoms_mentioned', []))}")
+            
+            # Include detailed symptom data
             if referenced_data.get('symptoms'):
-                prompt_parts.append(f"- {len(referenced_data['symptoms'])} symptom entries")
+                symptoms = referenced_data['symptoms']
+                prompt_parts.append(f"\nSYMPTOM ENTRIES ({len(symptoms)} entries):")
+                for i, symptom in enumerate(symptoms[:10]):  # Limit to first 10
+                    prompt_parts.append(f"Symptom {i+1} ({symptom.get('date', 'Unknown date')}):")
+                    prompt_parts.append(f"  Type: {symptom.get('symptom_type', 'Unknown')}")
+                    prompt_parts.append(f"  Severity: {symptom.get('severity', 'Unknown')}/10")
+                    if symptom.get('description'):
+                        prompt_parts.append(f"  Description: {symptom.get('description')[:100]}...")
+                    if symptom.get('triggers'):
+                        prompt_parts.append(f"  Triggers: {', '.join(symptom.get('triggers', []))}")
+            
+            # Include detailed medication data
             if referenced_data.get('medications'):
-                prompt_parts.append(f"- {len(referenced_data['medications'])} medications")
+                medications = referenced_data['medications']
+                prompt_parts.append(f"\nMEDICATION LOGS ({len(medications)} entries):")
+                for i, med in enumerate(medications[:5]):  # Limit to first 5
+                    prompt_parts.append(f"Medication {i+1} ({med.get('date', 'Unknown date')}):")
+                    prompt_parts.append(f"  Name: {med.get('medication_name', 'Unknown')}")
+                    prompt_parts.append(f"  Dosage: {med.get('dosage', 'Unknown')}")
+                    if med.get('taken'):
+                        prompt_parts.append(f"  Status: Taken")
+                    else:
+                        prompt_parts.append(f"  Status: Not taken")
+                    if med.get('side_effects'):
+                        prompt_parts.append(f"  Side effects: {', '.join(med.get('side_effects', []))}")
+            
+            # Include profile data
             if referenced_data.get('profile'):
-                prompt_parts.append("- User profile data")
+                profile = referenced_data['profile']
+                prompt_parts.append(f"\nUSER PROFILE:")
+                prompt_parts.append(f"  MS Type: {profile.get('ms_type', 'Not specified')}")
+                prompt_parts.append(f"  Diagnosis Date: {profile.get('diagnosis_date', 'Not specified')}")
+                prompt_parts.append(f"  Current Medications: {', '.join(profile.get('current_medications', []))}")
+                if profile.get('symptoms_experienced'):
+                    prompt_parts.append(f"  Common Symptoms: {', '.join(profile.get('symptoms_experienced', []))}")
+            
+            prompt_parts.append(f"\nIMPORTANT: Use this specific data to provide personalized analysis and insights. Don't give generic responses - analyze the actual data provided!")
         
         prompt_parts.extend([
             "",
-            "Synthesize these responses into a coherent, helpful, and empathetic reply that:",
+            "Synthesize these responses into a personalized, analytical, and helpful reply that:",
             "",
-            "STRUCTURE REQUIREMENTS (MUST FOLLOW):",
-            "1. **Empathetic Acknowledgment** - Start with understanding and validation",
-            "2. **Main Content** - Organize information into clear sections with **bold** headers",
-            "3. **Practical Steps** - Include specific, actionable suggestions with bullet points (•)",
-            "4. **Medical Context** - Integrate relevant medical information when discussing health topics",
-            "5. **Encouragement** - End with hope and next steps",
+            "ANALYSIS REQUIREMENTS:",
+            "- Analyze the specific user data provided above (journals, symptoms, medications)",
+            "- Look for patterns, trends, and correlations in their data",
+            "- Provide insights based on their actual experiences, not generic advice",
+            "- If they asked about their health, analyze their symptom patterns and journal entries",
+            "- If they mentioned specific symptoms, reference their symptom logs and patterns",
+            "- If they asked about medications, analyze their medication adherence and side effects",
             "",
-            "FORMATTING REQUIREMENTS:",
-            "- Use **bold** for section headers and key points",
-            "- Use bullet points (•) for lists and steps",
-            "- Use numbered lists (1., 2., 3.) for sequential steps",
-            "- Use emojis sparingly but effectively (📞, 💡, 🏥, etc.)",
-            "- Break up long responses with clear sections",
-            "- Always include practical, actionable advice",
+            "RESPONSE STRUCTURE:",
+            "- Start with a brief, personalized acknowledgment based on their data",
+            "- Provide **Data-Driven Analysis** section with specific insights from their data",
+            "- Include **Pattern Recognition** if you see trends in their symptoms/journals",
+            "- Add **Personalized Recommendations** based on their specific situation",
+            "- End with **Next Steps** tailored to their data and needs",
             "",
-            "CONTENT REQUIREMENTS:",
-            "- Directly address the user's original message",
-            "- Incorporate relevant information from specialized agents",
-            "- Maintain a warm, supportive tone for MS patients",
-            "- Provide practical, actionable advice when applicable",
-            "- Include medical context for health-related topics",
-            "- Cite sources when referencing specific information",
-            "- End with encouragement or next steps",
+            "FORMATTING:",
+            "- Use **bold** for section headers",
+            "- Use bullet points (•) for lists",
+            "- Be conversational and human, not robotic",
+            "- Reference specific dates, symptoms, or journal entries when relevant",
+            "- Avoid generic templates - make it personal to their data",
             "",
-            "Keep the response conversational, personal, and well-structured."
+            "IMPORTANT: If no specific data is provided, ask them to use @-mentions to share their data for better analysis. Don't give generic responses when they're asking for personal health analysis."
         ])
         
         return "\n".join(prompt_parts)
