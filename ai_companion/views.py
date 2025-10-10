@@ -78,9 +78,8 @@ def chat(request):
     # Get or create active chat session
     session, created = ChatSession.objects.get_or_create(
         user=request.user,
-        status=ChatSession.SessionStatus.ACTIVE,
+        is_active=True,
         defaults={
-            'session_id': str(uuid.uuid4()),
             'title': f"Chat {timezone.now().strftime('%Y-%m-%d %H:%M')}"
         }
     )
@@ -125,9 +124,8 @@ def send_message(request):
         # Get or create active chat session
         session, created = ChatSession.objects.get_or_create(
             user=request.user,
-            status=ChatSession.SessionStatus.ACTIVE,
+            is_active=True,
             defaults={
-                'session_id': str(uuid.uuid4()),
                 'title': f"Chat {timezone.now().strftime('%Y-%m-%d %H:%M')}"
             }
         )
