@@ -8,6 +8,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
 from django.utils.safestring import mark_safe
+from typing import List, Dict, Any
 from .models import ChatSession, ChatMessage, MotivationalNudge, AIContextPreferences
 import json
 import uuid
@@ -289,16 +290,26 @@ def generate_ai_response(message, user):
                 'daily_goals': user.profile.daily_goals if user.profile.daily_goals else None
             }
         
-        # Get conversation history (last 10 messages)
+        # Get conversation history (last 20 messages for long context)
         recent_messages = ChatMessage.objects.filter(
             session__user=user
-        ).order_by('-created_at')[:10]
+        ).order_by('-created_at')[:20]
         
         conversation_history = []
         for msg in reversed(recent_messages):
             conversation_history.append({
                 'role': 'user' if msg.message_type == 'user' else 'assistant',
-                'content': msg.content
+                'content': msg.content,
+                'timestamp': msg.created_at.isoformat() if msg.created_at else None
+            })
+        
+        # Add conversation context summary if there are many messages
+        if len(conversation_history) > 10:
+            # Create a brief context summary for the AI
+            context_summary = _create_conversation_context_summary(conversation_history[-10:])
+            conversation_history.insert(0, {
+                'role': 'system',
+                'content': f"Previous conversation context: {context_summary}"
             })
         
         # Process through LangGraph
@@ -322,6 +333,66 @@ def generate_ai_response(message, user):
         logger = logging.getLogger(__name__)
         logger.error(f"Error in generate_ai_response: {e}")
         return "I'm here to support you on your MS journey. How can I help you today?"
+
+
+def _create_conversation_context_summary(recent_messages: List[Dict[str, Any]]) -> str:
+    """
+    Create a brief context summary of recent conversation for AI continuity.
+    
+    Args:
+        recent_messages: List of recent conversation messages
+        
+    Returns:
+        Brief context summary string
+    """
+    if not recent_messages:
+        return "No previous conversation context."
+    
+    # Extract key topics and themes from recent messages
+    topics = []
+    user_concerns = []
+    ai_suggestions = []
+    
+    for msg in recent_messages:
+        content = msg.get('content', '').lower()
+        role = msg.get('role', '')
+        
+        if role == 'user':
+            # Extract user concerns and questions
+            if any(word in content for word in ['symptom', 'pain', 'fatigue', 'mood']):
+                user_concerns.append('health concerns')
+            if any(word in content for word in ['medication', 'treatment', 'therapy']):
+                user_concerns.append('treatment questions')
+            if any(word in content for word in ['help', 'support', 'advice']):
+                user_concerns.append('support requests')
+            if any(word in content for word in ['routine', 'schedule', 'plan']):
+                user_concerns.append('routine planning')
+        
+        elif role == 'assistant':
+            # Extract AI suggestions and recommendations
+            if 'suggest' in content or 'recommend' in content:
+                ai_suggestions.append('provided recommendations')
+            if 'pattern' in content or 'trend' in content:
+                ai_suggestions.append('analyzed patterns')
+            if 'contact' in content or 'doctor' in content:
+                ai_suggestions.append('suggested medical consultation')
+    
+    # Build context summary
+    context_parts = []
+    
+    if user_concerns:
+        unique_concerns = list(set(user_concerns))
+        context_parts.append(f"User has discussed: {', '.join(unique_concerns)}")
+    
+    if ai_suggestions:
+        unique_suggestions = list(set(ai_suggestions))
+        context_parts.append(f"AI has: {', '.join(unique_suggestions)}")
+    
+    # Add conversation flow context
+    if len(recent_messages) >= 5:
+        context_parts.append("This is part of an ongoing conversation - maintain continuity and reference previous discussions.")
+    
+    return ". ".join(context_parts) if context_parts else "Ongoing conversation in progress."
 
 
 @login_required

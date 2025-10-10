@@ -174,10 +174,10 @@ class BaseAgent(ABC):
         """
         messages = []
         
-        # Add recent conversation history (last 5 messages)
+        # Add recent conversation history (last 10 messages for better context)
         conversation_history = state.get('conversation_history')
         if conversation_history and isinstance(conversation_history, list):
-            history = conversation_history[-5:]  # Last 5 messages
+            history = conversation_history[-10:]  # Last 10 messages for better context
             for msg in history:
                 if msg and isinstance(msg, dict):
                     messages.append({
