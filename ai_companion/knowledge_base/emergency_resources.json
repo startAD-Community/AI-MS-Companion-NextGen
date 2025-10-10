@@ -70,5 +70,41 @@
     "tags": ["technology", "communication", "medical alert", "apps", "emergency devices"],
     "source": "Federal Emergency Management Agency",
     "last_updated": "2024-01-01"
+  },
+  {
+    "id": "emergency_travel_001",
+    "title": "Travel Emergency Preparedness",
+    "content": "Traveling with MS requires special emergency planning: 1) Medical documentation - Carry copies of medical records, medication lists, and doctor contact information. 2) Travel insurance - Consider medical travel insurance and evacuation coverage. 3) Medication management - Pack extra medications, keep in carry-on, consider time zone changes. 4) Emergency contacts - Have local emergency numbers and embassy contacts for international travel. 5) Medical facilities - Research hospitals and MS specialists at your destination. 6) Accessibility planning - Ensure accommodations and transportation are accessible. 7) Climate considerations - Plan for temperature extremes and weather changes. 8) Communication devices - Ensure you can communicate in emergency situations. 9) Backup plans - Have contingency plans for medical emergencies while traveling. 10) Travel companions - Consider traveling with someone who understands your MS needs.",
+    "category": "travel_emergency",
+    "tags": ["travel", "emergency planning", "medical documentation", "insurance", "accessibility"],
+    "source": "Centers for Disease Control and Prevention",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "emergency_family_001",
+    "title": "Family Emergency Planning",
+    "content": "Families of people with MS should have emergency plans: 1) Emergency contact list - Include all family members, healthcare providers, and emergency services. 2) Medical information - Keep current MS information, medications, and treatment history accessible. 3) Evacuation plans - Plan for how to evacuate safely with mobility limitations. 4) Emergency supplies - Maintain emergency kits with medications, medical supplies, and assistive devices. 5) Communication plan - Establish how family members will communicate during emergencies. 6) Care coordination - Plan for who will provide care if primary caregiver is unavailable. 7) Financial preparedness - Keep emergency funds and important documents accessible. 8) Home safety - Ensure home is safe and accessible during emergencies. 9) Practice drills - Regularly practice emergency procedures with all family members. 10) Community resources - Know local emergency resources and support services.",
+    "category": "family_emergency",
+    "tags": ["family planning", "evacuation", "emergency supplies", "communication", "safety"],
+    "source": "American Red Cross",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "emergency_workplace_001",
+    "title": "Workplace Emergency Procedures",
+    "content": "Workplace emergency preparedness for people with MS: 1) Emergency contacts - Provide emergency contact information to HR and supervisors. 2) Medical information - Share relevant MS information with appropriate workplace personnel. 3) Evacuation assistance - Plan for assistance during fire drills and emergency evacuations. 4) Emergency supplies - Keep medications and medical supplies at work if needed. 5) Communication devices - Ensure you can communicate during workplace emergencies. 6) Accessibility - Know accessible exits and emergency equipment locations. 7) Emergency procedures - Understand workplace emergency procedures and your role. 8) Accommodations - Request necessary accommodations for emergency situations. 9) Training - Participate in emergency training and drills. 10) Documentation - Keep emergency information updated with HR and supervisors.",
+    "category": "workplace_emergency",
+    "tags": ["workplace", "emergency procedures", "evacuation", "accessibility", "accommodations"],
+    "source": "Occupational Safety and Health Administration",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "emergency_community_001",
+    "title": "Community Emergency Resources",
+    "content": "Community resources for MS emergency situations: 1) Local MS organizations - Contact local MS societies for emergency assistance and resources. 2) Disability services - Local disability services offices may provide emergency assistance. 3) Religious organizations - Many churches and religious groups offer emergency assistance. 4) Community health centers - Federally qualified health centers may provide emergency care. 5) Senior centers - May offer emergency assistance and support services. 6) Veterans services - If applicable, VA hospitals and services for veterans with MS. 7) Public health departments - May provide emergency health services and information. 8) Emergency management - Local emergency management offices for disaster preparedness. 9) Volunteer organizations - Groups like Red Cross, Salvation Army may provide emergency assistance. 10) Support groups - Local MS support groups may offer emergency support and resources.",
+    "category": "community_emergency",
+    "tags": ["community resources", "local organizations", "disability services", "volunteer groups", "support"],
+    "source": "National Association of County and City Health Officials",
+    "last_updated": "2024-01-01"
   }
 ]

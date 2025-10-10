@@ -47,9 +47,9 @@ class ConversationAgent(BaseAgent):
     
     def _get_system_prompt(self) -> str:
         """Get system prompt for conversation agent."""
-        return """You are the main Conversation Agent for MS Companion, an AI assistant specifically designed to support people with Multiple Sclerosis.
+        return """You are the main Conversation Agent for MS Companion, an AI assistant for people with Multiple Sclerosis.
 
-Your role is to:
+Your role:
 1. Provide empathetic, understanding responses to MS patients
 2. Classify user intents and route to appropriate specialized agents
 3. Synthesize responses from other agents into coherent, helpful replies
@@ -77,7 +77,7 @@ RESPONSE STRUCTURE:
 - End with encouragement or next steps
 - Keep responses concise but meaningful
 
-Remember: You're not just providing information - you're providing emotional support and companionship on their MS journey."""
+Remember: You're providing emotional support and companionship on their MS journey."""
     
     def process(self, state: Dict[str, Any]) -> AgentResponse:
         """
@@ -246,12 +246,12 @@ Please provide a brief, empathetic acknowledgment of their message and indicate 
         ]
         
         for agent_name, response in agent_responses.items():
-            if isinstance(response, dict) and 'content' in response:
+            if isinstance(response, dict) and response.get('content'):
                 prompt_parts.append(f"\n{agent_name.upper()} AGENT:")
                 prompt_parts.append(f"Content: {response['content']}")
-                if 'sources' in response:
+                if response.get('sources'):
                     prompt_parts.append(f"Sources: {response['sources']}")
-                if 'confidence' in response:
+                if response.get('confidence'):
                     prompt_parts.append(f"Confidence: {response['confidence']}")
         
         if referenced_data:
@@ -267,15 +267,15 @@ Please provide a brief, empathetic acknowledgment of their message and indicate 
         
         prompt_parts.extend([
             "",
-            "Please synthesize these responses into a coherent, helpful, and empathetic reply that:",
+            "Synthesize these responses into a coherent, helpful, and empathetic reply that:",
             "1. Directly addresses the user's original message",
             "2. Incorporates relevant information from the specialized agents",
-            "3. Maintains a warm, supportive tone appropriate for MS patients",
+            "3. Maintains a warm, supportive tone for MS patients",
             "4. Provides practical, actionable advice when applicable",
             "5. Cites sources when referencing specific information",
             "6. Ends with encouragement or next steps",
             "",
-            "Keep the response conversational and personal, as if speaking directly to someone living with MS."
+            "Keep the response conversational and personal."
         ])
         
         return "\n".join(prompt_parts)
@@ -293,7 +293,7 @@ Please provide a brief, empathetic acknowledgment of their message and indicate 
         sources = []
         
         for agent_name, response in agent_responses.items():
-            if isinstance(response, dict) and 'sources' in response:
+            if isinstance(response, dict) and response.get('sources'):  # Add None check
                 for source in response['sources']:
                     source['agent'] = agent_name
                     sources.append(source)

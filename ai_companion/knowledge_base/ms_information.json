@@ -88,5 +88,365 @@
     "tags": ["work", "employment", "accommodations", "ADA", "disability rights"],
     "source": "Job Accommodation Network",
     "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_symptoms_advanced_001",
+    "title": "Tremors and MS",
+    "content": "Tremors are involuntary shaking movements that can affect people with MS. They may occur in the hands, arms, legs, or trunk. Tremors can be classified as: 1) Intention tremors - worsen when trying to perform precise movements. 2) Postural tremors - occur when maintaining a position against gravity. 3) Resting tremors - occur when muscles are relaxed. Management strategies include: occupational therapy for adaptive techniques, weighted utensils and tools, medications like propranolol or primidone, deep brain stimulation in severe cases, and stress management techniques. Tremors can significantly impact daily activities, so working with healthcare providers to find effective management strategies is important.",
+    "category": "symptoms",
+    "tags": ["tremors", "shaking", "movement disorders", "occupational therapy", "medications"],
+    "source": "National MS Society",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_symptoms_advanced_002",
+    "title": "Vision Problems in MS",
+    "content": "Vision problems are common in MS and can include: 1) Optic neuritis - inflammation of the optic nerve causing blurred vision, pain with eye movement, and color desaturation. 2) Double vision (diplopia) - caused by nerve damage affecting eye muscle coordination. 3) Nystagmus - involuntary eye movements. 4) Blurred vision - can be temporary or persistent. 5) Loss of visual field - partial vision loss. Management includes: steroid treatment for optic neuritis, prism glasses for double vision, eye patches for temporary relief, regular eye exams, and working with neuro-ophthalmologists. Most vision problems improve over time, but some may persist. Early treatment can help preserve vision.",
+    "category": "symptoms",
+    "tags": ["vision", "optic neuritis", "double vision", "nystagmus", "eye problems"],
+    "source": "American Academy of Ophthalmology",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_symptoms_advanced_003",
+    "title": "Speech and Swallowing Difficulties",
+    "content": "MS can affect speech and swallowing due to nerve damage. Speech problems include: 1) Dysarthria - slurred or unclear speech due to weak mouth muscles. 2) Slowed speech - difficulty with speech rhythm and pace. 3) Voice changes - hoarseness or weakness. Swallowing problems (dysphagia) can cause: choking, coughing while eating, food getting stuck, weight loss, and aspiration pneumonia. Management strategies include: speech therapy for communication techniques, swallowing therapy for safe eating techniques, modified food textures, thickened liquids, eating slowly and in small bites, good posture while eating, and regular monitoring by speech-language pathologists. These problems can significantly impact quality of life and nutrition.",
+    "category": "symptoms",
+    "tags": ["speech", "swallowing", "dysarthria", "dysphagia", "communication"],
+    "source": "American Speech-Language-Hearing Association",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_symptoms_advanced_004",
+    "title": "Heat Sensitivity and MS",
+    "content": "Heat sensitivity (Uhthoff's phenomenon) affects many people with MS. Symptoms worsen when body temperature rises due to: hot weather, hot baths/showers, fever, exercise, or stress. This occurs because heat slows nerve conduction in already damaged nerves. Symptoms that may worsen include: fatigue, weakness, vision problems, cognitive difficulties, and numbness. Management strategies include: staying cool with air conditioning, cooling vests or scarves, avoiding hot environments, taking cool showers, staying hydrated, planning outdoor activities for cooler times, using fans and ice packs, and monitoring body temperature. Symptoms typically improve when body temperature returns to normal.",
+    "category": "symptoms",
+    "tags": ["heat sensitivity", "Uhthoff's phenomenon", "temperature", "cooling strategies"],
+    "source": "Multiple Sclerosis International Federation",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_symptoms_advanced_005",
+    "title": "Walking and Mobility Issues",
+    "content": "Walking difficulties are common in MS and can include: weakness in legs, spasticity (muscle stiffness), balance problems, foot drop (difficulty lifting front of foot), fatigue, and coordination problems. These issues can lead to falls, reduced independence, and decreased quality of life. Management strategies include: physical therapy for strength and balance training, assistive devices (canes, walkers, wheelchairs), orthotic devices (ankle-foot orthoses), regular exercise, proper footwear, home modifications for safety, and working with physical therapists and occupational therapists. Early intervention and consistent exercise can help maintain mobility longer.",
+    "category": "symptoms",
+    "tags": ["walking", "mobility", "balance", "spasticity", "assistive devices"],
+    "source": "American Physical Therapy Association",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_treatment_advanced_001",
+    "title": "High-Efficacy DMTs",
+    "content": "High-efficacy disease-modifying therapies (DMTs) are used for aggressive MS or when first-line treatments fail. These include: 1) Natalizumab (Tysabri) - monthly IV infusion, highly effective but requires monitoring for PML risk. 2) Ocrelizumab (Ocrevus) - twice-yearly IV infusion, approved for both RRMS and PPMS. 3) Alemtuzumab (Lemtrada) - annual IV infusion, resets immune system but has serious side effect risks. 4) Cladribine (Mavenclad) - oral treatment given in two annual courses. These medications require specialized monitoring, regular blood tests, and close medical supervision. They can significantly reduce relapse rates and slow disease progression but carry higher risks of serious side effects including infections and autoimmune complications.",
+    "category": "treatments",
+    "tags": ["high-efficacy DMTs", "natalizumab", "ocrelizumab", "alemtuzumab", "aggressive MS"],
+    "source": "American Academy of Neurology",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_treatment_advanced_002",
+    "title": "Switching MS Treatments",
+    "content": "Switching MS treatments may be necessary due to: inadequate response, intolerable side effects, safety concerns, or disease progression. Common reasons for switching include: continued relapses, new MRI lesions, intolerable side effects, pregnancy planning, or patient preference. The switching process involves: evaluating current treatment response, considering washout periods for some medications, monitoring for rebound disease activity, choosing appropriate replacement therapy, and close monitoring during transition. Some medications require gradual tapering while others can be stopped immediately. It's important to work closely with healthcare providers to minimize gaps in treatment and monitor for any complications during the transition period.",
+    "category": "treatments",
+    "tags": ["treatment switching", "DMT changes", "treatment failure", "side effects"],
+    "source": "Multiple Sclerosis Trust",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_treatment_advanced_003",
+    "title": "Managing DMT Side Effects",
+    "content": "Disease-modifying therapies can cause various side effects that require management: 1) Injection site reactions - redness, swelling, pain at injection sites. Manage with ice packs, rotating injection sites, and proper injection technique. 2) Flu-like symptoms - fever, chills, muscle aches common with interferons. Manage with pre-medication, timing injections before bed, and staying hydrated. 3) Blood abnormalities - regular monitoring required for liver function, blood counts, and thyroid function. 4) Infections - increased risk with some DMTs. Practice good hygiene, avoid sick contacts, and report any signs of infection promptly. 5) Gastrointestinal issues - nausea, diarrhea with some oral medications. Take with food, stay hydrated, and consider anti-nausea medications. Regular communication with healthcare providers is essential for managing side effects effectively.",
+    "category": "treatments",
+    "tags": ["side effects", "DMT management", "injection reactions", "monitoring"],
+    "source": "National MS Society",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_daily_living_001",
+    "title": "Mobility Aids and Assistive Devices",
+    "content": "Various mobility aids can help maintain independence with MS: 1) Canes - provide stability and support for mild balance issues. 2) Walkers - offer more support for moderate walking difficulties. 3) Wheelchairs - manual or power options for significant mobility limitations. 4) Scooters - three or four-wheeled options for longer distances. 5) Orthotic devices - ankle-foot orthoses (AFOs) for foot drop. 6) Adaptive equipment - grab bars, raised toilet seats, shower chairs. Choosing the right device involves: assessment by physical therapist, considering home environment, insurance coverage, and personal preferences. Regular reassessment is important as needs may change over time. Many devices are covered by insurance with proper documentation.",
+    "category": "daily_living",
+    "tags": ["mobility aids", "wheelchairs", "walkers", "assistive devices", "independence"],
+    "source": "American Occupational Therapy Association",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_daily_living_002",
+    "title": "Home Safety and Accessibility",
+    "content": "Making your home safe and accessible is important for people with MS: 1) Bathroom modifications - grab bars, shower seats, raised toilet seats, non-slip surfaces. 2) Kitchen adaptations - lower countertops, pull-out shelves, easy-grip handles, automatic appliances. 3) Bedroom modifications - bed rails, bedside commode, proper lighting. 4) General safety - remove tripping hazards, improve lighting, install handrails on stairs, widen doorways if needed. 5) Technology solutions - smart home devices, voice-activated controls, emergency alert systems. 6) Flooring - non-slip surfaces, remove throw rugs, ensure smooth transitions. Working with occupational therapists can help identify specific needs and modifications. Many modifications can be done gradually as needs change.",
+    "category": "daily_living",
+    "tags": ["home safety", "accessibility", "home modifications", "grab bars", "safety"],
+    "source": "National Institute on Disability",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_daily_living_003",
+    "title": "Driving with MS",
+    "content": "Driving with MS requires careful consideration of symptoms and safety: 1) Legal requirements - report MS diagnosis to DMV in some states, may require medical evaluation. 2) Symptom considerations - vision problems, fatigue, cognitive changes, muscle weakness, reaction time. 3) Vehicle modifications - hand controls, steering wheel modifications, wheelchair lifts, automatic transmissions. 4) Driving strategies - avoid driving when fatigued, plan routes, avoid heavy traffic, take breaks on long trips. 5) Regular assessment - periodic evaluation by occupational therapist or driving specialist. 6) Alternative transportation - public transit, ride-sharing services, family/friends, specialized transportation services. Safety should always be the priority, and it's important to recognize when driving may no longer be safe.",
+    "category": "daily_living",
+    "tags": ["driving", "vehicle modifications", "safety", "transportation", "independence"],
+    "source": "Association for Driver Rehabilitation Specialists",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_daily_living_004",
+    "title": "Travel Tips for MS",
+    "content": "Traveling with MS requires planning and preparation: 1) Medical preparation - carry medication list, doctor contact information, insurance information, emergency contacts. 2) Medication management - pack extra medications, keep in carry-on, consider time zone changes for timing. 3) Accessibility planning - research accessible accommodations, transportation options, attractions. 4) Climate considerations - avoid extreme temperatures, plan for heat sensitivity, pack cooling aids. 5) Rest and pacing - build in rest days, avoid over-scheduling, listen to your body. 6) Travel insurance - consider medical travel insurance, evacuation coverage. 7) Documentation - carry medical alert card, doctor's letter explaining condition. 8) Technology - use apps for accessibility information, translation, emergency contacts. Planning ahead can help ensure safe and enjoyable travel experiences.",
+    "category": "daily_living",
+    "tags": ["travel", "accessibility", "medication management", "planning", "safety"],
+    "source": "Multiple Sclerosis International Federation",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_daily_living_005",
+    "title": "Technology Tools for MS",
+    "content": "Technology can greatly assist people with MS in daily life: 1) Smartphone apps - medication reminders, symptom tracking, exercise programs, meditation apps. 2) Voice assistants - hands-free control of devices, reminders, information access. 3) Adaptive technology - voice-to-text software, screen readers, large-button phones. 4) Smart home devices - automated lighting, temperature control, security systems. 5) Wearable devices - fitness trackers, fall detection, health monitoring. 6) Computer accessibility - speech recognition, eye-tracking software, adaptive keyboards. 7) Communication aids - speech-generating devices, text-to-speech software. 8) Memory aids - digital calendars, reminder systems, note-taking apps. Technology can help maintain independence and improve quality of life when chosen appropriately for individual needs.",
+    "category": "daily_living",
+    "tags": ["technology", "smartphone apps", "assistive technology", "smart home", "accessibility"],
+    "source": "Assistive Technology Industry Association",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_daily_living_006",
+    "title": "Accessibility and Universal Design",
+    "content": "Universal design principles benefit people with MS and everyone: 1) Equitable use - design useful for people with diverse abilities. 2) Flexibility in use - accommodate wide range of preferences and abilities. 3) Simple and intuitive - easy to understand regardless of experience. 4) Perceptible information - communicates effectively regardless of sensory abilities. 5) Tolerance for error - minimizes hazards and adverse consequences. 6) Low physical effort - can be used efficiently and comfortably. 7) Size and space for approach and use - appropriate size and space for use. Examples include: lever door handles, automatic doors, adjustable height surfaces, good lighting, clear signage. These principles create environments that work better for everyone, including people with MS.",
+    "category": "daily_living",
+    "tags": ["universal design", "accessibility", "inclusive design", "barrier-free"],
+    "source": "Center for Universal Design",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_nutrition_001",
+    "title": "Anti-Inflammatory Diet for MS",
+    "content": "An anti-inflammatory diet may help manage MS symptoms and overall health: 1) Omega-3 fatty acids - found in fatty fish, flaxseeds, walnuts, may reduce inflammation. 2) Antioxidants - colorful fruits and vegetables provide vitamins C, E, and other antioxidants. 3) Whole grains - provide fiber and B vitamins important for nerve health. 4) Lean proteins - fish, poultry, legumes provide essential amino acids. 5) Healthy fats - olive oil, avocados, nuts provide monounsaturated fats. 6) Limit processed foods - reduce refined sugars, trans fats, processed meats. 7) Stay hydrated - adequate water intake supports overall health. 8) Consider supplements - vitamin D, omega-3, B-complex vitamins may be beneficial. Individual needs vary, so working with a dietitian familiar with MS can help create a personalized plan.",
+    "category": "nutrition",
+    "tags": ["anti-inflammatory diet", "omega-3", "antioxidants", "whole foods", "nutrition"],
+    "source": "Academy of Nutrition and Dietetics",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_nutrition_002",
+    "title": "Specific Foods and MS",
+    "content": "Certain foods may have specific benefits for MS: 1) Fatty fish - salmon, mackerel, sardines provide omega-3 fatty acids and vitamin D. 2) Leafy greens - spinach, kale provide folate and antioxidants. 3) Berries - blueberries, strawberries provide antioxidants and anti-inflammatory compounds. 4) Turmeric - contains curcumin with anti-inflammatory properties. 5) Green tea - provides antioxidants and may have neuroprotective effects. 6) Nuts and seeds - provide healthy fats, vitamin E, and minerals. 7) Probiotic foods - yogurt, kefir support gut health and immune function. 8) Dark chocolate - contains flavonoids with antioxidant properties. Foods to limit include: processed foods, excessive sugar, trans fats, and foods that may trigger individual sensitivities. Individual responses vary, so keeping a food diary can help identify beneficial or problematic foods.",
+    "category": "nutrition",
+    "tags": ["specific foods", "fatty fish", "berries", "turmeric", "probiotics"],
+    "source": "National Center for Complementary and Integrative Health",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_nutrition_003",
+    "title": "Meal Planning and Preparation",
+    "content": "Meal planning can help manage MS symptoms and maintain good nutrition: 1) Batch cooking - prepare meals in advance when energy is good. 2) Simple recipes - choose easy-to-prepare meals that require minimal effort. 3) Frozen and canned options - convenient alternatives that can be nutritious. 4) Meal delivery services - consider services for busy or difficult days. 5) Kitchen adaptations - use adaptive tools, sit while preparing food, organize kitchen efficiently. 6) Hydration planning - set reminders for water intake, flavor water with fruits. 7) Snack planning - prepare healthy snacks in advance. 8) Social aspects - involve family in meal planning and preparation. 9) Budget considerations - plan meals around sales and seasonal produce. 10) Flexibility - have backup plans for days when cooking isn't possible. Planning ahead can reduce stress and ensure consistent nutrition.",
+    "category": "nutrition",
+    "tags": ["meal planning", "meal prep", "cooking", "kitchen adaptations", "nutrition"],
+    "source": "American Dietetic Association",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_nutrition_004",
+    "title": "Hydration and MS",
+    "content": "Proper hydration is important for people with MS: 1) Bladder function - adequate hydration helps prevent urinary tract infections and supports bladder health. 2) Cognitive function - dehydration can worsen cognitive symptoms and fatigue. 3) Temperature regulation - helps with heat sensitivity and temperature control. 4) Medication effectiveness - some medications work better with adequate hydration. 5) Constipation prevention - helps maintain regular bowel movements. 6) Energy levels - dehydration can increase fatigue. Recommended intake varies but generally 8-10 glasses of water daily, more in hot weather or with exercise. Tips include: carry water bottle, set reminders, flavor water with fruits/herbs, include hydrating foods like fruits and vegetables, monitor urine color (pale yellow is ideal). Individual needs may vary based on medications and other health conditions.",
+    "category": "nutrition",
+    "tags": ["hydration", "water intake", "bladder health", "cognitive function", "fatigue"],
+    "source": "National MS Society",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_nutrition_005",
+    "title": "Supplements and MS",
+    "content": "Some supplements may be beneficial for MS, though evidence varies: 1) Vitamin D - important for immune function and bone health, often deficient in MS patients. 2) Omega-3 fatty acids - may have anti-inflammatory effects and support brain health. 3) B-complex vitamins - important for nerve function, especially B12. 4) Magnesium - may help with muscle spasms and sleep quality. 5) Coenzyme Q10 - antioxidant that may help with fatigue. 6) Probiotics - support gut health and immune function. 7) Turmeric/Curcumin - anti-inflammatory properties, though evidence is limited. 8) Alpha-lipoic acid - antioxidant that may help with nerve function. Important considerations: discuss with healthcare provider, check for drug interactions, quality varies between brands, high doses can be harmful, supplements don't replace a healthy diet. Regular monitoring may be needed for some supplements.",
+    "category": "nutrition",
+    "tags": ["supplements", "vitamin D", "omega-3", "B vitamins", "probiotics"],
+    "source": "National Center for Complementary and Integrative Health",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_exercise_001",
+    "title": "Exercise Types for MS",
+    "content": "Various types of exercise can benefit people with MS: 1) Aerobic exercise - walking, swimming, cycling improve cardiovascular health and reduce fatigue. 2) Strength training - helps maintain muscle mass and bone density, improves function. 3) Flexibility exercises - stretching, yoga improve range of motion and reduce spasticity. 4) Balance training - helps prevent falls and improve stability. 5) Aquatic therapy - water provides support and resistance, helps with temperature regulation. 6) Tai chi - combines movement, balance, and mindfulness. 7) Pilates - focuses on core strength and stability. 8) Adaptive sports - modified activities that accommodate abilities. Exercise should be tailored to individual abilities and symptoms. Start slowly, progress gradually, and work with healthcare providers to develop appropriate programs. Regular exercise can improve strength, balance, mood, and overall quality of life.",
+    "category": "exercise",
+    "tags": ["exercise types", "aerobic", "strength training", "flexibility", "balance"],
+    "source": "American College of Sports Medicine",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_exercise_002",
+    "title": "Physical Therapy Techniques",
+    "content": "Physical therapy offers specialized techniques for MS: 1) Gait training - improves walking pattern and efficiency. 2) Balance training - reduces fall risk and improves stability. 3) Strength training - targets specific muscle groups for functional improvement. 4) Range of motion exercises - maintains joint flexibility and reduces contractures. 5) Spasticity management - stretching and positioning techniques. 6) Fatigue management - energy conservation techniques and pacing strategies. 7) Functional training - practice of daily activities with adaptations. 8) Aquatic therapy - water-based exercises that provide support and resistance. 9) Electrical stimulation - may help with muscle activation and pain management. 10) Manual therapy - hands-on techniques for pain relief and improved function. Physical therapists can develop individualized programs and teach techniques for home use. Regular therapy can help maintain function and prevent complications.",
+    "category": "exercise",
+    "tags": ["physical therapy", "gait training", "balance training", "spasticity management", "aquatic therapy"],
+    "source": "American Physical Therapy Association",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_exercise_003",
+    "title": "Yoga and Stretching for MS",
+    "content": "Yoga and stretching can provide multiple benefits for MS: 1) Flexibility - improves range of motion and reduces stiffness. 2) Strength - builds muscle strength and endurance. 3) Balance - improves stability and reduces fall risk. 4) Stress reduction - promotes relaxation and mental well-being. 5) Breathing techniques - help with stress management and relaxation. 6) Mindfulness - improves body awareness and mental focus. 7) Adaptability - poses can be modified for different abilities. 8) Community - group classes provide social connection. Types of yoga suitable for MS include: gentle yoga, chair yoga, restorative yoga, and adaptive yoga. Important considerations: avoid overheating, modify poses as needed, listen to your body, work with instructors familiar with MS, start slowly and progress gradually. Regular practice can improve flexibility, strength, balance, and overall well-being.",
+    "category": "exercise",
+    "tags": ["yoga", "stretching", "flexibility", "balance", "stress reduction"],
+    "source": "Yoga Alliance",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_exercise_004",
+    "title": "Aquatic Therapy Benefits",
+    "content": "Aquatic therapy offers unique benefits for people with MS: 1) Buoyancy - reduces weight-bearing stress on joints and muscles. 2) Resistance - water provides natural resistance for strengthening. 3) Temperature control - cool water helps manage heat sensitivity. 4) Safety - reduced fall risk in water environment. 5) Pain relief - warm water can reduce muscle spasms and pain. 6) Improved circulation - water pressure and movement promote blood flow. 7) Relaxation - water environment promotes stress reduction. 8) Social interaction - group classes provide community support. Types of aquatic therapy include: water walking, swimming, water aerobics, and specialized aquatic exercises. Benefits include: improved strength, flexibility, balance, cardiovascular fitness, and reduced fatigue. Working with certified aquatic therapists ensures safe and effective programs tailored to individual needs.",
+    "category": "exercise",
+    "tags": ["aquatic therapy", "water exercise", "swimming", "buoyancy", "temperature control"],
+    "source": "Aquatic Therapy Association",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_exercise_005",
+    "title": "Balance Training Strategies",
+    "content": "Balance training is crucial for people with MS to prevent falls and maintain independence: 1) Static balance - standing on one foot, maintaining position. 2) Dynamic balance - walking on uneven surfaces, changing direction. 3) Functional balance - practicing daily activities that require balance. 4) Core strengthening - strong core muscles support better balance. 5) Proprioception training - exercises that improve body awareness. 6) Visual balance training - exercises with and without visual input. 7) Dual-task training - combining balance with cognitive tasks. 8) Progressive difficulty - starting simple and increasing challenge. Equipment may include: balance boards, foam pads, stability balls, and resistance bands. Safety is paramount - use support when needed, work with physical therapists, and progress gradually. Regular balance training can significantly reduce fall risk and improve confidence in daily activities.",
+    "category": "exercise",
+    "tags": ["balance training", "fall prevention", "core strengthening", "proprioception", "safety"],
+    "source": "American Physical Therapy Association",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_career_001",
+    "title": "Workplace Rights and Accommodations",
+    "content": "People with MS have legal rights in the workplace under the Americans with Disabilities Act (ADA): 1) Reasonable accommodations - modifications that enable job performance without undue hardship. 2) Non-discrimination - protection from discrimination based on disability. 3) Confidentiality - medical information must be kept confidential. 4) Equal opportunity - same opportunities for advancement and benefits. Common accommodations include: flexible work schedules, remote work options, ergonomic equipment, accessible workspaces, task modifications, extended breaks, and assistive technology. The accommodation process involves: requesting accommodations, providing medical documentation if needed, interactive discussion with employer, and implementation of agreed-upon accommodations. Employers cannot retaliate against employees who request accommodations. Understanding your rights and working collaboratively with employers can help maintain successful employment.",
+    "category": "employment",
+    "tags": ["workplace rights", "ADA", "accommodations", "discrimination", "confidentiality"],
+    "source": "Job Accommodation Network",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_career_002",
+    "title": "Career Planning with MS",
+    "content": "Career planning with MS involves considering current abilities and future needs: 1) Self-assessment - evaluate current skills, interests, and limitations. 2) Career exploration - research careers that match abilities and interests. 3) Skill development - identify skills to develop or maintain. 4) Education and training - consider additional education or retraining. 5) Networking - build professional relationships and support systems. 6) Flexibility - consider careers that offer flexibility and accommodations. 7) Technology skills - develop skills in assistive and mainstream technology. 8) Financial planning - consider income needs and benefits. 9) Work-life balance - prioritize health and personal life. 10) Future planning - consider how MS progression might affect career. Career counselors and vocational rehabilitation services can provide guidance. Many people with MS successfully maintain or change careers with proper planning and support.",
+    "category": "employment",
+    "tags": ["career planning", "skill development", "education", "networking", "flexibility"],
+    "source": "National Rehabilitation Information Center",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_career_003",
+    "title": "Education Support and Accommodations",
+    "content": "Students with MS have rights to accommodations in educational settings: 1) Legal protections - Americans with Disabilities Act and Section 504 of Rehabilitation Act. 2) Academic accommodations - extended time for tests, note-taking assistance, accessible materials. 3) Physical accommodations - accessible classrooms, parking, restrooms. 4) Technology accommodations - assistive technology, accessible software. 5) Attendance flexibility - consideration for medical appointments and symptom flares. 6) Course load modifications - reduced course load, extended time for completion. 7) Alternative formats - audio books, large print materials, digital formats. 8) Support services - disability services offices, counseling, tutoring. The accommodation process involves: registering with disability services, providing documentation, meeting with coordinators, and implementing accommodations. Early planning and communication with school officials can ensure successful educational experiences.",
+    "category": "employment",
+    "tags": ["education", "accommodations", "ADA", "Section 504", "disability services"],
+    "source": "Association on Higher Education and Disability",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_career_004",
+    "title": "Workplace Technology Solutions",
+    "content": "Technology can help people with MS succeed in the workplace: 1) Assistive technology - voice recognition software, screen readers, adaptive keyboards. 2) Ergonomic solutions - adjustable desks, ergonomic chairs, monitor arms. 3) Communication tools - video conferencing, instant messaging, email management. 4) Productivity software - task management, calendar systems, note-taking apps. 5) Accessibility features - built-in accessibility options in operating systems. 6) Remote work technology - VPN, cloud storage, collaboration platforms. 7) Health monitoring - apps for symptom tracking, medication reminders. 8) Environmental controls - smart lighting, temperature control, noise reduction. 9) Backup systems - cloud storage, automatic backups, redundant systems. 10) Training resources - online tutorials, user groups, technical support. Employers may provide technology accommodations, and some technology may be tax-deductible as medical expenses. Regular updates and training ensure effective use of workplace technology.",
+    "category": "employment",
+    "tags": ["workplace technology", "assistive technology", "ergonomics", "productivity", "accessibility"],
+    "source": "Assistive Technology Industry Association",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_financial_001",
+    "title": "Insurance and MS",
+    "content": "Understanding insurance options is crucial for people with MS: 1) Health insurance - coverage for medical care, medications, and treatments. 2) Disability insurance - short-term and long-term disability coverage. 3) Life insurance - may be more expensive or limited with MS diagnosis. 4) Long-term care insurance - covers assisted living and nursing home care. 5) Medicare - federal health insurance for people 65+ or with disabilities. 6) Medicaid - state health insurance for low-income individuals. 7) COBRA - continuation of employer health insurance after job loss. 8) Marketplace insurance - Affordable Care Act marketplace plans. Important considerations: pre-existing condition protections, medication formularies, provider networks, out-of-pocket costs, and coverage for experimental treatments. Working with insurance specialists and financial advisors can help navigate complex insurance decisions and ensure adequate coverage.",
+    "category": "financial",
+    "tags": ["insurance", "health insurance", "disability insurance", "Medicare", "Medicaid"],
+    "source": "National Association of Insurance Commissioners",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_financial_002",
+    "title": "Disability Benefits and Programs",
+    "content": "Various disability benefits may be available for people with MS: 1) Social Security Disability Insurance (SSDI) - federal program for people who have worked and paid Social Security taxes. 2) Supplemental Security Income (SSI) - federal program for low-income individuals with disabilities. 3) State disability programs - some states offer additional disability benefits. 4) Workers' compensation - if MS is work-related (rare). 5) Veterans benefits - for veterans with service-connected disabilities. 6) Private disability insurance - through employers or individual policies. 7) State vocational rehabilitation - services to help return to work. 8) Medicaid waivers - home and community-based services. The application process can be complex and lengthy. Important factors include: medical documentation, work history, income and assets, and functional limitations. Working with disability advocates or attorneys can improve chances of approval and ensure proper documentation.",
+    "category": "financial",
+    "tags": ["disability benefits", "SSDI", "SSI", "vocational rehabilitation", "Medicaid"],
+    "source": "Social Security Administration",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_financial_003",
+    "title": "Legal Rights and Protections",
+    "content": "People with MS have various legal rights and protections: 1) Americans with Disabilities Act (ADA) - prohibits discrimination in employment, public accommodations, and government services. 2) Family and Medical Leave Act (FMLA) - provides job protection for medical leave. 3) Fair Housing Act - prohibits discrimination in housing. 4) Air Carrier Access Act - protects rights when traveling by air. 5) Rehabilitation Act - prohibits discrimination by federal agencies and contractors. 6) State laws - additional protections vary by state. 7) Privacy rights - protection of medical information under HIPAA. 8) Access rights - right to reasonable accommodations and modifications. 9) Employment rights - protection from discrimination and retaliation. 10) Education rights - right to accommodations in educational settings. Understanding these rights and knowing how to advocate for them is important. Legal aid organizations and disability rights groups can provide assistance and information.",
+    "category": "financial",
+    "tags": ["legal rights", "ADA", "FMLA", "discrimination", "accommodations"],
+    "source": "Disability Rights Education and Defense Fund",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_financial_004",
+    "title": "Financial Planning Strategies",
+    "content": "Financial planning is important for people with MS to ensure long-term security: 1) Emergency fund - 3-6 months of expenses for unexpected costs. 2) Health savings accounts - tax-advantaged accounts for medical expenses. 3) Retirement planning - consider early retirement options and healthcare costs. 4) Estate planning - wills, trusts, powers of attorney, advance directives. 5) Insurance review - ensure adequate coverage for health, disability, and long-term care. 6) Debt management - prioritize high-interest debt and consider consolidation. 7) Investment strategies - consider risk tolerance and time horizon. 8) Tax planning - understand medical expense deductions and credits. 9) Government benefits - maximize Social Security and other benefits. 10) Family planning - consider impact on family finances and future care needs. Working with financial advisors familiar with disability planning can help create comprehensive strategies for financial security.",
+    "category": "financial",
+    "tags": ["financial planning", "emergency fund", "retirement planning", "estate planning", "tax planning"],
+    "source": "Financial Planning Association",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_caregiving_001",
+    "title": "Caregiver Support and Resources",
+    "content": "Caregivers of people with MS need support and resources: 1) Support groups - local and online groups for caregivers to share experiences. 2) Respite care - temporary care services to give caregivers breaks. 3) Educational resources - information about MS, caregiving techniques, and available services. 4) Counseling services - professional support for emotional and mental health. 5) Financial assistance - programs that help with caregiving costs. 6) Technology support - tools and apps to help manage caregiving tasks. 7) Legal resources - information about powers of attorney, advance directives. 8) Medical support - coordination with healthcare providers and care teams. 9) Community services - meal delivery, transportation, home health services. 10) Emergency planning - preparation for medical emergencies and crisis situations. Caregivers should prioritize their own health and well-being while providing care. Many organizations offer specific support for MS caregivers.",
+    "category": "caregiving",
+    "tags": ["caregiver support", "respite care", "support groups", "counseling", "resources"],
+    "source": "Family Caregiver Alliance",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_caregiving_002",
+    "title": "Respite Care Options",
+    "content": "Respite care provides temporary relief for caregivers: 1) In-home respite - professional caregivers come to the home. 2) Adult day programs - supervised programs during the day. 3) Residential respite - short-term stays in assisted living or nursing facilities. 4) Family and friends - informal respite care from loved ones. 5) Volunteer programs - community volunteers provide companionship and assistance. 6) Technology solutions - monitoring systems and emergency response services. 7) Professional services - home health aides, personal care assistants. 8) Community programs - senior centers, disability services, religious organizations. 9) Emergency respite - services available during crisis situations. 10) Planned respite - regular scheduled breaks for caregivers. Respite care can be paid for through: private pay, insurance, Medicaid waivers, veteran benefits, or community programs. Regular respite care helps prevent caregiver burnout and maintains quality of care.",
+    "category": "caregiving",
+    "tags": ["respite care", "in-home care", "adult day programs", "caregiver burnout", "support services"],
+    "source": "National Respite Network",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_caregiving_003",
+    "title": "Caregiver Wellness and Self-Care",
+    "content": "Caregiver wellness is essential for sustainable caregiving: 1) Physical health - regular exercise, adequate sleep, proper nutrition, medical care. 2) Mental health - stress management, counseling, support groups, relaxation techniques. 3) Emotional well-being - acknowledging feelings, setting boundaries, maintaining relationships. 4) Social connections - maintaining friendships, participating in activities, avoiding isolation. 5) Hobbies and interests - continuing personal activities and interests. 6) Time management - prioritizing tasks, delegating when possible, saying no. 7) Financial planning - understanding costs, accessing resources, planning for future. 8) Legal preparation - powers of attorney, advance directives, estate planning. 9) Emergency planning - knowing what to do in crisis situations. 10) Regular breaks - taking time away from caregiving responsibilities. Caregivers often neglect their own needs while caring for others. Prioritizing self-care is not selfish but necessary for providing quality care long-term.",
+    "category": "caregiving",
+    "tags": ["caregiver wellness", "self-care", "stress management", "boundaries", "mental health"],
+    "source": "National Alliance for Caregiving",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_advanced_001",
+    "title": "Clinical Trials and MS Research",
+    "content": "Clinical trials offer opportunities to access new treatments and contribute to MS research: 1) Types of trials - treatment trials, prevention trials, diagnostic trials, quality of life trials. 2) Phases - Phase I (safety), Phase II (effectiveness), Phase III (comparison), Phase IV (post-marketing). 3) Benefits - access to new treatments, expert medical care, contribution to research. 4) Risks - unknown side effects, time commitment, possibility of receiving placebo. 5) Eligibility - specific criteria based on MS type, age, other health conditions. 6) Informed consent - detailed information about trial procedures, risks, and benefits. 7) Finding trials - clinicaltrials.gov, MS centers, healthcare providers. 8) Questions to ask - trial purpose, duration, procedures, costs, follow-up care. 9) Participation requirements - regular visits, tests, medication adherence. 10) Rights and protections - right to withdraw, confidentiality, ethical oversight. Participating in clinical trials can advance MS research while potentially providing access to cutting-edge treatments.",
+    "category": "research",
+    "tags": ["clinical trials", "research participation", "new treatments", "MS research", "informed consent"],
+    "source": "National Institutes of Health",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_advanced_002",
+    "title": "Progressive MS Management",
+    "content": "Progressive MS (Primary Progressive and Secondary Progressive) requires specialized management: 1) Disease progression - steady worsening of symptoms without distinct relapses. 2) Treatment options - limited DMTs approved for progressive forms, symptom management focus. 3) Symptom management - comprehensive approach to managing multiple symptoms. 4) Rehabilitation - ongoing physical, occupational, and speech therapy. 5) Assistive devices - mobility aids, communication devices, adaptive equipment. 6) Home modifications - accessibility improvements for changing needs. 7) Care coordination - multidisciplinary team approach to care. 8) Quality of life - focus on maintaining independence and well-being. 9) Research participation - opportunities to contribute to progressive MS research. 10) Support systems - family, friends, support groups, professional services. Management focuses on slowing progression where possible and optimizing function and quality of life. Regular monitoring and adjustment of treatment plans is essential.",
+    "category": "research",
+    "tags": ["progressive MS", "PPMS", "SPMS", "disease progression", "symptom management"],
+    "source": "Multiple Sclerosis International Federation",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_advanced_003",
+    "title": "Pediatric MS Considerations",
+    "content": "MS in children and adolescents presents unique challenges: 1) Diagnosis - more complex due to other childhood conditions, requires specialized expertise. 2) Treatment - limited DMTs approved for pediatric use, requires careful monitoring. 3) Growth and development - impact on physical, cognitive, and emotional development. 4) School accommodations - educational support and accommodations needed. 5) Family impact - affects entire family, requires family-centered care approach. 6) Social development - maintaining friendships, participating in activities. 7) Future planning - long-term implications for education, career, independence. 8) Research needs - limited data on pediatric MS, need for more research. 9) Specialized care - requires pediatric MS specialists and multidisciplinary teams. 10) Support services - family support, educational advocacy, community resources. Pediatric MS is rare but requires specialized care and support. Early diagnosis and treatment can help optimize outcomes.",
+    "category": "research",
+    "tags": ["pediatric MS", "children", "adolescents", "development", "education"],
+    "source": "International Pediatric MS Study Group",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_advanced_004",
+    "title": "MS in Older Adults",
+    "content": "MS in older adults presents unique considerations: 1) Aging effects - normal aging combined with MS symptoms and progression. 2) Comorbidities - increased risk of other health conditions with age. 3) Medication interactions - multiple medications require careful management. 4) Treatment decisions - balancing benefits and risks of DMTs in older adults. 5) Functional decline - managing progressive disability and maintaining independence. 6) Care transitions - moving from independent living to assisted care. 7) Family dynamics - adult children becoming caregivers, role reversals. 8) End-of-life planning - advance directives, palliative care considerations. 9) Quality of life - focusing on comfort, dignity, and meaningful activities. 10) Support services - accessing appropriate care and support services. Older adults with MS may have different priorities and needs than younger patients. Care should be individualized and consider both MS and age-related factors.",
+    "category": "research",
+    "tags": ["older adults", "aging", "comorbidities", "care transitions", "quality of life"],
+    "source": "Geriatric MS Society",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "ms_advanced_005",
+    "title": "MS Comorbidities and Complications",
+    "content": "People with MS may develop additional health conditions: 1) Common comorbidities - depression, anxiety, osteoporosis, cardiovascular disease, diabetes. 2) MS-related complications - pressure sores, contractures, infections, aspiration pneumonia. 3) Medication side effects - long-term effects of DMTs and symptom medications. 4) Secondary conditions - conditions caused by MS symptoms or treatments. 5) Preventive care - regular screenings and health maintenance. 6) Care coordination - managing multiple health conditions and providers. 7) Treatment interactions - ensuring medications don't conflict. 8) Lifestyle modifications - diet, exercise, stress management for multiple conditions. 9) Monitoring - regular follow-up for all health conditions. 10) Quality of life - managing multiple conditions while maintaining well-being. Comprehensive care requires coordination between specialists and primary care providers. Preventive care and early intervention can help manage comorbidities effectively.",
+    "category": "research",
+    "tags": ["comorbidities", "complications", "preventive care", "care coordination", "quality of life"],
+    "source": "American Academy of Neurology",
+    "last_updated": "2024-01-01"
   }
 ]

@@ -33,37 +33,25 @@ class LLMResponse:
 
 class LLMService:
     """
-    Unified LLM service with Gemini primary and GPT-4 fallback.
+    Unified LLM service with GPT-4o-mini for fast, cost-effective responses.
     """
     
     def __init__(self):
-        self.gemini_client = None
         self.openai_client = None
         self._initialize_clients()
     
     def _initialize_clients(self):
         """Initialize LLM clients with proper configuration."""
         try:
-            # Initialize Gemini (Primary)
-            if settings.GEMINI_API_KEY:
-                self.gemini_client = ChatGoogleGenerativeAI(
-                    model="gemini-2.5-flash",
-                    google_api_key=settings.GEMINI_API_KEY,
-                    convert_system_message_to_human=True
-                )
-                logger.info("Gemini client initialized successfully")
-            else:
-                logger.warning("GEMINI_API_KEY not found, Gemini client not initialized")
-            
-            # Initialize OpenAI (Fallback)
+            # Initialize OpenAI GPT-4o-mini (Primary)
             if settings.OPENAI_API_KEY:
                 self.openai_client = ChatOpenAI(
-                    model="gpt-4",
+                    model="gpt-4o-mini",
                     api_key=settings.OPENAI_API_KEY,
-                    temperature=0.7,
-                    max_tokens=2048
+                    temperature=0.6,
+                    max_tokens=1024
                 )
-                logger.info("OpenAI client initialized successfully")
+                logger.info("OpenAI GPT-4o-mini client initialized successfully")
             else:
                 logger.warning("OPENAI_API_KEY not found, OpenAI client not initialized")
                 
@@ -78,7 +66,7 @@ class LLMService:
         **kwargs
     ) -> LLMResponse:
         """
-        Generate response using primary model with automatic fallback.
+        Generate response using GPT-4o-mini.
         
         Args:
             messages: List of message dicts with 'role' and 'content'
@@ -93,17 +81,7 @@ class LLMService:
         # Convert messages to LangChain format
         langchain_messages = self._convert_messages(messages)
         
-        # Try Gemini first (primary)
-        if self.gemini_client:
-            try:
-                response = self._generate_with_gemini(langchain_messages, stream, **kwargs)
-                if response:
-                    response.latency_ms = (time.time() - start_time) * 1000
-                    return response
-            except Exception as e:
-                logger.warning(f"Gemini generation failed: {e}, falling back to GPT-4")
-        
-        # Fallback to GPT-4
+        # Use GPT-4o-mini
         if self.openai_client:
             try:
                 response = self._generate_with_openai(langchain_messages, stream, **kwargs)
@@ -111,9 +89,9 @@ class LLMService:
                     response.latency_ms = (time.time() - start_time) * 1000
                     return response
             except Exception as e:
-                logger.error(f"OpenAI generation also failed: {e}")
+                logger.error(f"OpenAI generation failed: {e}")
         
-        # If both fail, return error response
+        # If generation fails, return error response
         return LLMResponse(
             content="I'm sorry, I'm experiencing technical difficulties. Please try again later.",
             model_used="error",
@@ -122,47 +100,6 @@ class LLMService:
             confidence=0.0
         )
     
-    def _generate_with_gemini(
-        self,
-        messages: List,
-        stream: bool = False,
-        **kwargs
-    ) -> Optional[LLMResponse]:
-        """Generate response using Gemini."""
-        try:
-            # Filter out unsupported parameters for Gemini
-            gemini_kwargs = {k: v for k, v in kwargs.items() 
-                           if k not in ['temperature', 'max_tokens', 'max_output_tokens']}
-            
-            if stream:
-                # For streaming, we'll handle it differently
-                response = self.gemini_client.stream(messages, **gemini_kwargs)
-                content = ""
-                for chunk in response:
-                    if hasattr(chunk, 'content'):
-                        content += chunk.content
-                
-                return LLMResponse(
-                    content=content,
-                    model_used="gemini-2.5-flash",
-                    tokens_used=self._estimate_tokens(content),
-                    latency_ms=0,  # Will be set by caller
-                    confidence=0.9
-                )
-            else:
-                response = self.gemini_client.invoke(messages, **gemini_kwargs)
-                content = response.content if hasattr(response, 'content') else str(response)
-                
-                return LLMResponse(
-                    content=content,
-                    model_used="gemini-2.5-flash",
-                    tokens_used=self._estimate_tokens(content),
-                    latency_ms=0,  # Will be set by caller
-                    confidence=0.9
-                )
-        except Exception as e:
-            logger.error(f"Gemini generation error: {e}")
-            return None
     
     def _generate_with_openai(
         self,
@@ -181,10 +118,10 @@ class LLMService:
                 
                 return LLMResponse(
                     content=content,
-                    model_used="gpt-4",
+                    model_used="gpt-4o-mini",
                     tokens_used=self._estimate_tokens(content),
                     latency_ms=0,  # Will be set by caller
-                    confidence=0.85
+                    confidence=0.9
                 )
             else:
                 response = self.openai_client.invoke(messages, **kwargs)
@@ -192,10 +129,10 @@ class LLMService:
                 
                 return LLMResponse(
                     content=content,
-                    model_used="gpt-4",
+                    model_used="gpt-4o-mini",
                     tokens_used=self._estimate_tokens(content),
                     latency_ms=0,  # Will be set by caller
-                    confidence=0.85
+                    confidence=0.9
                 )
         except Exception as e:
             logger.error(f"OpenAI generation error: {e}")
@@ -236,15 +173,13 @@ class LLMService:
     def get_available_models(self) -> List[str]:
         """Get list of available models."""
         models = []
-        if self.gemini_client:
-            models.append("gemini-1.5-pro")
         if self.openai_client:
-            models.append("gpt-4")
+            models.append("gpt-4o-mini")
         return models
     
     def is_healthy(self) -> bool:
         """Check if at least one LLM client is available."""
-        return self.gemini_client is not None or self.openai_client is not None
+        return self.openai_client is not None
 
 
 # Global instance

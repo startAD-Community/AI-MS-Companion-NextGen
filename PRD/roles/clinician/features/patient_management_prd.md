@@ -82,3 +82,4 @@ Comprehensive patient management system for healthcare providers to monitor, tre
 - **Research Integration**: Connect with clinical trials and research
 
 
+

@@ -43,7 +43,7 @@ DEFAULT_FROM_EMAIL=noreply@yourdomain.com
 
 ### **AI Services** (REQUIRED)
 ```
-OPENAI_API_KEY=your_openai_api_key_here
+OPENAI_API_KEY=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
 LANGCHAIN_API_KEY=your_langchain_api_key_here
 LANGCHAIN_PROJECT=ms-companion
 LANGCHAIN_TRACING_V2=True

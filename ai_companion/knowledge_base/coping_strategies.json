@@ -70,5 +70,23 @@
     "tags": ["nutrition", "exercise", "sleep", "mental health", "spiritual", "complementary therapies"],
     "source": "National Center for Complementary and Integrative Health",
     "last_updated": "2024-01-01"
+  },
+  {
+    "id": "coping_communication_001",
+    "title": "Communication Strategies for MS",
+    "content": "Effective communication is important for people with MS to maintain relationships and get needed support: 1) Be open and honest - share your experiences, limitations, and needs with family and friends. 2) Educate others - help people understand MS and how it affects you personally. 3) Use clear language - explain symptoms and needs in terms others can understand. 4) Ask for help - don't hesitate to ask for assistance when needed. 5) Set boundaries - communicate your limits and needs clearly. 6) Use technology - video calls, text messages, and social media can help maintain connections. 7) Join support groups - connect with others who understand your experience. 8) Practice active listening - show interest in others' lives and experiences. 9) Be patient - give others time to understand and adjust to your needs. 10) Celebrate successes - share positive experiences and achievements. Good communication helps build strong support networks and maintains meaningful relationships.",
+    "category": "communication",
+    "tags": ["communication", "relationships", "support", "boundaries", "education"],
+    "source": "MS Society of Canada",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "coping_advocacy_001",
+    "title": "Self-Advocacy and MS",
+    "content": "Self-advocacy is crucial for people with MS to get the care and support they need: 1) Know your rights - understand legal protections under ADA, FMLA, and other laws. 2) Document everything - keep records of symptoms, treatments, and healthcare interactions. 3) Prepare for appointments - write down questions, bring symptom logs, and bring a support person. 4) Ask questions - don't hesitate to ask healthcare providers about treatments, side effects, and alternatives. 5) Seek second opinions - get additional perspectives on treatment options when appropriate. 6) Know your insurance - understand coverage, copays, and prior authorization requirements. 7) Communicate needs - clearly express your needs to healthcare providers, employers, and family. 8) Stay informed - keep up with MS research and treatment developments. 9) Build support networks - connect with patient advocacy organizations and support groups. 10) Take action - speak up when you encounter discrimination or inadequate care. Being your own advocate ensures you receive the best possible care and support.",
+    "category": "advocacy",
+    "tags": ["self-advocacy", "rights", "healthcare", "documentation", "support"],
+    "source": "National MS Society",
+    "last_updated": "2024-01-01"
   }
 ]

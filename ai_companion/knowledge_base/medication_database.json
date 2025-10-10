@@ -88,5 +88,86 @@
     "tags": ["steroids", "relapse", "methylprednisolone", "prednisone", "inflammation", "recovery"],
     "source": "Multiple Sclerosis Trust",
     "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_dmt_monitoring_001",
+    "title": "DMT Monitoring Requirements",
+    "content": "Regular monitoring is essential for safe DMT use: 1) Blood tests - complete blood count, liver function, kidney function, thyroid function. 2) MRI scans - brain and spinal cord imaging to monitor disease activity. 3) Physical exams - neurological assessments, vital signs, symptom evaluation. 4) Safety monitoring - screening for infections, cancer, autoimmune conditions. 5) Frequency varies - monthly for some DMTs, quarterly for others, annually for some. 6) Specialized tests - JC virus testing for natalizumab, tuberculosis screening, pregnancy tests. 7) Side effect tracking - monitoring for injection reactions, flu-like symptoms, infections. 8) Adherence monitoring - ensuring medications are taken as prescribed. 9) Drug interactions - checking for interactions with other medications. 10) Long-term effects - monitoring for rare but serious side effects. Regular monitoring helps ensure DMT safety and effectiveness while allowing early detection of problems.",
+    "category": "dmt_monitoring",
+    "tags": ["monitoring", "blood tests", "MRI", "safety", "side effects"],
+    "source": "American Academy of Neurology",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_dmt_switching_001",
+    "title": "DMT Switching Strategies",
+    "content": "Switching DMTs requires careful planning and monitoring: 1) Reasons for switching - inadequate response, intolerable side effects, safety concerns, patient preference. 2) Washout periods - some DMTs require waiting periods before starting new treatment. 3) Rebound risk - some DMTs can cause disease activity rebound when stopped. 4) Transition planning - gradual tapering vs immediate cessation depending on medication. 5) Monitoring during transition - close monitoring for disease activity and side effects. 6) Timing considerations - avoiding gaps in treatment when possible. 7) Patient education - understanding risks and benefits of switching. 8) Healthcare coordination - ensuring all providers are aware of changes. 9) Insurance considerations - coverage for new medications and procedures. 10) Follow-up planning - scheduling appropriate monitoring after switch. Successful DMT switching requires careful coordination between patient and healthcare team.",
+    "category": "dmt_switching",
+    "tags": ["treatment switching", "washout periods", "rebound", "transition planning", "monitoring"],
+    "source": "Multiple Sclerosis Trust",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_symptom_cognitive_001",
+    "title": "Cognitive Symptom Medications",
+    "content": "Several medications may help with MS-related cognitive symptoms: 1) Donepezil (Aricept) - cholinesterase inhibitor that may improve memory and attention. 2) Memantine (Namenda) - NMDA receptor antagonist that may help with cognitive function. 3) Modafinil (Provigil) - wakefulness-promoting agent that may improve alertness and concentration. 4) Methylphenidate (Ritalin) - stimulant that may help with attention and focus. 5) Amantadine - antiviral that may have cognitive benefits in some people. 6) Fluoxetine (Prozac) - antidepressant that may help with both depression and cognitive symptoms. 7) Sertraline (Zoloft) - SSRI that may improve mood and cognitive function. 8) Bupropion (Wellbutrin) - atypical antidepressant that may help with attention. These medications should be used under medical supervision and may have side effects. Cognitive rehabilitation therapy and lifestyle modifications are also important components of cognitive management.",
+    "category": "symptom_cognitive",
+    "tags": ["cognitive symptoms", "memory", "attention", "donepezil", "modafinil"],
+    "source": "American Academy of Neurology",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_symptom_sexual_001",
+    "title": "Sexual Dysfunction Medications",
+    "content": "Sexual dysfunction is common in MS and can be managed with various approaches: 1) Sildenafil (Viagra) - PDE5 inhibitor for erectile dysfunction in men. 2) Tadalafil (Cialis) - longer-acting PDE5 inhibitor for erectile dysfunction. 3) Vardenafil (Levitra) - another PDE5 inhibitor option. 4) Alprostadil - prostaglandin that can be injected or inserted for erectile dysfunction. 5) Testosterone therapy - for men with low testosterone levels. 6) Estrogen therapy - for women with vaginal dryness and low libido. 7) Lubricants and moisturizers - for vaginal dryness and discomfort. 8) Pelvic floor therapy - physical therapy for sexual function. 9) Counseling - addressing psychological and relationship factors. 10) Communication - open discussion with partners about needs and concerns. Sexual dysfunction can significantly impact quality of life and relationships. Working with healthcare providers to address both physical and psychological aspects is important.",
+    "category": "symptom_sexual",
+    "tags": ["sexual dysfunction", "erectile dysfunction", "sildenafil", "testosterone", "counseling"],
+    "source": "International Society for Sexual Medicine",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_symptom_sleep_001",
+    "title": "Sleep Disorder Medications",
+    "content": "Sleep problems are common in MS and can be managed with various medications: 1) Melatonin - natural hormone that helps regulate sleep-wake cycles. 2) Trazodone - antidepressant that can help with sleep onset. 3) Mirtazapine (Remeron) - antidepressant that promotes sleep and appetite. 4) Zolpidem (Ambien) - short-acting sleep medication for sleep onset. 5) Eszopiclone (Lunesta) - sleep medication that helps maintain sleep. 6) Ramelteon (Rozerem) - melatonin receptor agonist for sleep onset. 7) Suvorexant (Belsomra) - orexin receptor antagonist for sleep maintenance. 8) Gabapentin (Neurontin) - anticonvulsant that may help with sleep and pain. 9) Pregabalin (Lyrica) - similar to gabapentin, may help with sleep. 10) Clonazepam (Klonopin) - benzodiazepine for sleep and anxiety. Sleep medications should be used under medical supervision and may have side effects. Good sleep hygiene and addressing underlying causes are also important.",
+    "category": "symptom_sleep",
+    "tags": ["sleep disorders", "insomnia", "melatonin", "trazodone", "sleep hygiene"],
+    "source": "American Academy of Sleep Medicine",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_symptom_balance_001",
+    "title": "Balance and Coordination Medications",
+    "content": "Balance and coordination problems in MS may be managed with various approaches: 1) Baclofen (Lioresal) - muscle relaxant that can help with spasticity affecting balance. 2) Tizanidine (Zanaflex) - alpha-2 agonist that reduces muscle tone and spasticity. 3) Dantrolene (Dantrium) - muscle relaxant that works directly on muscle fibers. 4) Diazepam (Valium) - benzodiazepine that can help with spasticity and anxiety. 5) Clonazepam (Klonopin) - benzodiazepine for tremor and spasticity. 6) Propranolol - beta-blocker that may help with tremor. 7) Primidone - anticonvulsant that may help with tremor. 8) Gabapentin (Neurontin) - anticonvulsant that may help with nerve-related balance issues. 9) Pregabalin (Lyrica) - similar to gabapentin for nerve-related symptoms. 10) Physical therapy - essential component for balance training and fall prevention. Medications should be combined with physical therapy and balance training for optimal results.",
+    "category": "symptom_balance",
+    "tags": ["balance", "coordination", "spasticity", "tremor", "physical therapy"],
+    "source": "American Physical Therapy Association",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_symptom_vision_001",
+    "title": "Vision Problem Medications",
+    "content": "Vision problems in MS may be managed with various medications and treatments: 1) Methylprednisolone (Solu-Medrol) - high-dose steroids for optic neuritis treatment. 2) Prednisone - oral steroid for optic neuritis and inflammation. 3) Gabapentin (Neurontin) - anticonvulsant that may help with nerve-related vision problems. 4) Pregabalin (Lyrica) - similar to gabapentin for nerve-related symptoms. 5) Carbamazepine (Tegretol) - anticonvulsant for trigeminal neuralgia affecting eye area. 6) Amitriptyline (Elavil) - tricyclic antidepressant that may help with neuropathic pain. 7) Duloxetine (Cymbalta) - SNRI that may help with both depression and nerve pain. 8) Botulinum toxin (Botox) - may help with eye muscle spasms and nystagmus. 9) Prism glasses - optical devices to help with double vision. 10) Eye patches - temporary relief for double vision. Vision problems require specialized care from neuro-ophthalmologists and may need both medical and optical interventions.",
+    "category": "symptom_vision",
+    "tags": ["vision problems", "optic neuritis", "double vision", "steroids", "neuro-ophthalmology"],
+    "source": "American Academy of Ophthalmology",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_symptom_speech_001",
+    "title": "Speech and Swallowing Medications",
+    "content": "Speech and swallowing problems in MS may be managed with various approaches: 1) Botulinum toxin (Botox) - may help with muscle spasms affecting speech and swallowing. 2) Baclofen (Lioresal) - muscle relaxant that can help with spasticity affecting speech muscles. 3) Tizanidine (Zanaflex) - alpha-2 agonist that reduces muscle tone. 4) Gabapentin (Neurontin) - anticonvulsant that may help with nerve-related speech problems. 5) Pregabalin (Lyrica) - similar to gabapentin for nerve-related symptoms. 6) Amitriptyline (Elavil) - tricyclic antidepressant that may help with neuropathic pain. 7) Duloxetine (Cymbalta) - SNRI that may help with both depression and nerve pain. 8) Speech therapy - essential component for communication and swallowing techniques. 9) Swallowing therapy - specialized therapy for safe eating and drinking. 10) Assistive devices - communication aids and modified eating utensils. Speech and swallowing problems require specialized care from speech-language pathologists.",
+    "category": "symptom_speech",
+    "tags": ["speech problems", "swallowing", "dysarthria", "dysphagia", "speech therapy"],
+    "source": "American Speech-Language-Hearing Association",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "med_symptom_bowel_001",
+    "title": "Bowel Management Medications",
+    "content": "Bowel problems are common in MS and can be managed with various medications: 1) Psyllium (Metamucil) - fiber supplement that helps with constipation. 2) Polyethylene glycol (Miralax) - osmotic laxative for constipation. 3) Senna - stimulant laxative for constipation. 4) Bisacodyl (Dulcolax) - stimulant laxative for constipation. 5) Lactulose - osmotic laxative for constipation. 6) Docusate (Colace) - stool softener for constipation. 7) Loperamide (Imodium) - antidiarrheal medication for diarrhea. 8) Diphenoxylate (Lomotil) - antidiarrheal medication for diarrhea. 9) Probiotics - may help with overall bowel health. 10) Dietary modifications - increasing fiber, staying hydrated, regular meal times. Bowel management requires a comprehensive approach including diet, exercise, medications, and lifestyle modifications. Regular monitoring and adjustment of treatment is important.",
+    "category": "symptom_bowel",
+    "tags": ["bowel problems", "constipation", "diarrhea", "fiber", "laxatives"],
+    "source": "American Gastroenterological Association",
+    "last_updated": "2024-01-01"
   }
 ]

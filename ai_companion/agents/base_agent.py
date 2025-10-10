@@ -123,33 +123,41 @@ class BaseAgent(ABC):
         Returns:
             Formatted user context string
         """
+        if not state or not isinstance(state, dict):
+            return "No context available."
+            
         context_parts = []
         
         # Add user profile info
-        if 'user_profile' in state:
-            profile = state['user_profile']
+        user_profile = state.get('user_profile')
+        if user_profile and isinstance(user_profile, dict):
             context_parts.append(f"User Profile:")
-            context_parts.append(f"- Role: {profile.get('role', 'patient')}")
-            context_parts.append(f"- MS Type: {profile.get('ms_type', 'Not specified')}")
-            context_parts.append(f"- Language: {profile.get('language', 'en')}")
-            if profile.get('daily_goals'):
-                context_parts.append(f"- Daily Goals: {profile['daily_goals']}")
+            context_parts.append(f"- Role: {user_profile.get('role', 'patient')}")
+            context_parts.append(f"- MS Type: {user_profile.get('ms_type', 'Not specified')}")
+            context_parts.append(f"- Language: {user_profile.get('language', 'en')}")
+            daily_goals = user_profile.get('daily_goals')
+            if daily_goals:
+                context_parts.append(f"- Daily Goals: {daily_goals}")
         
         # Add referenced data summary
-        if 'referenced_data' in state and state['referenced_data']:
-            ref_data = state['referenced_data']
+        referenced_data = state.get('referenced_data')
+        if referenced_data and isinstance(referenced_data, dict):
             context_parts.append(f"\nReferenced Data:")
             
-            if ref_data.get('journals'):
-                context_parts.append(f"- {len(ref_data['journals'])} journal entries")
+            journals = referenced_data.get('journals')
+            if journals and isinstance(journals, list):
+                context_parts.append(f"- {len(journals)} journal entries")
             
-            if ref_data.get('symptoms'):
-                context_parts.append(f"- {len(ref_data['symptoms'])} symptom entries")
+            symptoms = referenced_data.get('symptoms')
+            if symptoms and isinstance(symptoms, list):
+                context_parts.append(f"- {len(symptoms)} symptom entries")
             
-            if ref_data.get('medications'):
-                context_parts.append(f"- {len(ref_data['medications'])} medications")
+            medications = referenced_data.get('medications')
+            if medications and isinstance(medications, list):
+                context_parts.append(f"- {len(medications)} medications")
             
-            if ref_data.get('profile'):
+            profile = referenced_data.get('profile')
+            if profile:
                 context_parts.append(f"- User profile data")
         
         return "\n".join(context_parts) if context_parts else "No additional context available."
@@ -166,14 +174,16 @@ class BaseAgent(ABC):
         """
         messages = []
         
-        # Add recent conversation history (last 10 messages)
-        if 'conversation_history' in state:
-            history = state['conversation_history'][-10:]  # Last 10 messages
+        # Add recent conversation history (last 5 messages)
+        conversation_history = state.get('conversation_history')
+        if conversation_history and isinstance(conversation_history, list):
+            history = conversation_history[-5:]  # Last 5 messages
             for msg in history:
-                messages.append({
-                    'role': msg.get('role', 'user'),
-                    'content': msg.get('content', '')
-                })
+                if msg and isinstance(msg, dict):
+                    messages.append({
+                        'role': msg.get('role', 'user'),
+                        'content': msg.get('content', '')
+                    })
         
         return messages
     
@@ -250,11 +260,15 @@ class BaseAgent(ABC):
         Returns:
             True if valid, False otherwise
         """
+        if not state or not isinstance(state, dict):
+            logger.warning("State is None or not a dictionary")
+            return False
+            
         required_fields = ['user_message', 'user_id']
         
         for field in required_fields:
-            if field not in state:
-                logger.warning(f"Missing required field '{field}' in state")
+            if field not in state or state[field] is None:
+                logger.warning(f"Missing or None required field '{field}' in state")
                 return False
         
         return True
@@ -269,6 +283,13 @@ class BaseAgent(ABC):
         Returns:
             Dict with intent information
         """
+        if not message or not isinstance(message, str):
+            return {
+                'primary_intent': 'general',
+                'intents': {},
+                'confidence': 0.0
+            }
+            
         message_lower = message.lower()
         
         # Common intent patterns

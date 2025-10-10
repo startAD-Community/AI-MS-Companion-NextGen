@@ -154,7 +154,7 @@ class Command(BaseCommand):
                 doc['metadata'] = {
                     'title': doc['title'],
                     'category': doc['category'],
-                    'tags': doc['tags'],
+                    'tags': ', '.join(doc['tags']) if doc['tags'] else '',  # Convert list to string
                     'source': doc['source'],
                     'last_updated': doc['last_updated'],
                     'file_source': file_path.name
