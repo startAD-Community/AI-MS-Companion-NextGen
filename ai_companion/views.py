@@ -84,8 +84,22 @@ def chat(request):
         }
     )
     
-    # Get recent messages
-    messages = ChatMessage.objects.filter(session=session).order_by('created_at')[:50]
+    # Get recent messages and format them
+    raw_messages = ChatMessage.objects.filter(session=session).order_by('created_at')[:50]
+    
+    # Format messages for display
+    messages = []
+    for msg in raw_messages:
+        formatted_msg = {
+            'id': msg.id,
+            'content': format_ai_response(msg.content) if msg.message_type == 'assistant' else msg.content,
+            'message_type': msg.message_type,
+            'created_at': msg.created_at,
+            'agent_path': msg.agent_path,
+            'knowledge_sources': msg.knowledge_sources,
+            'user_feedback': msg.user_feedback
+        }
+        messages.append(formatted_msg)
     
     # Get or create AI context preferences
     preferences, created = AIContextPreferences.objects.get_or_create(

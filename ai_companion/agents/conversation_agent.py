@@ -307,38 +307,66 @@ Please provide a brief, empathetic acknowledgment. If they're asking for health 
                 # For comprehensive analysis, include more symptoms
                 symptom_limit = 20 if len(symptoms) > 20 else len(symptoms)
                 for i, symptom in enumerate(symptoms[:symptom_limit]):
-                    prompt_parts.append(f"Symptom {i+1} ({symptom.get('date', 'Unknown date')}):")
-                    prompt_parts.append(f"  Type: {symptom.get('symptom_type', 'Unknown')}")
-                    prompt_parts.append(f"  Severity: {symptom.get('severity', 'Unknown')}/10")
-                    if symptom.get('description'):
-                        prompt_parts.append(f"  Description: {symptom.get('description')[:100]}...")
+                    prompt_parts.append(f"Symptom Entry {i+1} ({symptom.get('entry_date', 'Unknown date')}):")
+                    prompt_parts.append(f"  Overall Severity: {symptom.get('overall_severity', 'Unknown')}/10")
+                    
+                    # Parse the symptoms JSON object
+                    symptoms_dict = symptom.get('symptoms', {})
+                    if symptoms_dict:
+                        prompt_parts.append(f"  Specific Symptoms:")
+                        for symptom_name, severity in symptoms_dict.items():
+                            prompt_parts.append(f"    - {symptom_name}: {severity}/10")
+                    
+                    # Add MS-specific metrics
+                    if symptom.get('mobility_level'):
+                        prompt_parts.append(f"  Mobility Level: {symptom.get('mobility_level')}/10")
+                    if symptom.get('cognitive_fog'):
+                        prompt_parts.append(f"  Cognitive Fog: {symptom.get('cognitive_fog')}/10")
+                    if symptom.get('sleep_quality'):
+                        prompt_parts.append(f"  Sleep Quality: {symptom.get('sleep_quality')}/10")
+                    if symptom.get('stress_level'):
+                        prompt_parts.append(f"  Stress Level: {symptom.get('stress_level')}/10")
+                    
+                    if symptom.get('notes'):
+                        prompt_parts.append(f"  Notes: {symptom.get('notes')[:100]}...")
                     if symptom.get('triggers'):
-                        prompt_parts.append(f"  Triggers: {', '.join(symptom.get('triggers', []))}")
+                        prompt_parts.append(f"  Triggers: {symptom.get('triggers')}")
                 
                 # Add comprehensive symptom analysis summary
                 if len(symptoms) > 0:
                     prompt_parts.append(f"\nSYMPTOM ANALYSIS SUMMARY:")
                     prompt_parts.append(f"- Total symptom entries: {len(symptoms)}")
                     
-                    # Calculate symptom statistics
-                    severities = [s.get('severity', 0) for s in symptoms if isinstance(s.get('severity'), (int, float))]
+                    # Calculate symptom statistics using overall_severity
+                    severities = [s.get('overall_severity', 0) for s in symptoms if isinstance(s.get('overall_severity'), (int, float))]
                     if severities:
                         avg_severity = sum(severities) / len(severities)
                         max_severity = max(severities)
                         min_severity = min(severities)
-                        prompt_parts.append(f"- Average severity: {avg_severity:.1f}/10")
+                        prompt_parts.append(f"- Average overall severity: {avg_severity:.1f}/10")
                         prompt_parts.append(f"- Severity range: {min_severity}-{max_severity}/10")
                     
-                    # Most common symptoms
-                    symptom_types = [s.get('symptom_type', 'Unknown') for s in symptoms]
-                    from collections import Counter
-                    common_symptoms = Counter(symptom_types).most_common(5)
-                    prompt_parts.append(f"- Most common symptoms: {', '.join([f'{symptom} ({count})' for symptom, count in common_symptoms])}")
+                    # Most common specific symptoms from the symptoms JSON
+                    all_specific_symptoms = []
+                    for s in symptoms:
+                        symptoms_dict = s.get('symptoms', {})
+                        if isinstance(symptoms_dict, dict):
+                            all_specific_symptoms.extend(symptoms_dict.keys())
+                    
+                    if all_specific_symptoms:
+                        from collections import Counter
+                        common_symptoms = Counter(all_specific_symptoms).most_common(5)
+                        prompt_parts.append(f"- Most common specific symptoms: {', '.join([f'{symptom} ({count})' for symptom, count in common_symptoms])}")
                     
                     # Recent vs older symptoms
-                    recent_symptoms = [s for s in symptoms if s.get('date')]
+                    recent_symptoms = [s for s in symptoms if s.get('entry_date')]
                     if len(recent_symptoms) > 5:
-                        prompt_parts.append(f"- Recent symptoms (last 5): {', '.join([s.get('symptom_type', 'Unknown') for s in recent_symptoms[:5]])}")
+                        recent_symptom_types = []
+                        for s in recent_symptoms[:5]:
+                            symptoms_dict = s.get('symptoms', {})
+                            if isinstance(symptoms_dict, dict):
+                                recent_symptom_types.extend(symptoms_dict.keys())
+                        prompt_parts.append(f"- Recent specific symptoms: {', '.join(recent_symptom_types[:5])}")
                     
                     prompt_parts.append(f"\nIMPORTANT: Analyze patterns, trends, and correlations in this comprehensive symptom data. Look for:")
                     prompt_parts.append(f"- Severity trends over time")
