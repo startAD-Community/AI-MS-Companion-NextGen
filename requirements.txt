@@ -38,6 +38,7 @@ python-dotenv==1.1.1
 
 # Markdown Processing
 markdown2>=2.4.10
+bleach>=6.0.0
 
 # Async Tasks (for future use)
 celery==5.3.4
