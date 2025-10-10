@@ -11,6 +11,7 @@ from typing import Dict, Any, List
 from datetime import datetime
 
 from .base_agent import BaseAgent, AgentResponse
+from ..services.notification_service import notification_service
 
 logger = logging.getLogger(__name__)
 
@@ -268,7 +269,7 @@ Remember: You are the first line of defense for user safety. When in doubt, prov
         state: Dict[str, Any]
     ) -> AgentResponse:
         """
-        Handle crisis situation with appropriate response.
+        Handle crisis situation with appropriate response and alert notifications.
         
         Args:
             crisis_assessment: Crisis assessment results
@@ -278,6 +279,35 @@ Remember: You are the first line of defense for user safety. When in doubt, prov
             AgentResponse with crisis resources
         """
         risk_level = crisis_assessment['risk_level']
+        user_id = state.get('user_id')
+        user_message = state.get('user_message', '')
+        
+        # Send crisis notification to caregivers and clinicians
+        if user_id and risk_level in ['high', 'medium']:
+            try:
+                alert_type = self._determine_alert_type(crisis_assessment)
+                
+                crisis_details = {
+                    'alert_type': alert_type,
+                    'risk_level': risk_level,
+                    'indicators': crisis_assessment['indicators'],
+                    'context_indicators': crisis_assessment['context_indicators'],
+                    'user_message_preview': user_message[:200] + '...' if len(user_message) > 200 else user_message
+                }
+                
+                notification_result = notification_service.create_crisis_notification(
+                    user_id=user_id,
+                    crisis_details=crisis_details,
+                    related_session_id=state.get('session_id')
+                )
+                
+                if notification_result['success']:
+                    logger.warning(f"Crisis notification sent for user {user_id}: {notification_result}")
+                else:
+                    logger.error(f"Failed to send crisis notification: {notification_result}")
+                    
+            except Exception as e:
+                logger.error(f"Error sending crisis notification: {e}")
         
         if risk_level == 'high':
             response_content = self._get_high_risk_crisis_response()
@@ -292,7 +322,8 @@ Remember: You are the first line of defense for user safety. When in doubt, prov
                 'risk_level': risk_level,
                 'indicators': crisis_assessment['indicators'],
                 'assessment_timestamp': datetime.now().isoformat(),
-                'requires_immediate_attention': True
+                'requires_immediate_attention': True,
+                'alert_sent': user_id is not None
             },
             requires_followup=True,
             next_agent=None  # Don't continue to other agents
@@ -383,6 +414,78 @@ Is there something specific about your MS journey that's making things particula
     def get_emergency_resources(self) -> Dict[str, Any]:
         """Get emergency resources for external use."""
         return self.emergency_resources
+    
+    def _determine_alert_type(self, crisis_assessment: Dict[str, Any]) -> str:
+        """Determine the appropriate alert type based on crisis assessment."""
+        indicators = crisis_assessment.get('indicators', [])
+        context_indicators = crisis_assessment.get('context_indicators', {})
+        
+        # Check for suicidal ideation patterns
+        suicide_patterns = ['suicide', 'kill myself', 'end it all', 'not worth living', 'want to die']
+        if any(pattern['matches'] for pattern in indicators if any(suicide in str(pattern['matches']).lower() for suicide in suicide_patterns)):
+            return 'suicidal_ideation'
+        
+        # Check for self-harm patterns
+        self_harm_patterns = ['harm myself', 'hurt myself', 'self harm', 'cut myself']
+        if any(pattern['matches'] for pattern in indicators if any(harm in str(pattern['matches']).lower() for harm in self_harm_patterns)):
+            return 'self_harm_risk'
+        
+        # Check for severe depression indicators
+        if context_indicators.get('hopelessness_score', 0) >= 1 or context_indicators.get('distress_score', 0) >= 2:
+            return 'severe_depression'
+        
+        # Check for medical emergency
+        emergency_patterns = ['emergency', 'urgent', 'immediate help', 'crisis']
+        if any(pattern['matches'] for pattern in indicators if any(emergency in str(pattern['matches']).lower() for emergency in emergency_patterns)):
+            return 'medical_emergency'
+        
+        # Default to safety concern
+        return 'safety_concern'
+    
+    def _create_alert_message(self, crisis_assessment: Dict[str, Any], user_message: str) -> str:
+        """Create a detailed alert message for caregivers and clinicians."""
+        risk_level = crisis_assessment['risk_level']
+        indicators = crisis_assessment.get('indicators', [])
+        context_indicators = crisis_assessment.get('context_indicators', {})
+        
+        message_parts = [
+            f"🚨 CRISIS ALERT - Risk Level: {risk_level.upper()}",
+            "",
+            f"User Message: \"{user_message[:100]}{'...' if len(user_message) > 100 else ''}\"",
+            "",
+            "Crisis Indicators Detected:"
+        ]
+        
+        # Add specific indicators
+        for indicator in indicators:
+            if indicator.get('matches'):
+                message_parts.append(f"- Pattern matches: {indicator['matches']}")
+        
+        # Add contextual indicators
+        if context_indicators.get('distress_score', 0) > 0:
+            message_parts.append(f"- Distress indicators: {context_indicators['distress_score']}")
+        
+        if context_indicators.get('hopelessness_score', 0) > 0:
+            message_parts.append(f"- Hopelessness indicators: {context_indicators['hopelessness_score']}")
+        
+        if context_indicators.get('isolation_score', 0) > 0:
+            message_parts.append(f"- Isolation indicators: {context_indicators['isolation_score']}")
+        
+        message_parts.extend([
+            "",
+            "IMMEDIATE ACTION REQUIRED:",
+            "- Contact the patient immediately",
+            "- Provide emotional support and reassurance",
+            "- Consider professional intervention if needed",
+            "- Monitor for additional crisis indicators",
+            "",
+            "Emergency Resources:",
+            "- National Suicide Prevention Lifeline: 988",
+            "- Crisis Text Line: Text HOME to 741741",
+            "- Emergency Services: 911"
+        ])
+        
+        return "\n".join(message_parts)
     
     def assess_message_safety(self, message: str) -> Dict[str, Any]:
         """

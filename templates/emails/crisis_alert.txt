@@ -1,0 +1,37 @@
+🚨 {% if is_emergency %}EMERGENCY ALERT{% else %}URGENT ALERT{% endif %} - MS Companion Crisis Detection System
+
+================================================================================
+
+ALERT DETAILS:
+- Title: {{ alert_title }}
+- Severity: {{ alert_severity }}
+- Type: {{ alert_type }}
+- Detected: {{ timestamp }}
+
+PATIENT INFORMATION:
+- Name: {{ patient_name }}
+- Alert Recipient: {{ recipient_name }}
+
+ALERT MESSAGE:
+{{ alert_message }}
+
+================================================================================
+
+IMMEDIATE ACTION REQUIRED:
+- Contact the patient immediately
+- Provide emotional support and reassurance
+- Consider professional intervention if needed
+- Monitor for additional crisis indicators
+
+EMERGENCY RESOURCES:
+- National Suicide Prevention Lifeline: 988
+- Crisis Text Line: Text HOME to 741741
+- Emergency Services: 911
+- MS Society Helpline: 1-800-344-4867
+
+================================================================================
+
+This is an automated alert from MS Companion's Crisis Detection System.
+If you believe this alert was sent in error, please contact support immediately.
+
+© 2024 MS Companion. All rights reserved.

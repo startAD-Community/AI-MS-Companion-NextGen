@@ -201,6 +201,360 @@
         color: #6c757d;
         font-size: 0.8rem;
     }
+    
+    /* Text-to-Speech Controls */
+    .tts-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+        padding: 8px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+    }
+    
+    .tts-btn {
+        background: none;
+        border: none;
+        color: #6c757d;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+        font-size: 0.875rem;
+    }
+    
+    .tts-btn:hover {
+        background: #e9ecef;
+        color: #495057;
+    }
+    
+    .tts-btn.active {
+        background: #007bff;
+        color: white;
+    }
+    
+    .tts-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .tts-speed-control {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+    
+    .tts-speed-slider {
+        width: 60px;
+        height: 4px;
+        background: #e9ecef;
+        border-radius: 2px;
+        outline: none;
+        cursor: pointer;
+    }
+    
+    .tts-speed-slider::-webkit-slider-thumb {
+        appearance: none;
+        width: 12px;
+        height: 12px;
+        background: #007bff;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+    
+    .tts-status {
+        font-size: 0.75rem;
+        color: #28a745;
+        font-weight: 500;
+    }
+    
+    .tts-status.speaking {
+        animation: pulse 1.5s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+    
+    /* Markdown Styling */
+    .ai-message .message-content h1,
+    .ai-message .message-content h2,
+    .ai-message .message-content h3,
+    .ai-message .message-content h4,
+    .ai-message .message-content h5,
+    .ai-message .message-content h6 {
+        margin-top: 1rem;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .ai-message .message-content h1 { font-size: 1.5rem; }
+    .ai-message .message-content h2 { font-size: 1.3rem; }
+    .ai-message .message-content h3 { font-size: 1.1rem; }
+    .ai-message .message-content h4 { font-size: 1rem; }
+    .ai-message .message-content h5 { font-size: 0.9rem; }
+    .ai-message .message-content h6 { font-size: 0.8rem; }
+    
+    .ai-message .message-content ul,
+    .ai-message .message-content ol {
+        margin: 0.5rem 0;
+        padding-left: 1.5rem;
+    }
+    
+    .ai-message .message-content li {
+        margin: 0.25rem 0;
+    }
+    
+    .ai-message .message-content strong,
+    .ai-message .message-content b {
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .ai-message .message-content em,
+    .ai-message .message-content i {
+        font-style: italic;
+    }
+    
+    .ai-message .message-content blockquote {
+        border-left: 4px solid #007bff;
+        margin: 1rem 0;
+        padding: 0.5rem 1rem;
+        background: #f8f9fa;
+        border-radius: 0 4px 4px 0;
+    }
+    
+    .ai-message .message-content code {
+        background: #f8f9fa;
+        padding: 0.2rem 0.4rem;
+        border-radius: 3px;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9em;
+        color: #e83e8c;
+    }
+    
+    .ai-message .message-content pre {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 6px;
+        overflow-x: auto;
+        margin: 1rem 0;
+    }
+    
+    .ai-message .message-content pre code {
+        background: none;
+        padding: 0;
+        color: #333;
+    }
+    
+    .ai-message .message-content table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+    }
+    
+    .ai-message .message-content th,
+    .ai-message .message-content td {
+        border: 1px solid #dee2e6;
+        padding: 0.5rem;
+        text-align: left;
+    }
+    
+    .ai-message .message-content th {
+        background: #f8f9fa;
+        font-weight: 600;
+    }
+    
+    .ai-message .message-content a {
+        color: #007bff;
+        text-decoration: none;
+    }
+    
+    .ai-message .message-content a:hover {
+        text-decoration: underline;
+    }
+    
+    .ai-message .message-content hr {
+        border: none;
+        border-top: 1px solid #dee2e6;
+        margin: 1.5rem 0;
+    }
+    
+    .ai-message .message-content p {
+        margin: 0.5rem 0;
+    }
+    
+    .ai-message .message-content p:first-child {
+        margin-top: 0;
+    }
+    
+    .ai-message .message-content p:last-child {
+        margin-bottom: 0;
+    }
+    
+    /* Rich Formatting Components */
+    .ai-message .message-content .collapsible-section {
+        margin: 1rem 0;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    
+    .ai-message .message-content .collapsible-header {
+        background: #f8f9fa;
+        padding: 0.75rem 1rem;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #dee2e6;
+        transition: background-color 0.2s ease;
+    }
+    
+    .ai-message .message-content .collapsible-header:hover {
+        background: #e9ecef;
+    }
+    
+    .ai-message .message-content .collapsible-header h4 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .ai-message .message-content .collapsible-toggle {
+        font-size: 0.8rem;
+        color: #6c757d;
+        transition: transform 0.2s ease;
+    }
+    
+    .ai-message .message-content .collapsible-content {
+        padding: 1rem;
+        display: none;
+    }
+    
+    .ai-message .message-content .collapsible-section.expanded .collapsible-content {
+        display: block;
+    }
+    
+    .ai-message .message-content .collapsible-section.expanded .collapsible-toggle {
+        transform: rotate(180deg);
+    }
+    
+    /* Highlight Boxes */
+    .ai-message .message-content .highlight-box {
+        margin: 1rem 0;
+        padding: 1rem;
+        border-radius: 8px;
+        border-left: 4px solid;
+    }
+    
+    .ai-message .message-content .highlight-box.tip {
+        background: #e3f2fd;
+        border-left-color: #2196f3;
+        color: #1565c0;
+    }
+    
+    .ai-message .message-content .highlight-box.warning {
+        background: #fff3e0;
+        border-left-color: #ff9800;
+        color: #e65100;
+    }
+    
+    .ai-message .message-content .highlight-box.success {
+        background: #e8f5e8;
+        border-left-color: #4caf50;
+        color: #2e7d32;
+    }
+    
+    .ai-message .message-content .highlight-box.info {
+        background: #f3e5f5;
+        border-left-color: #9c27b0;
+        color: #6a1b9a;
+    }
+    
+    .ai-message .message-content .highlight-box-header {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+    }
+    
+    .ai-message .message-content .highlight-box-header i {
+        margin-right: 0.5rem;
+    }
+    
+    /* Card Components */
+    .ai-message .message-content .info-card {
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        margin: 1rem 0;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .ai-message .message-content .info-card-header {
+        background: #f8f9fa;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid #dee2e6;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .ai-message .message-content .info-card-body {
+        padding: 1rem;
+    }
+    
+    .ai-message .message-content .info-card-footer {
+        background: #f8f9fa;
+        padding: 0.5rem 1rem;
+        border-top: 1px solid #dee2e6;
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+    
+    /* Color-coded Sections */
+    .ai-message .message-content .section-tips {
+        background: #e3f2fd;
+        border-left: 4px solid #2196f3;
+        padding: 1rem;
+        margin: 1rem 0;
+        border-radius: 0 4px 4px 0;
+    }
+    
+    .ai-message .message-content .section-warnings {
+        background: #fff3e0;
+        border-left: 4px solid #ff9800;
+        padding: 1rem;
+        margin: 1rem 0;
+        border-radius: 0 4px 4px 0;
+    }
+    
+    .ai-message .message-content .section-sources {
+        background: #e8f5e8;
+        border-left: 4px solid #4caf50;
+        padding: 1rem;
+        margin: 1rem 0;
+        border-radius: 0 4px 4px 0;
+    }
+    
+    .ai-message .message-content .section-header {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+    }
+    
+    .ai-message .message-content .section-header i {
+        margin-right: 0.5rem;
+    }
 </style>
 {% endblock %}
 
@@ -268,6 +622,15 @@
                 
                 <!-- Chat Messages -->
                 <div class="chat-container p-3" id="chatMessages">
+                    <!-- Load More Button -->
+                    <div class="text-center py-3" id="loadMoreContainer" style="display: none;">
+                        <button class="btn btn-outline-primary btn-sm" id="loadMoreBtn">
+                            <i class="fas fa-chevron-up me-1"></i>
+                            Load More Messages
+                        </button>
+                        <div class="spinner-border spinner-border-sm ms-2" id="loadMoreSpinner" style="display: none;"></div>
+                    </div>
+                    
                     {% if messages %}
                         {% for message in messages %}
                         <div class="message">
@@ -283,14 +646,33 @@
                                     </div>
                                 </div>
                             {% else %}
-                                <div class="ai-message">
+                                <div class="ai-message" data-message-id="{{ message.id }}">
                                     <div class="d-flex justify-content-between align-items-start">
                                         <div class="flex-grow-1">
                                             <div class="d-flex align-items-center mb-2">
                                                 <i class="fas fa-robot me-2 text-success"></i>
                                                 <strong>AI Companion</strong>
                                             </div>
-                                            {{ message.content|linebreaks }}
+                                            <div class="message-content">{{ message.content|linebreaks }}</div>
+                                            
+                                            <!-- Text-to-Speech Controls -->
+                                            <div class="tts-controls">
+                                                <button class="tts-btn" data-action="play" title="Read aloud">
+                                                    <i class="fas fa-play"></i>
+                                                </button>
+                                                <button class="tts-btn" data-action="pause" title="Pause" disabled>
+                                                    <i class="fas fa-pause"></i>
+                                                </button>
+                                                <button class="tts-btn" data-action="stop" title="Stop" disabled>
+                                                    <i class="fas fa-stop"></i>
+                                                </button>
+                                                <div class="tts-speed-control">
+                                                    <span>Speed:</span>
+                                                    <input type="range" class="tts-speed-slider" min="0.5" max="2" step="0.1" value="1" title="Speech speed">
+                                                    <span class="speed-value">1x</span>
+                                                </div>
+                                                <div class="tts-status" style="display: none;"></div>
+                                            </div>
                                         </div>
                                         <div class="ms-2">
                                             <small class="text-muted">{{ message.created_at|date:"H:i" }}</small>
@@ -382,6 +764,108 @@
     </div>
     
     <div class="col-md-4">
+        <!-- AI Context Settings -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-cog me-2"></i>AI Context Settings
+                </h6>
+                <small class="text-muted">Control what data the AI can access</small>
+            </div>
+            <div class="card-body">
+                <form id="contextSettingsForm">
+                    {% csrf_token %}
+                    
+                    <!-- Journal Access -->
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="journalAccess" 
+                               {% if user.ai_context_preferences.journal_access_enabled %}checked{% endif %}>
+                        <label class="form-check-label" for="journalAccess">
+                            <i class="fas fa-book me-1"></i>
+                            <strong>Journal Access</strong>
+                            <small class="d-block text-muted">Allow AI to read journal entries via @journal mentions</small>
+                        </label>
+                    </div>
+                    
+                    <!-- Symptoms Access -->
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="symptomsAccess" 
+                               {% if user.ai_context_preferences.symptoms_access_enabled %}checked{% endif %}>
+                        <label class="form-check-label" for="symptomsAccess">
+                            <i class="fas fa-heartbeat me-1"></i>
+                            <strong>Symptom Logs</strong>
+                            <small class="d-block text-muted">Allow AI to read symptom logs via @symptoms mentions</small>
+                        </label>
+                    </div>
+                    
+                    <!-- Medications Access -->
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="medicationsAccess" 
+                               {% if user.ai_context_preferences.medications_access_enabled %}checked{% endif %}>
+                        <label class="form-check-label" for="medicationsAccess">
+                            <i class="fas fa-pills me-1"></i>
+                            <strong>Medication Logs</strong>
+                            <small class="d-block text-muted">Allow AI to read medication logs via @medications mentions</small>
+                        </label>
+                    </div>
+                    
+                    <!-- Profile Access -->
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="profileAccess" 
+                               {% if user.ai_context_preferences.profile_access_enabled %}checked{% endif %}>
+                        <label class="form-check-label" for="profileAccess">
+                            <i class="fas fa-user me-1"></i>
+                            <strong>Profile Data</strong>
+                            <small class="d-block text-muted">Allow AI to read basic profile data via @profile mentions</small>
+                        </label>
+                    </div>
+                    
+                    <!-- Advanced Settings -->
+                    <div class="border-top pt-3">
+                        <h6 class="small mb-2">
+                            <i class="fas fa-sliders-h me-1"></i>Advanced Settings
+                        </h6>
+                        
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" id="autoSummarize" 
+                                   {% if user.ai_context_preferences.auto_summarize_data %}checked{% endif %}>
+                            <label class="form-check-label small" for="autoSummarize">
+                                Auto-summarize large datasets
+                            </label>
+                        </div>
+                        
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" id="includeMetadata" 
+                                   {% if user.ai_context_preferences.include_metadata %}checked{% endif %}>
+                            <label class="form-check-label small" for="includeMetadata">
+                                Include timestamps and metadata
+                            </label>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <label class="form-label small">Data retention (days)</label>
+                            <input type="number" class="form-control form-control-sm" id="dataRetention" 
+                                   value="{{ user.ai_context_preferences.data_retention_days }}" min="1" max="365">
+                        </div>
+                    </div>
+                    
+                    <!-- Status Indicator -->
+                    <div class="mt-3 p-2 bg-light rounded">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            <span id="contextStatus">
+                                {% if user.ai_context_preferences.journal_access_enabled or user.ai_context_preferences.symptoms_access_enabled or user.ai_context_preferences.medications_access_enabled %}
+                                    AI has access to your data
+                                {% else %}
+                                    AI has limited access to your data
+                                {% endif %}
+                            </span>
+                        </small>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
         <!-- AI Insights -->
         <div class="card mb-3">
             <div class="card-header">
@@ -473,10 +957,147 @@ document.addEventListener('DOMContentLoaded', function() {
     const typingIndicator = document.getElementById('typingIndicator');
     const sendBtn = document.getElementById('sendBtn');
     const mentionDropdown = document.getElementById('mentionDropdown');
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
+    const loadMoreContainer = document.getElementById('loadMoreContainer');
+    const loadMoreSpinner = document.getElementById('loadMoreSpinner');
     
-    // Auto-scroll to bottom
-    function scrollToBottom() {
-        chatMessages.scrollTop = chatMessages.scrollHeight;
+    // Pagination state
+    let hasMoreMessages = false;
+    let oldestMessageId = null;
+    
+    // Initialize pagination state
+    initializePagination();
+    
+    // Load More button click handler
+    loadMoreBtn.addEventListener('click', function() {
+        loadMoreMessages();
+    });
+    
+    function initializePagination() {
+        // Check if we have messages and determine if there might be more
+        const messages = document.querySelectorAll('.message');
+        if (messages.length >= 50) {
+            hasMoreMessages = true;
+            loadMoreContainer.style.display = 'block';
+            oldestMessageId = messages[0].getAttribute('data-message-id');
+        }
+    }
+    
+    function loadMoreMessages() {
+        if (!hasMoreMessages || !oldestMessageId) return;
+        
+        loadMoreBtn.disabled = true;
+        loadMoreSpinner.style.display = 'inline-block';
+        
+        const url = `{% url 'ai_companion:load_more_messages' session.id %}?before_message_id=${oldestMessageId}&limit=50`;
+        
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.messages.length > 0) {
+                    // Store current scroll position
+                    const scrollHeight = chatMessages.scrollHeight;
+                    const scrollTop = chatMessages.scrollTop;
+                    
+                    // Add new messages to the top
+                    data.messages.reverse().forEach(message => {
+                        const messageDiv = createMessageElement(message);
+                        chatMessages.insertBefore(messageDiv, loadMoreContainer);
+                    });
+                    
+                    // Update pagination state
+                    hasMoreMessages = data.has_more;
+                    oldestMessageId = data.messages.length > 0 ? data.messages[0].id : null;
+                    
+                    // Maintain scroll position
+                    const newScrollHeight = chatMessages.scrollHeight;
+                    chatMessages.scrollTop = scrollTop + (newScrollHeight - scrollHeight);
+                    
+                    // Initialize new messages
+                    initializeTTSControls();
+                    initializeCollapsibleSections();
+                    
+                    if (!hasMoreMessages) {
+                        loadMoreContainer.style.display = 'none';
+                    }
+                } else {
+                    hasMoreMessages = false;
+                    loadMoreContainer.style.display = 'none';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading more messages:', error);
+            })
+            .finally(() => {
+                loadMoreBtn.disabled = false;
+                loadMoreSpinner.style.display = 'none';
+            });
+    }
+    
+    function createMessageElement(message) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message';
+        messageDiv.setAttribute('data-message-id', message.id);
+        
+        const time = new Date(message.created_at).toLocaleTimeString('en-US', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        
+        if (message.message_type === 'user') {
+            messageDiv.innerHTML = `
+                <div class="user-message">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-user me-2 text-primary"></i>
+                                <strong>You</strong>
+                                <small class="ms-2 opacity-75">${time}</small>
+                            </div>
+                            <div class="message-content">${message.content}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            messageDiv.innerHTML = `
+                <div class="ai-message" data-message-id="${message.id}">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-robot me-2 text-success"></i>
+                                <strong>AI Companion</strong>
+                            </div>
+                            <div class="message-content">${message.content}</div>
+                            
+                            <!-- Text-to-Speech Controls -->
+                            <div class="tts-controls">
+                                <button class="tts-btn" data-action="play" title="Read aloud">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                                <button class="tts-btn" data-action="pause" title="Pause" disabled>
+                                    <i class="fas fa-pause"></i>
+                                </button>
+                                <button class="tts-btn" data-action="stop" title="Stop" disabled>
+                                    <i class="fas fa-stop"></i>
+                                </button>
+                                <div class="tts-speed-control">
+                                    <span>Speed:</span>
+                                    <input type="range" class="tts-speed-slider" min="0.5" max="2" step="0.1" value="1" title="Speech speed">
+                                    <span class="speed-value">1x</span>
+                                </div>
+                                <div class="tts-status" style="display: none;"></div>
+                            </div>
+                        </div>
+                        <div class="ms-2">
+                            <small class="text-muted">${time}</small>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        return messageDiv;
     }
     
     // Show typing indicator
@@ -512,14 +1133,33 @@ document.addEventListener('DOMContentLoaded', function() {
             `;
         } else {
             messageDiv.innerHTML = `
-                <div class="ai-message">
+                <div class="ai-message" data-message-id="new-${Date.now()}">
                     <div class="d-flex justify-content-between align-items-start">
                         <div class="flex-grow-1">
                             <div class="d-flex align-items-center mb-2">
                                 <i class="fas fa-robot me-2 text-success"></i>
                                 <strong>AI Companion</strong>
                             </div>
-                            ${content.replace(/\n/g, '<br>')}
+                            <div class="message-content">${content.replace(/\n/g, '<br>')}</div>
+                            
+                            <!-- Text-to-Speech Controls -->
+                            <div class="tts-controls">
+                                <button class="tts-btn" data-action="play" title="Read aloud">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                                <button class="tts-btn" data-action="pause" title="Pause" disabled>
+                                    <i class="fas fa-pause"></i>
+                                </button>
+                                <button class="tts-btn" data-action="stop" title="Stop" disabled>
+                                    <i class="fas fa-stop"></i>
+                                </button>
+                                <div class="tts-speed-control">
+                                    <span>Speed:</span>
+                                    <input type="range" class="tts-speed-slider" min="0.5" max="2" step="0.1" value="1" title="Speech speed">
+                                    <span class="speed-value">1x</span>
+                                </div>
+                                <div class="tts-status" style="display: none;"></div>
+                            </div>
                         </div>
                         <small class="ms-2 text-muted">${time}</small>
                     </div>
@@ -528,6 +1168,13 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         chatMessages.appendChild(messageDiv);
+        
+        // Initialize TTS controls for new message
+        if (!isUser) {
+            initializeTTSControls();
+            initializeCollapsibleSections();
+        }
+        
         scrollToBottom();
     }
     
@@ -688,6 +1335,258 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     });
+    
+    // Text-to-Speech functionality
+    let currentSpeech = null;
+    let speechSpeed = 1.0;
+    
+    // Load TTS preferences from localStorage
+    const savedSpeed = localStorage.getItem('tts_speed');
+    if (savedSpeed) {
+        speechSpeed = parseFloat(savedSpeed);
+    }
+    
+    // Initialize TTS controls for existing messages
+    initializeTTSControls();
+    
+    // Initialize collapsible sections for existing messages
+    initializeCollapsibleSections();
+    
+    // Handle TTS button clicks
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.tts-btn')) {
+            const button = e.target.closest('.tts-btn');
+            const action = button.getAttribute('data-action');
+            const messageDiv = button.closest('.ai-message');
+            const content = messageDiv.querySelector('.message-content').textContent;
+            
+            handleTTSAction(action, content, messageDiv);
+        }
+        
+        // Handle collapsible section clicks
+        if (e.target.closest('.collapsible-header')) {
+            const header = e.target.closest('.collapsible-header');
+            const section = header.closest('.collapsible-section');
+            toggleCollapsibleSection(section);
+        }
+    });
+    
+    // Handle speed slider changes
+    document.addEventListener('input', function(e) {
+        if (e.target.classList.contains('tts-speed-slider')) {
+            const slider = e.target;
+            const value = parseFloat(slider.value);
+            const valueSpan = slider.parentElement.querySelector('.speed-value');
+            
+            speechSpeed = value;
+            valueSpan.textContent = value + 'x';
+            
+            // Save preference
+            localStorage.setItem('tts_speed', value.toString());
+            
+            // Update current speech if playing
+            if (currentSpeech && speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+                speakText(currentSpeech.text, currentSpeech.messageDiv);
+            }
+        }
+    });
+    
+    function initializeTTSControls() {
+        // Set initial speed values for all sliders
+        document.querySelectorAll('.tts-speed-slider').forEach(slider => {
+            slider.value = speechSpeed;
+            slider.parentElement.querySelector('.speed-value').textContent = speechSpeed + 'x';
+        });
+    }
+    
+    function initializeCollapsibleSections() {
+        // Initialize all collapsible sections
+        document.querySelectorAll('.collapsible-section').forEach(section => {
+            const header = section.querySelector('.collapsible-header');
+            const toggle = section.querySelector('.collapsible-toggle');
+            
+            if (header && toggle) {
+                // Set initial state (collapsed)
+                section.classList.remove('expanded');
+                toggle.textContent = '▼';
+            }
+        });
+    }
+    
+    function toggleCollapsibleSection(section) {
+        const toggle = section.querySelector('.collapsible-toggle');
+        const isExpanded = section.classList.contains('expanded');
+        
+        if (isExpanded) {
+            section.classList.remove('expanded');
+            toggle.textContent = '▼';
+        } else {
+            section.classList.add('expanded');
+            toggle.textContent = '▲';
+        }
+    }
+    
+    function handleTTSAction(action, content, messageDiv) {
+        const controls = messageDiv.querySelector('.tts-controls');
+        const playBtn = controls.querySelector('[data-action="play"]');
+        const pauseBtn = controls.querySelector('[data-action="pause"]');
+        const stopBtn = controls.querySelector('[data-action="stop"]');
+        const status = controls.querySelector('.tts-status');
+        
+        switch (action) {
+            case 'play':
+                if (speechSynthesis.speaking) {
+                    speechSynthesis.pause();
+                } else {
+                    speakText(content, messageDiv);
+                }
+                break;
+            case 'pause':
+                if (speechSynthesis.speaking) {
+                    speechSynthesis.pause();
+                } else if (speechSynthesis.paused) {
+                    speechSynthesis.resume();
+                }
+                break;
+            case 'stop':
+                speechSynthesis.cancel();
+                break;
+        }
+    }
+    
+    function speakText(text, messageDiv) {
+        // Stop any current speech
+        speechSynthesis.cancel();
+        
+        // Clean text for speech (remove HTML tags, extra whitespace)
+        const cleanText = text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+        
+        if (!cleanText) return;
+        
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        utterance.rate = speechSpeed;
+        utterance.pitch = 1;
+        utterance.volume = 0.8;
+        
+        const controls = messageDiv.querySelector('.tts-controls');
+        const playBtn = controls.querySelector('[data-action="play"]');
+        const pauseBtn = controls.querySelector('[data-action="pause"]');
+        const stopBtn = controls.querySelector('[data-action="stop"]');
+        const status = controls.querySelector('.tts-status');
+        
+        utterance.onstart = function() {
+            playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            playBtn.setAttribute('data-action', 'pause');
+            pauseBtn.disabled = false;
+            stopBtn.disabled = false;
+            status.textContent = 'Speaking...';
+            status.style.display = 'block';
+            status.classList.add('speaking');
+            
+            currentSpeech = { text: cleanText, messageDiv: messageDiv };
+        };
+        
+        utterance.onend = function() {
+            playBtn.innerHTML = '<i class="fas fa-play"></i>';
+            playBtn.setAttribute('data-action', 'play');
+            pauseBtn.disabled = true;
+            stopBtn.disabled = true;
+            status.style.display = 'none';
+            status.classList.remove('speaking');
+            
+            currentSpeech = null;
+        };
+        
+        utterance.onerror = function(event) {
+            console.error('Speech synthesis error:', event.error);
+            status.textContent = 'Speech error';
+            status.style.display = 'block';
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 3000);
+        };
+        
+        speechSynthesis.speak(utterance);
+    }
+    
+    // AI Context Settings functionality
+    const contextSettingsForm = document.getElementById('contextSettingsForm');
+    const contextStatus = document.getElementById('contextStatus');
+    
+    // Handle context settings changes
+    contextSettingsForm.addEventListener('change', function(e) {
+        const formData = new FormData(contextSettingsForm);
+        const settings = {
+            journal_access_enabled: document.getElementById('journalAccess').checked,
+            symptoms_access_enabled: document.getElementById('symptomsAccess').checked,
+            medications_access_enabled: document.getElementById('medicationsAccess').checked,
+            profile_access_enabled: document.getElementById('profileAccess').checked,
+            auto_summarize_data: document.getElementById('autoSummarize').checked,
+            include_metadata: document.getElementById('includeMetadata').checked,
+            data_retention_days: parseInt(document.getElementById('dataRetention').value)
+        };
+        
+        // Update status indicator
+        updateContextStatus(settings);
+        
+        // Save settings
+        saveContextSettings(settings);
+    });
+    
+    function updateContextStatus(settings) {
+        const hasAccess = settings.journal_access_enabled || 
+                         settings.symptoms_access_enabled || 
+                         settings.medications_access_enabled;
+        
+        if (hasAccess) {
+            contextStatus.innerHTML = '<i class="fas fa-check-circle text-success me-1"></i>AI has access to your data';
+        } else {
+            contextStatus.innerHTML = '<i class="fas fa-lock text-warning me-1"></i>AI has limited access to your data';
+        }
+    }
+    
+    function saveContextSettings(settings) {
+        fetch('{% url "ai_companion:update_context_settings" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify(settings)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Show success feedback
+                showContextFeedback('Settings saved successfully!', 'success');
+            } else {
+                showContextFeedback('Error saving settings. Please try again.', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error saving context settings:', error);
+            showContextFeedback('Error saving settings. Please try again.', 'error');
+        });
+    }
+    
+    function showContextFeedback(message, type) {
+        const feedback = document.createElement('div');
+        feedback.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show mt-2`;
+        feedback.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        contextSettingsForm.appendChild(feedback);
+        
+        // Auto-remove after 3 seconds
+        setTimeout(() => {
+            if (feedback.parentNode) {
+                feedback.remove();
+            }
+        }, 3000);
+    }
     
     // Auto-focus input
     messageInput.focus();

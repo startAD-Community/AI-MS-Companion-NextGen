@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crisis Alert - MS Companion</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: {% if is_emergency %}#dc3545{% else %}#fd7e14{% endif %};
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+        }
+        .content {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-top: none;
+        }
+        .alert-box {
+            background-color: {% if is_emergency %}#f8d7da{% else %}#fff3cd{% endif %};
+            border: 1px solid {% if is_emergency %}#f5c6cb{% else %}#ffeaa7{% endif %};
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .patient-info {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+        .emergency-resources {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .footer {
+            background-color: #6c757d;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-radius: 0 0 8px 8px;
+            font-size: 12px;
+        }
+        .button {
+            display: inline-block;
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 4px;
+            margin: 10px 5px;
+        }
+        .urgent {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .timestamp {
+            color: #6c757d;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚨 {% if is_emergency %}EMERGENCY ALERT{% else %}URGENT ALERT{% endif %}</h1>
+        <p>MS Companion Crisis Detection System</p>
+    </div>
+    
+    <div class="content">
+        <div class="alert-box">
+            <h2 class="urgent">{{ alert_title }}</h2>
+            <p><strong>Severity Level:</strong> {{ alert_severity }}</p>
+            <p><strong>Alert Type:</strong> {{ alert_type }}</p>
+            <p class="timestamp"><strong>Detected:</strong> {{ timestamp }}</p>
+        </div>
+        
+        <div class="patient-info">
+            <h3>👤 Patient Information</h3>
+            <p><strong>Name:</strong> {{ patient_name }}</p>
+            <p><strong>Alert Recipient:</strong> {{ recipient_name }}</p>
+        </div>
+        
+        <div class="alert-box">
+            <h3>📝 Alert Details</h3>
+            <div style="white-space: pre-line;">{{ alert_message }}</div>
+        </div>
+        
+        <div class="emergency-resources">
+            <h3>🆘 Immediate Action Required</h3>
+            <ul>
+                <li><strong>Contact the patient immediately</strong></li>
+                <li><strong>Provide emotional support and reassurance</strong></li>
+                <li><strong>Consider professional intervention if needed</strong></li>
+                <li><strong>Monitor for additional crisis indicators</strong></li>
+            </ul>
+            
+            <h4>Emergency Resources:</h4>
+            <ul>
+                <li><strong>National Suicide Prevention Lifeline:</strong> 988</li>
+                <li><strong>Crisis Text Line:</strong> Text HOME to 741741</li>
+                <li><strong>Emergency Services:</strong> 911</li>
+                <li><strong>MS Society Helpline:</strong> 1-800-344-4867</li>
+            </ul>
+        </div>
+        
+        <div style="text-align: center; margin: 20px 0;">
+            <a href="{{ site_url }}/caregiver/alerts/" class="button">View All Alerts</a>
+            <a href="{{ site_url }}/caregiver/patient/{{ patient_name }}/" class="button">View Patient Profile</a>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>This is an automated alert from MS Companion's Crisis Detection System.</p>
+        <p>If you believe this alert was sent in error, please contact support immediately.</p>
+        <p>© 2024 MS Companion. All rights reserved.</p>
+    </div>
+</body>
+</html>

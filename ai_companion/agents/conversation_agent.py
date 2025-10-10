@@ -6,6 +6,7 @@ Handles intent classification and response synthesis.
 """
 
 import logging
+import signal
 from typing import Dict, Any, List
 from datetime import datetime
 
@@ -81,7 +82,7 @@ Remember: You're providing emotional support and companionship on their MS journ
     
     def process(self, state: Dict[str, Any]) -> AgentResponse:
         """
-        Process conversation and determine next steps.
+        Process conversation and determine next steps with timeout protection.
         
         Args:
             state: Current conversation state
@@ -89,7 +90,14 @@ Remember: You're providing emotional support and companionship on their MS journ
         Returns:
             AgentResponse with conversation handling
         """
+        def timeout_handler(signum, frame):
+            raise TimeoutError("Conversation agent processing timeout")
+        
         try:
+            # Set timeout for 8 seconds
+            signal.signal(signal.SIGALRM, timeout_handler)
+            signal.alarm(8)
+            
             if not self.validate_state(state):
                 return self.handle_error(
                     ValueError("Invalid state provided to conversation agent"),
@@ -126,9 +134,16 @@ Remember: You're providing emotional support and companionship on their MS journ
                 next_agent=next_agent
             )
             
+        except TimeoutError as e:
+            logger.warning(f"Conversation agent timeout: {e}")
+            signal.alarm(0)  # Cancel the alarm
+            return self.handle_error(e, "Processing timeout - please try again")
         except Exception as e:
             logger.error(f"Error in conversation agent processing: {e}")
+            signal.alarm(0)  # Cancel the alarm
             return self.handle_error(e, "Conversation agent processing failed")
+        finally:
+            signal.alarm(0)  # Ensure alarm is always cancelled
     
     def _generate_initial_response(
         self, 

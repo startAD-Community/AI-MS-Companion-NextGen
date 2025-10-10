@@ -36,6 +36,9 @@ tavily-python>=0.3.0
 # Environment and Configuration
 python-dotenv==1.1.1
 
+# Markdown Processing
+markdown2>=2.4.10
+
 # Async Tasks (for future use)
 celery==5.3.4
 redis==5.0.1

@@ -1,21 +1,21 @@
 """
 LLM Service for AI Companion
 
-Provides unified interface for Gemini (primary) and GPT-4 (fallback)
-with automatic fallback, token counting, and response streaming.
+Provides unified interface for GPT-4o-mini with caching, streaming,
+and optimized performance for sub-10-second responses.
 """
 
 import logging
 import time
+import hashlib
+import json
 from typing import Dict, List, Optional, Any, AsyncGenerator
 from dataclasses import dataclass
+from django.core.cache import cache
 
 from django.conf import settings
-from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
-from langchain_core.callbacks import CallbackManagerForLLMRun
-from langchain_core.outputs import LLMResult, Generation
 
 logger = logging.getLogger(__name__)
 
@@ -49,7 +49,7 @@ class LLMService:
                     model="gpt-4o-mini",
                     api_key=settings.OPENAI_API_KEY,
                     temperature=0.6,
-                    max_tokens=1024
+                    max_tokens=512  # Reduced for faster responses
                 )
                 logger.info("OpenAI GPT-4o-mini client initialized successfully")
             else:
@@ -63,20 +63,31 @@ class LLMService:
         self,
         messages: List[Dict[str, str]],
         stream: bool = False,
+        use_cache: bool = True,
         **kwargs
     ) -> LLMResponse:
         """
-        Generate response using GPT-4o-mini.
+        Generate response using GPT-4o-mini with caching support.
         
         Args:
             messages: List of message dicts with 'role' and 'content'
             stream: Whether to stream the response
+            use_cache: Whether to use cached responses for common queries
             **kwargs: Additional parameters for the LLM
             
         Returns:
             LLMResponse object with content and metadata
         """
         start_time = time.time()
+        
+        # Check cache first for common queries
+        if use_cache and not stream:
+            cache_key = self._generate_cache_key(messages)
+            cached_response = cache.get(cache_key)
+            if cached_response:
+                logger.info(f"Cache hit for query: {cache_key[:20]}...")
+                cached_response.latency_ms = (time.time() - start_time) * 1000
+                return cached_response
         
         # Convert messages to LangChain format
         langchain_messages = self._convert_messages(messages)
@@ -87,6 +98,13 @@ class LLMService:
                 response = self._generate_with_openai(langchain_messages, stream, **kwargs)
                 if response:
                     response.latency_ms = (time.time() - start_time) * 1000
+                    
+                    # Cache successful responses for common queries
+                    if use_cache and not stream and response.confidence and response.confidence > 0.8:
+                        cache_key = self._generate_cache_key(messages)
+                        cache.set(cache_key, response, timeout=3600)  # Cache for 1 hour
+                        logger.info(f"Cached response for query: {cache_key[:20]}...")
+                    
                     return response
             except Exception as e:
                 logger.error(f"OpenAI generation failed: {e}")
@@ -159,6 +177,12 @@ class LLMService:
         """Estimate token count for text (rough approximation)."""
         # Simple estimation: ~4 characters per token
         return len(text) // 4
+    
+    def _generate_cache_key(self, messages: List[Dict[str, str]]) -> str:
+        """Generate cache key for messages."""
+        # Create a hash of the messages for caching
+        message_str = json.dumps(messages, sort_keys=True)
+        return f"llm_cache_{hashlib.md5(message_str.encode()).hexdigest()}"
     
     async def generate_response_async(
         self,

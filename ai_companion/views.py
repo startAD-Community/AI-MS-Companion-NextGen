@@ -7,9 +7,69 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
-from .models import ChatSession, ChatMessage, MotivationalNudge
+from django.utils.safestring import mark_safe
+from .models import ChatSession, ChatMessage, MotivationalNudge, AIContextPreferences
 import json
 import uuid
+import logging
+import markdown2
+import bleach
+
+logger = logging.getLogger(__name__)
+
+
+def format_ai_response(content: str) -> str:
+    """
+    Format AI response content with markdown and sanitization.
+    
+    Args:
+        content: Raw AI response content
+        
+    Returns:
+        Formatted HTML content
+    """
+    if not content:
+        return ""
+    
+    # Convert markdown to HTML
+    html = markdown2.markdown(
+        content,
+        extras=[
+            'fenced-code-blocks',
+            'tables',
+            'break-on-newline',
+            'header-ids',
+            'link-patterns',
+            'task-lists'
+        ]
+    )
+    
+    # Sanitize HTML to prevent XSS
+    allowed_tags = [
+        'p', 'br', 'strong', 'em', 'b', 'i', 'u', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+        'ul', 'ol', 'li', 'blockquote', 'code', 'pre', 'a', 'img', 'table', 'thead',
+        'tbody', 'tr', 'th', 'td', 'div', 'span', 'hr', 'del', 'ins', 'mark'
+    ]
+    
+    allowed_attributes = {
+        'a': ['href', 'title', 'target'],
+        'img': ['src', 'alt', 'title', 'width', 'height'],
+        'table': ['class'],
+        'th': ['scope'],
+        'td': ['colspan', 'rowspan'],
+        'div': ['class'],
+        'span': ['class'],
+        'h1': ['id'], 'h2': ['id'], 'h3': ['id'], 'h4': ['id'], 'h5': ['id'], 'h6': ['id']
+    }
+    
+    sanitized_html = bleach.clean(
+        html,
+        tags=allowed_tags,
+        attributes=allowed_attributes,
+        strip=True
+    )
+    
+    return mark_safe(sanitized_html)
 
 
 @login_required
@@ -28,9 +88,21 @@ def chat(request):
     # Get recent messages
     messages = ChatMessage.objects.filter(session=session).order_by('created_at')[:50]
     
+    # Get or create AI context preferences
+    preferences, created = AIContextPreferences.objects.get_or_create(
+        user=request.user,
+        defaults={
+            'journal_access_enabled': False,
+            'symptoms_access_enabled': False,
+            'medications_access_enabled': False,
+            'profile_access_enabled': True
+        }
+    )
+    
     context = {
         'session': session,
         'messages': messages,
+        'user': request.user,
     }
     
     return render(request, 'ai_companion/chat.html', context)
@@ -74,12 +146,15 @@ def send_message(request):
         # Generate AI response using LangGraph system
         ai_response = generate_ai_response(message_content, request.user)
         
+        # Format AI response with markdown
+        formatted_response = format_ai_response(ai_response)
+        
         # Create AI message with enhanced metadata
         ai_message = ChatMessage.objects.create(
             session=session,
             message_type=ChatMessage.MessageType.AI,
-            content=ai_response,
-            ai_model='gemini-1.5-pro',  # Will be updated with actual model used
+            content=formatted_response,
+            ai_model='gpt-4o-mini',  # Updated model name
             ai_confidence=0.8,  # Will be updated with actual confidence
             web_search_used=False,  # Will be updated based on processing
             knowledge_sources=[]  # Will be updated with actual sources
@@ -87,7 +162,7 @@ def send_message(request):
         
         return JsonResponse({
             'success': True,
-            'response': ai_response,
+            'response': formatted_response,
             'message_id': ai_message.id
         })
         
@@ -174,12 +249,98 @@ def nudges(request):
 
 
 @login_required
-def nudge_detail(request, nudge_id):
-    """View specific nudge details."""
-    nudge = get_object_or_404(MotivationalNudge, id=nudge_id, user=request.user)
+@csrf_exempt
+def update_context_settings(request):
+    """Update AI context preferences for user."""
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Method not allowed'})
     
-    context = {
-        'nudge': nudge,
-    }
-    
-    return render(request, 'ai_companion/nudge_detail.html', context)
+    try:
+        data = json.loads(request.body)
+        
+        # Get or create user's context preferences
+        preferences, created = AIContextPreferences.objects.get_or_create(
+            user=request.user,
+            defaults={
+                'journal_access_enabled': False,
+                'symptoms_access_enabled': False,
+                'medications_access_enabled': False,
+                'profile_access_enabled': True
+            }
+        )
+        
+        # Update preferences
+        preferences.journal_access_enabled = data.get('journal_access_enabled', False)
+        preferences.symptoms_access_enabled = data.get('symptoms_access_enabled', False)
+        preferences.medications_access_enabled = data.get('medications_access_enabled', False)
+        preferences.profile_access_enabled = data.get('profile_access_enabled', True)
+        preferences.auto_summarize_data = data.get('auto_summarize_data', True)
+        preferences.include_metadata = data.get('include_metadata', True)
+        preferences.data_retention_days = data.get('data_retention_days', 30)
+        
+        preferences.save()
+        
+        return JsonResponse({
+            'success': True,
+            'message': 'Context settings updated successfully'
+        })
+        
+    except Exception as e:
+        logger.error(f"Error updating context settings: {e}")
+        return JsonResponse({
+            'success': False,
+            'error': str(e)
+        })
+
+
+@login_required
+def load_more_messages(request, session_id):
+    """Load more messages for a chat session with pagination."""
+    try:
+        session = get_object_or_404(ChatSession, id=session_id, user=request.user)
+        
+        # Get pagination parameters
+        before_message_id = request.GET.get('before_message_id')
+        limit = int(request.GET.get('limit', 50))
+        
+        # Build query
+        messages_query = ChatMessage.objects.filter(session=session)
+        
+        if before_message_id:
+            try:
+                before_message = ChatMessage.objects.get(id=before_message_id, session=session)
+                messages_query = messages_query.filter(created_at__lt=before_message.created_at)
+            except ChatMessage.DoesNotExist:
+                pass
+        
+        # Get messages
+        messages = messages_query.order_by('-created_at')[:limit]
+        
+        # Format messages for JSON response
+        formatted_messages = []
+        for message in messages:
+            formatted_messages.append({
+                'id': str(message.id),
+                'message_type': message.message_type,
+                'content': message.content,
+                'created_at': message.created_at.isoformat(),
+                'ai_model': message.ai_model,
+                'ai_confidence': message.ai_confidence,
+                'user_rating': message.user_rating,
+                'knowledge_sources': message.knowledge_sources or [],
+                'web_search_used': message.web_search_used
+            })
+        
+        return JsonResponse({
+            'success': True,
+            'messages': formatted_messages,
+            'has_more': len(formatted_messages) == limit,
+            'total_loaded': len(formatted_messages)
+        })
+        
+    except Exception as e:
+        logger.error(f"Error loading more messages: {e}")
+        return JsonResponse({
+            'success': False,
+            'error': str(e)
+        })
