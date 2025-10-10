@@ -136,10 +136,6 @@ def send_message(request):
             content=message_content
         )
         
-        # Update session message count
-        session.message_count += 1
-        session.save()
-        
         # Generate AI response using LangGraph system
         ai_response = generate_ai_response(message_content, request.user)
         
