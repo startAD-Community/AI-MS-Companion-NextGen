@@ -315,7 +315,8 @@ class ReferenceParser:
         """Fetch journal entries by date range."""
         try:
             if range_type == 'journal_all':
-                entries = JournalEntry.objects.filter(user=user).order_by('-entry_date', '-entry_time')[:preferences.data_retention_days]
+                # For @journal:all, fetch ALL journal entries regardless of retention days
+                entries = JournalEntry.objects.filter(user=user).order_by('-entry_date', '-entry_time')
             else:
                 start_date, end_date = self._get_date_range(range_type)
                 entries = JournalEntry.objects.filter(
@@ -333,7 +334,8 @@ class ReferenceParser:
         """Fetch symptom entries by date range."""
         try:
             if range_type == 'symptoms_all':
-                entries = SymptomEntry.objects.filter(user=user).order_by('-entry_date', '-entry_time')[:preferences.data_retention_days]
+                # For @symptoms:all, fetch ALL symptoms regardless of retention days
+                entries = SymptomEntry.objects.filter(user=user).order_by('-entry_date', '-entry_time')
             else:
                 start_date, end_date = self._get_date_range(range_type)
                 entries = SymptomEntry.objects.filter(

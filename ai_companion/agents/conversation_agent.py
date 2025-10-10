@@ -303,7 +303,10 @@ Please provide a brief, empathetic acknowledgment. If they're asking for health 
             if referenced_data.get('symptoms'):
                 symptoms = referenced_data['symptoms']
                 prompt_parts.append(f"\nSYMPTOM ENTRIES ({len(symptoms)} entries):")
-                for i, symptom in enumerate(symptoms[:10]):  # Limit to first 10
+                
+                # For comprehensive analysis, include more symptoms
+                symptom_limit = 20 if len(symptoms) > 20 else len(symptoms)
+                for i, symptom in enumerate(symptoms[:symptom_limit]):
                     prompt_parts.append(f"Symptom {i+1} ({symptom.get('date', 'Unknown date')}):")
                     prompt_parts.append(f"  Type: {symptom.get('symptom_type', 'Unknown')}")
                     prompt_parts.append(f"  Severity: {symptom.get('severity', 'Unknown')}/10")
@@ -311,12 +314,47 @@ Please provide a brief, empathetic acknowledgment. If they're asking for health 
                         prompt_parts.append(f"  Description: {symptom.get('description')[:100]}...")
                     if symptom.get('triggers'):
                         prompt_parts.append(f"  Triggers: {', '.join(symptom.get('triggers', []))}")
+                
+                # Add comprehensive symptom analysis summary
+                if len(symptoms) > 0:
+                    prompt_parts.append(f"\nSYMPTOM ANALYSIS SUMMARY:")
+                    prompt_parts.append(f"- Total symptom entries: {len(symptoms)}")
+                    
+                    # Calculate symptom statistics
+                    severities = [s.get('severity', 0) for s in symptoms if isinstance(s.get('severity'), (int, float))]
+                    if severities:
+                        avg_severity = sum(severities) / len(severities)
+                        max_severity = max(severities)
+                        min_severity = min(severities)
+                        prompt_parts.append(f"- Average severity: {avg_severity:.1f}/10")
+                        prompt_parts.append(f"- Severity range: {min_severity}-{max_severity}/10")
+                    
+                    # Most common symptoms
+                    symptom_types = [s.get('symptom_type', 'Unknown') for s in symptoms]
+                    from collections import Counter
+                    common_symptoms = Counter(symptom_types).most_common(5)
+                    prompt_parts.append(f"- Most common symptoms: {', '.join([f'{symptom} ({count})' for symptom, count in common_symptoms])}")
+                    
+                    # Recent vs older symptoms
+                    recent_symptoms = [s for s in symptoms if s.get('date')]
+                    if len(recent_symptoms) > 5:
+                        prompt_parts.append(f"- Recent symptoms (last 5): {', '.join([s.get('symptom_type', 'Unknown') for s in recent_symptoms[:5]])}")
+                    
+                    prompt_parts.append(f"\nIMPORTANT: Analyze patterns, trends, and correlations in this comprehensive symptom data. Look for:")
+                    prompt_parts.append(f"- Severity trends over time")
+                    prompt_parts.append(f"- Symptom frequency patterns")
+                    prompt_parts.append(f"- Seasonal or cyclical patterns")
+                    prompt_parts.append(f"- Triggers and correlations")
+                    prompt_parts.append(f"- Overall health progression")
             
             # Include detailed medication data
             if referenced_data.get('medications'):
                 medications = referenced_data['medications']
                 prompt_parts.append(f"\nMEDICATION LOGS ({len(medications)} entries):")
-                for i, med in enumerate(medications[:5]):  # Limit to first 5
+                
+                # Show more medications for comprehensive analysis
+                med_limit = 10 if len(medications) > 10 else len(medications)
+                for i, med in enumerate(medications[:med_limit]):
                     prompt_parts.append(f"Medication {i+1} ({med.get('date', 'Unknown date')}):")
                     prompt_parts.append(f"  Name: {med.get('medication_name', 'Unknown')}")
                     prompt_parts.append(f"  Dosage: {med.get('dosage', 'Unknown')}")
@@ -326,6 +364,24 @@ Please provide a brief, empathetic acknowledgment. If they're asking for health 
                         prompt_parts.append(f"  Status: Not taken")
                     if med.get('side_effects'):
                         prompt_parts.append(f"  Side effects: {', '.join(med.get('side_effects', []))}")
+                
+                # Add medication adherence analysis
+                if len(medications) > 0:
+                    prompt_parts.append(f"\nMEDICATION ADHERENCE ANALYSIS:")
+                    taken_count = sum(1 for med in medications if med.get('taken', False))
+                    total_count = len(medications)
+                    adherence_rate = (taken_count / total_count * 100) if total_count > 0 else 0
+                    prompt_parts.append(f"- Adherence rate: {adherence_rate:.1f}% ({taken_count}/{total_count} doses taken)")
+                    
+                    # Side effects analysis
+                    side_effects = [med.get('side_effects', []) for med in medications if med.get('side_effects')]
+                    if side_effects:
+                        all_side_effects = [effect for effects in side_effects for effect in effects]
+                        from collections import Counter
+                        common_side_effects = Counter(all_side_effects).most_common(3)
+                        prompt_parts.append(f"- Common side effects: {', '.join([f'{effect} ({count})' for effect, count in common_side_effects])}")
+                    
+                    prompt_parts.append(f"\nIMPORTANT: Analyze medication adherence patterns and their correlation with symptom severity.")
             
             # Include profile data
             if referenced_data.get('profile'):
