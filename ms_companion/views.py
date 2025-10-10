@@ -10,13 +10,94 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
 from django.contrib.auth import get_user_model
-from django.db.models import Q
+from django.db.models import Q, Avg, Count
 from django.db import transaction, IntegrityError
+from django.db import models
 from authentication.models import Profile, Consent, CaregiverLink, ClinicianLink
 import json
 
 # Import caregiver views
 from authentication.caregiver_views import *
+
+
+def generate_patient_insights(user):
+    """
+    Generate AI-powered insights for patient dashboard based on their data.
+    """
+    try:
+        from journaling.models import JournalEntry, SymptomEntry, Medication
+        from ai_companion.services.llm_service import LLMService
+        from datetime import datetime, timedelta
+        
+        # Get recent data (last 30 days)
+        thirty_days_ago = timezone.now() - timedelta(days=30)
+        
+        # Get recent journal entries
+        recent_journals = JournalEntry.objects.filter(
+            user=user,
+            created_at__gte=thirty_days_ago
+        ).order_by('-created_at')[:10]
+        
+        # Get recent symptom entries
+        recent_symptoms = SymptomEntry.objects.filter(
+            user=user,
+            created_at__gte=thirty_days_ago
+        ).order_by('-created_at')[:20]
+        
+        # Get recent medication logs
+        recent_medications = Medication.objects.filter(
+            user=user,
+            created_at__gte=thirty_days_ago
+        ).order_by('-created_at')[:10]
+        
+        # Calculate some basic stats
+        journal_count = recent_journals.count()
+        symptom_count = recent_symptoms.count()
+        avg_mood = recent_journals.filter(mood_level__isnull=False).aggregate(
+            avg_mood=models.Avg('mood_level')
+        )['avg_mood'] or 5
+        
+        # Most common symptoms
+        common_symptoms = recent_symptoms.values('symptom_type').annotate(
+            count=models.Count('symptom_type')
+        ).order_by('-count')[:3]
+        
+        # Build data summary for AI
+        data_summary = f"""
+        Patient Data Summary (Last 30 days):
+        - Journal entries: {journal_count}
+        - Symptom logs: {symptom_count}
+        - Average mood: {avg_mood:.1f}/10
+        - Most common symptoms: {', '.join([s['symptom_type'] for s in common_symptoms])}
+        - Recent journal themes: {', '.join([j.content[:50] + '...' for j in recent_journals[:3]])}
+        """
+        
+        # Generate AI insights
+        llm_service = LLMService()
+        
+        messages = [
+            {
+                'role': 'user',
+                'content': f"""Based on this patient data, provide a brief, encouraging insight for their dashboard (max 2 sentences):
+
+{data_summary}
+
+Focus on:
+- Positive patterns you notice
+- Encouragement for their MS journey
+- Any concerning trends that need attention
+- Personalized advice based on their data
+
+Keep it warm, supportive, and specific to their actual data."""
+            }
+        ]
+        
+        response = llm_service.generate_response(messages, temperature=0.7)
+        return response.content if response else "Keep up the great work with your health tracking! Your consistency is making a difference in managing your MS journey."
+        
+    except Exception as e:
+        # Fallback insight if AI fails
+        return "Keep up the great work with your health tracking! Your consistency is making a difference in managing your MS journey."
 
 User = get_user_model()
 
@@ -205,6 +286,9 @@ def patient_dashboard(request):
         message_type='ai'
     ).count()
     
+    # Generate AI insights based on user data
+    ai_insights = generate_patient_insights(request.user)
+    
     context = {
         'user': request.user,
         'recent_entries': recent_entries,
@@ -214,7 +298,7 @@ def patient_dashboard(request):
         'symptom_level_text': 'Medium',
         'journal_streak': journal_streak,
         'ai_chat_count': ai_chat_count,
-        'ai_insights': "Keep up the great work with your journaling! I notice you've been consistent with tracking your symptoms.",
+        'ai_insights': ai_insights,
     }
     
     return render(request, 'roles/patient/dashboard.html', context)
