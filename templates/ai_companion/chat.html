@@ -1196,6 +1196,9 @@ document.addEventListener('DOMContentLoaded', function() {
         showTyping();
         
         // Send message to server
+        console.log('Sending message to AI:', message);
+        console.log('CSRF Token:', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        
         fetch('{% url "ai_companion:send_message" %}', {
             method: 'POST',
             headers: {
@@ -1206,22 +1209,28 @@ document.addEventListener('DOMContentLoaded', function() {
                 message: message
             })
         })
-        .then(response => response.json())
+        .then(response => {
+            console.log('Response status:', response.status);
+            return response.json();
+        })
         .then(data => {
+            console.log('Response data:', data);
             hideTyping();
             sendBtn.disabled = false;
             
             if (data.success) {
+                console.log('AI response received:', data.response.substring(0, 100) + '...');
                 addMessage(data.response, false);
             } else {
+                console.error('AI response failed:', data.error);
                 addMessage('Sorry, I encountered an error. Please try again.', false);
             }
         })
         .catch(error => {
+            console.error('Fetch error:', error);
             hideTyping();
             sendBtn.disabled = false;
             addMessage('Sorry, I encountered an error. Please try again.', false);
-            console.error('Error:', error);
         });
     });
     
