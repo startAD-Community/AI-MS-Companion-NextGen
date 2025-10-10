@@ -39,7 +39,6 @@ def format_ai_response(content: str) -> str:
             'tables',
             'break-on-newline',
             'header-ids',
-            'link-patterns',
             'task-lists'
         ]
     )
