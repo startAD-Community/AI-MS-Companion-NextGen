@@ -1133,6 +1133,13 @@ document.addEventListener('DOMContentLoaded', function() {
         typingIndicator.style.display = 'none';
     }
     
+    // Scroll to bottom of chat
+    function scrollToBottom() {
+        if (chatMessages) {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    }
+    
     // Add message to chat
     function addMessage(content, isUser = true) {
         const messageDiv = document.createElement('div');
