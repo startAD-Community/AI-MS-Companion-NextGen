@@ -80,3 +80,4 @@ Empathetic AI companion providing 24/7 support, health education, and personaliz
 - **Integration**: Connect with healthcare providers and caregivers
 
 
+

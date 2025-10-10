@@ -1,0 +1,110 @@
+[
+  {
+    "id": "emergency_crisis_001",
+    "title": "Crisis Hotlines and Emergency Resources",
+    "content": "If you're experiencing a mental health crisis or having thoughts of self-harm, immediate help is available: 1) National Suicide Prevention Lifeline: 988 (24/7) - Call or text for immediate crisis support. 2) Crisis Text Line: Text HOME to 741741 (24/7) - Confidential crisis support via text. 3) Emergency Services: 911 - For immediate medical or safety emergencies. 4) National Alliance on Mental Illness (NAMI) Helpline: 1-800-950-NAMI (6264) - Information, referrals, and support. 5) Veterans Crisis Line: 1-800-273-8255, Press 1 - Specialized support for veterans. 6) LGBTQ+ Crisis Support: TrevorLifeline at 1-866-488-7386. Remember: You are not alone, and help is available. These services are confidential and free.",
+    "category": "crisis",
+    "tags": ["suicide prevention", "crisis", "emergency", "mental health", "hotlines"],
+    "source": "National Suicide Prevention Lifeline",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "emergency_ms_001",
+    "title": "MS Emergency Situations",
+    "content": "Certain MS symptoms require immediate medical attention: 1) Severe relapse symptoms - New or significantly worsening neurological symptoms that last more than 24 hours. 2) Optic neuritis - Sudden vision loss or severe eye pain. 3) Severe spasticity - Muscle spasms that are painful or interfere with breathing. 4) Urinary retention - Inability to urinate, which can lead to serious complications. 5) Severe depression or suicidal thoughts - Mental health emergencies. 6) High fever with MS symptoms - May indicate infection that could trigger a relapse. 7) Severe headache with neck stiffness - Could indicate meningitis or other serious conditions. 8) Difficulty breathing or swallowing - May require immediate intervention. Contact your neurologist immediately or go to the emergency room for these symptoms.",
+    "category": "ms_emergency",
+    "tags": ["MS emergency", "relapse", "optic neuritis", "spasticity", "urinary retention"],
+    "source": "National MS Society",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "emergency_medication_001",
+    "title": "Medication Emergency Information",
+    "content": "Keep important medication information readily available for emergencies: 1) Current medication list - Include all MS medications, dosages, and schedules. 2) Allergies and adverse reactions - Document any known drug allergies or serious side effects. 3) Emergency contacts - Include your neurologist, primary care doctor, and pharmacy contact information. 4) Insurance information - Keep insurance cards and policy numbers accessible. 5) Medical ID - Consider wearing a medical alert bracelet indicating MS and current medications. 6) Emergency medication - If you have rescue medications (like steroids), keep them accessible and inform caregivers about their use. 7) Pharmacy information - Know which pharmacies are open 24/7 in your area. 8) Travel considerations - If traveling, research local emergency resources and bring extra medications.",
+    "category": "medication_emergency",
+    "tags": ["medications", "emergency contacts", "medical ID", "allergies", "pharmacy"],
+    "source": "FDA Patient Safety",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "emergency_caregiver_001",
+    "title": "Emergency Information for Caregivers",
+    "content": "Caregivers should have access to important emergency information: 1) Emergency contact list - Include family members, healthcare providers, and close friends. 2) Medical history summary - Key MS information, current symptoms, and treatment history. 3) Medication schedule - Detailed list of all medications, dosages, and timing. 4) Healthcare provider contacts - Names, phone numbers, and specialties of all treating physicians. 5) Insurance and legal documents - Copies of insurance cards, advance directives, and power of attorney. 6) Emergency procedures - What to do in case of falls, seizures, or other MS-related emergencies. 7) Home safety information - Location of emergency supplies, assistive devices, and safety equipment. 8) Transportation options - How to access emergency transportation and medical facilities. Keep this information in an easily accessible location and update it regularly.",
+    "category": "caregiver_emergency",
+    "tags": ["caregivers", "emergency contacts", "medical history", "safety", "procedures"],
+    "source": "Family Caregiver Alliance",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "emergency_hospital_001",
+    "title": "Hospital Emergency Preparedness",
+    "content": "When going to the emergency room with MS-related concerns: 1) Bring medical information - Current medication list, MS diagnosis details, and recent test results. 2) Advocate for yourself - Explain your MS diagnosis and how it might relate to current symptoms. 3) Request neurology consultation - Ask for a neurology consult if symptoms seem MS-related. 4) Know your rights - You have the right to appropriate care and accommodations. 5) Bring a support person - Have someone who can advocate for you and help communicate your needs. 6) Document everything - Keep records of emergency visits and treatments received. 7) Follow up - Schedule follow-up appointments with your neurologist after emergency care. 8) Emergency room alternatives - Consider urgent care for non-life-threatening symptoms. 9) Insurance coverage - Understand your insurance coverage for emergency care. 10) Communication - Ensure healthcare providers understand your MS and its potential complications.",
+    "category": "hospital_emergency",
+    "tags": ["emergency room", "hospital", "advocacy", "neurology", "documentation"],
+    "source": "MS Society of Canada",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "emergency_weather_001",
+    "title": "Weather and Environmental Emergencies",
+    "content": "MS symptoms can be affected by weather and environmental factors: 1) Heat sensitivity - High temperatures can worsen MS symptoms. Stay cool with air conditioning, fans, cooling vests, or cool baths. 2) Cold weather - Extreme cold can cause muscle stiffness and pain. Dress in layers and keep extremities warm. 3) Storms and barometric pressure - Weather changes can affect symptoms. Monitor weather forecasts and plan accordingly. 4) Air quality - Poor air quality can worsen respiratory symptoms. Stay indoors during high pollution days. 5) Power outages - Have backup plans for medical equipment, medications, and temperature control. 6) Natural disasters - Prepare emergency kits with medications, medical supplies, and important documents. 7) Travel considerations - Research weather conditions and healthcare resources at your destination. 8) Emergency supplies - Keep extra medications, cooling supplies, and assistive devices readily available.",
+    "category": "weather_emergency",
+    "tags": ["heat sensitivity", "weather", "environment", "emergency supplies", "temperature"],
+    "source": "National Weather Service",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "emergency_financial_001",
+    "title": "Financial Emergency Resources",
+    "content": "Financial assistance may be available for MS-related emergencies: 1) Patient assistance programs - Many pharmaceutical companies offer financial assistance for MS medications. 2) Non-profit organizations - MS societies and foundations may provide emergency financial assistance. 3) Government programs - Social Security Disability Insurance (SSDI) and Supplemental Security Income (SSI) for those who qualify. 4) Health insurance assistance - State health insurance assistance programs (SHIP) can help with coverage issues. 5) Emergency funds - Some hospitals and clinics have emergency funds for patients in crisis. 6) Community resources - Local charities and religious organizations may provide assistance. 7) Legal aid - Free or low-cost legal assistance for disability rights and insurance issues. 8) Financial counseling - Non-profit credit counseling services can help with debt management. 9) Prescription assistance - Programs to help with medication costs. 10) Transportation assistance - Programs that help with medical transportation costs.",
+    "category": "financial_emergency",
+    "tags": ["financial assistance", "patient assistance", "insurance", "disability", "resources"],
+    "source": "National MS Society",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "emergency_technology_001",
+    "title": "Technology and Communication Emergencies",
+    "content": "Technology can be crucial during MS emergencies: 1) Emergency communication devices - Keep charged phones, backup batteries, and emergency contact information accessible. 2) Medical alert systems - Consider personal emergency response systems (PERS) for immediate help. 3) Smart home technology - Voice-activated devices can help call for help or control home environment. 4) Mobile health apps - Keep important medical information and emergency contacts in accessible apps. 5) Backup communication - Have alternative ways to communicate if primary methods fail. 6) Emergency apps - Download emergency services apps and medical ID apps. 7) Cloud storage - Keep important medical documents in cloud storage for easy access. 8) GPS tracking - Consider location-sharing apps for safety during travel or outdoor activities. 9) Emergency notifications - Sign up for local emergency alert systems. 10) Technology backup - Have backup devices and charging methods available.",
+    "category": "technology_emergency",
+    "tags": ["technology", "communication", "medical alert", "apps", "emergency devices"],
+    "source": "Federal Emergency Management Agency",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "emergency_travel_001",
+    "title": "Travel Emergency Preparedness",
+    "content": "Traveling with MS requires special emergency planning: 1) Medical documentation - Carry copies of medical records, medication lists, and doctor contact information. 2) Travel insurance - Consider medical travel insurance and evacuation coverage. 3) Medication management - Pack extra medications, keep in carry-on, consider time zone changes. 4) Emergency contacts - Have local emergency numbers and embassy contacts for international travel. 5) Medical facilities - Research hospitals and MS specialists at your destination. 6) Accessibility planning - Ensure accommodations and transportation are accessible. 7) Climate considerations - Plan for temperature extremes and weather changes. 8) Communication devices - Ensure you can communicate in emergency situations. 9) Backup plans - Have contingency plans for medical emergencies while traveling. 10) Travel companions - Consider traveling with someone who understands your MS needs.",
+    "category": "travel_emergency",
+    "tags": ["travel", "emergency planning", "medical documentation", "insurance", "accessibility"],
+    "source": "Centers for Disease Control and Prevention",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "emergency_family_001",
+    "title": "Family Emergency Planning",
+    "content": "Families of people with MS should have emergency plans: 1) Emergency contact list - Include all family members, healthcare providers, and emergency services. 2) Medical information - Keep current MS information, medications, and treatment history accessible. 3) Evacuation plans - Plan for how to evacuate safely with mobility limitations. 4) Emergency supplies - Maintain emergency kits with medications, medical supplies, and assistive devices. 5) Communication plan - Establish how family members will communicate during emergencies. 6) Care coordination - Plan for who will provide care if primary caregiver is unavailable. 7) Financial preparedness - Keep emergency funds and important documents accessible. 8) Home safety - Ensure home is safe and accessible during emergencies. 9) Practice drills - Regularly practice emergency procedures with all family members. 10) Community resources - Know local emergency resources and support services.",
+    "category": "family_emergency",
+    "tags": ["family planning", "evacuation", "emergency supplies", "communication", "safety"],
+    "source": "American Red Cross",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "emergency_workplace_001",
+    "title": "Workplace Emergency Procedures",
+    "content": "Workplace emergency preparedness for people with MS: 1) Emergency contacts - Provide emergency contact information to HR and supervisors. 2) Medical information - Share relevant MS information with appropriate workplace personnel. 3) Evacuation assistance - Plan for assistance during fire drills and emergency evacuations. 4) Emergency supplies - Keep medications and medical supplies at work if needed. 5) Communication devices - Ensure you can communicate during workplace emergencies. 6) Accessibility - Know accessible exits and emergency equipment locations. 7) Emergency procedures - Understand workplace emergency procedures and your role. 8) Accommodations - Request necessary accommodations for emergency situations. 9) Training - Participate in emergency training and drills. 10) Documentation - Keep emergency information updated with HR and supervisors.",
+    "category": "workplace_emergency",
+    "tags": ["workplace", "emergency procedures", "evacuation", "accessibility", "accommodations"],
+    "source": "Occupational Safety and Health Administration",
+    "last_updated": "2024-01-01"
+  },
+  {
+    "id": "emergency_community_001",
+    "title": "Community Emergency Resources",
+    "content": "Community resources for MS emergency situations: 1) Local MS organizations - Contact local MS societies for emergency assistance and resources. 2) Disability services - Local disability services offices may provide emergency assistance. 3) Religious organizations - Many churches and religious groups offer emergency assistance. 4) Community health centers - Federally qualified health centers may provide emergency care. 5) Senior centers - May offer emergency assistance and support services. 6) Veterans services - If applicable, VA hospitals and services for veterans with MS. 7) Public health departments - May provide emergency health services and information. 8) Emergency management - Local emergency management offices for disaster preparedness. 9) Volunteer organizations - Groups like Red Cross, Salvation Army may provide emergency assistance. 10) Support groups - Local MS support groups may offer emergency support and resources.",
+    "category": "community_emergency",
+    "tags": ["community resources", "local organizations", "disability services", "volunteer groups", "support"],
+    "source": "National Association of County and City Health Officials",
+    "last_updated": "2024-01-01"
+  }
+]

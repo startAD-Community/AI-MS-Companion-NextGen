@@ -82,3 +82,4 @@ class ComplexPasswordValidator:
         ) % {'min_length': self.min_length}
 
 
+

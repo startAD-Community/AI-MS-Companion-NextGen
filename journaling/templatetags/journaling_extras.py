@@ -17,3 +17,4 @@ def get_symptom_value(entry_symptoms, category_name):
     return 0
 
 
+
