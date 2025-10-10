@@ -961,6 +961,28 @@ document.addEventListener('DOMContentLoaded', function() {
     const loadMoreContainer = document.getElementById('loadMoreContainer');
     const loadMoreSpinner = document.getElementById('loadMoreSpinner');
     
+    // Debug: Check if elements are found
+    console.log('=== CHAT ELEMENTS DEBUG ===');
+    console.log('chatForm:', chatForm);
+    console.log('messageInput:', messageInput);
+    console.log('sendBtn:', sendBtn);
+    console.log('CSRF Token element:', document.querySelector('[name=csrfmiddlewaretoken]'));
+    
+    if (!chatForm) {
+        console.error('❌ chatForm not found!');
+        return;
+    }
+    if (!messageInput) {
+        console.error('❌ messageInput not found!');
+        return;
+    }
+    if (!sendBtn) {
+        console.error('❌ sendBtn not found!');
+        return;
+    }
+    
+    console.log('✅ All required elements found');
+    
     // Pagination state
     let hasMoreMessages = false;
     let oldestMessageId = null;
@@ -1180,10 +1202,16 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Handle form submission
     chatForm.addEventListener('submit', function(e) {
+        console.log('=== FORM SUBMISSION TRIGGERED ===');
         e.preventDefault();
         
         const message = messageInput.value.trim();
-        if (!message) return;
+        console.log('Message value:', message);
+        
+        if (!message) {
+            console.log('❌ Empty message, not sending');
+            return;
+        }
         
         // Add user message
         addMessage(message, true);
@@ -1248,7 +1276,9 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Handle Enter key (Shift+Enter for new line)
     messageInput.addEventListener('keydown', function(e) {
+        console.log('Key pressed:', e.key, 'Shift:', e.shiftKey);
         if (e.key === 'Enter' && !e.shiftKey) {
+            console.log('Enter key pressed, submitting form');
             e.preventDefault();
             chatForm.dispatchEvent(new Event('submit'));
         }
