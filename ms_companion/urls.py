@@ -95,6 +95,10 @@ urlpatterns = [
     path("caregiver/alerts/<uuid:alert_id>/read/", views.caregiver_alert_mark_read, name="caregiver_alert_mark_read"),
     path("caregiver/alerts/mark-all-read/", views.caregiver_alert_mark_all_read, name="caregiver_alert_mark_all_read"),
     
+    # Clinician alerts
+    path("clinician/alerts/", views.clinician_alerts_list, name="clinician_alerts"),
+    path("clinician/alerts/<uuid:alert_id>/read/", views.mark_alert_read, name="clinician_alert_mark_read"),
+    
     # Care scheduling
     path("caregiver/schedule/", views.caregiver_schedule_list, name="caregiver_schedule"),
     path("caregiver/schedule/create/", views.caregiver_schedule_create, name="caregiver_schedule_create"),

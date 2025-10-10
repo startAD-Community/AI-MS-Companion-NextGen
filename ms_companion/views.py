@@ -53,9 +53,14 @@ def generate_patient_insights(user):
         # Calculate some basic stats
         journal_count = recent_journals.count()
         symptom_count = recent_symptoms.count()
-        avg_mood = recent_journals.filter(mood_level__isnull=False).aggregate(
-            avg_mood=models.Avg('mood_level')
-        )['avg_mood'] or 5
+        
+        # Calculate average mood (convert CharField to int for averaging)
+        mood_entries = recent_journals.filter(mood_level__isnull=False).exclude(mood_level='')
+        if mood_entries.exists():
+            mood_values = [int(entry.mood_level) for entry in mood_entries if entry.mood_level.isdigit()]
+            avg_mood = sum(mood_values) / len(mood_values) if mood_values else 5
+        else:
+            avg_mood = 5
         
         # Most common symptoms
         common_symptoms = recent_symptoms.values('symptom_type').annotate(
@@ -490,13 +495,21 @@ def clinician_dashboard(request):
         last_symptom = recent_symptoms.first()
         
         # Calculate average mood and energy
-        avg_mood = recent_entries.filter(mood_level__isnull=False).aggregate(
-            avg_mood=Avg('mood_level')
-        )['avg_mood'] or 0
+        # Calculate average mood (convert CharField to int for averaging)
+        mood_entries = recent_entries.filter(mood_level__isnull=False).exclude(mood_level='')
+        if mood_entries.exists():
+            mood_values = [int(entry.mood_level) for entry in mood_entries if entry.mood_level.isdigit()]
+            avg_mood = sum(mood_values) / len(mood_values) if mood_values else 0
+        else:
+            avg_mood = 0
         
-        avg_energy = recent_entries.filter(energy_level__isnull=False).aggregate(
-            avg_energy=Avg('energy_level')
-        )['avg_energy'] or 0
+        # Calculate average energy (convert CharField to int for averaging)
+        energy_entries = recent_entries.filter(energy_level__isnull=False).exclude(energy_level='')
+        if energy_entries.exists():
+            energy_values = [int(entry.energy_level) for entry in energy_entries if entry.energy_level.isdigit()]
+            avg_energy = sum(energy_values) / len(energy_values) if energy_values else 0
+        else:
+            avg_energy = 0
         
         # Calculate medication adherence
         total_medications = current_medications.count()
@@ -1723,13 +1736,21 @@ def clinician_patients_list(request):
         last_symptom = recent_symptoms.first()
         
         # Calculate average mood and energy
-        avg_mood = recent_entries.filter(mood_level__isnull=False).aggregate(
-            avg_mood=Avg('mood_level')
-        )['avg_mood'] or 0
+        # Calculate average mood (convert CharField to int for averaging)
+        mood_entries = recent_entries.filter(mood_level__isnull=False).exclude(mood_level='')
+        if mood_entries.exists():
+            mood_values = [int(entry.mood_level) for entry in mood_entries if entry.mood_level.isdigit()]
+            avg_mood = sum(mood_values) / len(mood_values) if mood_values else 0
+        else:
+            avg_mood = 0
         
-        avg_energy = recent_entries.filter(energy_level__isnull=False).aggregate(
-            avg_energy=Avg('energy_level')
-        )['avg_energy'] or 0
+        # Calculate average energy (convert CharField to int for averaging)
+        energy_entries = recent_entries.filter(energy_level__isnull=False).exclude(energy_level='')
+        if energy_entries.exists():
+            energy_values = [int(entry.energy_level) for entry in energy_entries if entry.energy_level.isdigit()]
+            avg_energy = sum(energy_values) / len(energy_values) if energy_values else 0
+        else:
+            avg_energy = 0
         
         # Calculate medication adherence
         total_medications = current_medications.count()
@@ -2466,6 +2487,94 @@ def clinician_schedule_api_events(request):
         })
     
     return JsonResponse(events, safe=False)
+
+
+@login_required
+def clinician_alerts_list(request):
+    """
+    Display all alerts for the clinician with filtering options.
+    """
+    if request.user.role != 'clinician':
+        messages.error(request, 'Access denied. This area is for clinicians only.')
+        return redirect('home')
+    
+    from authentication.models import CaregiverAlert, ClinicianLink
+    from django.core.paginator import Paginator
+    from django.db.models import Q
+    
+    # Get all alerts for this clinician
+    alerts = CaregiverAlert.objects.filter(
+        Q(caregiver=request.user) | Q(patient__clinicianlink__clinician=request.user)
+    ).order_by('-created_at')
+    
+    # Filter options
+    alert_type = request.GET.get('type', '')
+    severity = request.GET.get('severity', '')
+    status = request.GET.get('status', '')
+    
+    if alert_type:
+        alerts = alerts.filter(alert_type=alert_type)
+    if severity:
+        alerts = alerts.filter(severity=severity)
+    if status == 'read':
+        alerts = alerts.filter(is_read=True)
+    elif status == 'unread':
+        alerts = alerts.filter(is_read=False)
+    
+    # Pagination
+    paginator = Paginator(alerts, 20)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    
+    # Get alert statistics
+    total_alerts = alerts.count()
+    unread_count = alerts.filter(is_read=False).count()
+    urgent_count = alerts.filter(severity__in=['urgent', 'emergency'], is_read=False).count()
+    
+    # Get alert types and severities for filter dropdowns
+    alert_types = CaregiverAlert.AlertType.choices
+    severity_levels = CaregiverAlert.SeverityLevel.choices
+    
+    context = {
+        'page_obj': page_obj,
+        'total_alerts': total_alerts,
+        'unread_count': unread_count,
+        'urgent_count': urgent_count,
+        'alert_types': alert_types,
+        'severity_levels': severity_levels,
+        'current_filters': {
+            'type': alert_type,
+            'severity': severity,
+            'status': status,
+        }
+    }
+    
+    return render(request, 'roles/clinician/alerts.html', context)
+
+
+@login_required
+def mark_alert_read(request, alert_id):
+    """
+    Mark an alert as read.
+    """
+    if request.user.role not in ['clinician', 'caregiver']:
+        return JsonResponse({'error': 'Access denied'}, status=403)
+    
+    try:
+        from authentication.models import CaregiverAlert
+        
+        alert = CaregiverAlert.objects.get(
+            id=alert_id,
+            caregiver=request.user
+        )
+        alert.is_read = True
+        alert.save()
+        
+        return JsonResponse({'success': True})
+    except CaregiverAlert.DoesNotExist:
+        return JsonResponse({'error': 'Alert not found'}, status=404)
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
 
 
 def _get_clinician_appointment_color(appointment):
