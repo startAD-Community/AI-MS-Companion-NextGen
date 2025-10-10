@@ -1,0 +1,157 @@
+{% extends 'base/base.html' %}
+
+{% block title %}AI Chat Test - MS Companion{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2>AI Chat Test</h2>
+            <p>This is a simplified test version of the chat interface.</p>
+            
+            <!-- Simple Chat Interface -->
+            <div class="card">
+                <div class="card-header">
+                    <h5>Test Chat</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Chat Messages -->
+                    <div id="chatMessages" style="height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; margin-bottom: 10px;">
+                        <div class="message">
+                            <div class="ai-message">
+                                <strong>AI Companion:</strong> Hello! This is a test message. Type something below to test the chat functionality.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Input -->
+                    <form id="chatForm">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="messageInput" placeholder="Type your message here..." required>
+                            <button type="submit" class="btn btn-primary" id="sendBtn">
+                                <i class="fas fa-paper-plane"></i> Send
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Debug Info -->
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <strong>Debug Info:</strong>
+                            <div id="debugInfo">Ready to test...</div>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('=== CHAT TEST PAGE LOADED ===');
+    
+    const chatForm = document.getElementById('chatForm');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const chatMessages = document.getElementById('chatMessages');
+    const debugInfo = document.getElementById('debugInfo');
+    
+    // Debug element detection
+    console.log('chatForm:', chatForm);
+    console.log('messageInput:', messageInput);
+    console.log('sendBtn:', sendBtn);
+    console.log('chatMessages:', chatMessages);
+    
+    if (!chatForm || !messageInput || !sendBtn || !chatMessages) {
+        console.error('❌ Missing required elements!');
+        debugInfo.innerHTML = '❌ Missing required elements!';
+        return;
+    }
+    
+    debugInfo.innerHTML = '✅ All elements found - ready to test!';
+    console.log('✅ All elements found');
+    
+    // Add message function
+    function addMessage(content, isUser = false) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message mb-2';
+        
+        if (isUser) {
+            messageDiv.innerHTML = `<div class="user-message"><strong>You:</strong> ${content}</div>`;
+        } else {
+            messageDiv.innerHTML = `<div class="ai-message"><strong>AI:</strong> ${content}</div>`;
+        }
+        
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    // Form submission handler
+    chatForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        console.log('=== FORM SUBMITTED ===');
+        
+        const message = messageInput.value.trim();
+        console.log('Message:', message);
+        
+        if (!message) {
+            console.log('Empty message');
+            return;
+        }
+        
+        // Add user message
+        addMessage(message, true);
+        
+        // Clear input
+        messageInput.value = '';
+        
+        // Show typing indicator
+        debugInfo.innerHTML = '⏳ Sending message to AI...';
+        
+        // Send to server
+        fetch('/ai/send-message/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({
+                message: message
+            })
+        })
+        .then(response => {
+            console.log('Response status:', response.status);
+            return response.json();
+        })
+        .then(data => {
+            console.log('Response data:', data);
+            
+            if (data.success) {
+                addMessage(data.response, false);
+                debugInfo.innerHTML = '✅ Message sent successfully!';
+            } else {
+                addMessage('Error: ' + (data.error || 'Unknown error'), false);
+                debugInfo.innerHTML = '❌ Error: ' + (data.error || 'Unknown error');
+            }
+        })
+        .catch(error => {
+            console.error('Fetch error:', error);
+            addMessage('Network error: ' + error.message, false);
+            debugInfo.innerHTML = '❌ Network error: ' + error.message;
+        });
+    });
+    
+    // Enter key handler
+    messageInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            chatForm.dispatchEvent(new Event('submit'));
+        }
+    });
+    
+    console.log('✅ Event listeners attached');
+});
+</script>
+{% endblock %}

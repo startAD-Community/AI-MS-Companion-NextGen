@@ -10,6 +10,7 @@ app_name = 'ai_companion'
 urlpatterns = [
     # Individual chat
     path('', views.chat, name='chat'),
+    path('test/', views.chat_test, name='chat_test'),
     path('send-message/', views.send_message, name='send_message'),
     path('update-context-settings/', views.update_context_settings, name='update_context_settings'),
     path('load-more-messages/<uuid:session_id>/', views.load_more_messages, name='load_more_messages'),

@@ -107,6 +107,12 @@ def chat(request):
 
 
 @login_required
+def chat_test(request):
+    """Simplified chat test page for debugging."""
+    return render(request, 'ai_companion/chat_test.html')
+
+
+@login_required
 @csrf_exempt
 def send_message(request):
     """Send message to AI companion."""
