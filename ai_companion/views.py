@@ -188,6 +188,97 @@ def generate_ai_response(message, user):
         parsed_result = reference_parser.parse_message(message, user)
         referenced_data = parsed_result.get('referenced_data', {})
         
+        # If user is asking about health/symptoms and no data is referenced, auto-fetch recent data
+        health_keywords = ['symptom', 'health', 'pain', 'fatigue', 'mood', 'energy', 'medication', 'treatment', 'how am i', 'how are you', 'status', 'feeling']
+        is_health_question = any(keyword in message.lower() for keyword in health_keywords)
+        
+        if is_health_question and not referenced_data:
+            # Auto-fetch recent data for health analysis
+            from ai_companion.models import AIContextPreferences
+            preferences, _ = AIContextPreferences.objects.get_or_create(
+                user=user,
+                defaults={
+                    'journal_access_enabled': True,
+                    'symptoms_access_enabled': True,
+                    'medications_access_enabled': True,
+                    'profile_access_enabled': True
+                }
+            )
+            
+            # Fetch recent data automatically
+            auto_data = {
+                'journals': [],
+                'symptoms': [],
+                'medications': [],
+                'profile': {}
+            }
+            
+            # Get recent journal entries (last 7 days)
+            from journaling.models import JournalEntry
+            from django.utils import timezone
+            from datetime import timedelta
+            
+            recent_journals = JournalEntry.objects.filter(
+                user=user,
+                created_at__gte=timezone.now() - timedelta(days=7)
+            ).order_by('-created_at')[:5]
+            
+            for journal in recent_journals:
+                auto_data['journals'].append({
+                    'id': str(journal.id),
+                    'content': journal.content,
+                    'mood_level': journal.mood_level,
+                    'energy_level': journal.energy_level,
+                    'date': journal.entry_date.isoformat() if journal.entry_date else journal.created_at.date().isoformat(),
+                    'symptoms_mentioned': getattr(journal, 'symptoms_mentioned', [])
+                })
+            
+            # Get recent symptom entries (last 7 days)
+            from journaling.models import SymptomEntry
+            recent_symptoms = SymptomEntry.objects.filter(
+                user=user,
+                created_at__gte=timezone.now() - timedelta(days=7)
+            ).order_by('-created_at')[:10]
+            
+            for symptom in recent_symptoms:
+                auto_data['symptoms'].append({
+                    'id': str(symptom.id),
+                    'symptom_type': symptom.symptom_type,
+                    'severity': symptom.severity,
+                    'description': symptom.description,
+                    'triggers': getattr(symptom, 'triggers', []),
+                    'date': symptom.created_at.date().isoformat()
+                })
+            
+            # Get recent medications
+            from journaling.models import Medication
+            recent_meds = Medication.objects.filter(
+                user=user,
+                created_at__gte=timezone.now() - timedelta(days=7)
+            ).order_by('-created_at')[:5]
+            
+            for med in recent_meds:
+                auto_data['medications'].append({
+                    'id': str(med.id),
+                    'name': med.name,
+                    'dosage': med.dosage,
+                    'frequency': med.frequency,
+                    'is_active': med.is_active,
+                    'date': med.created_at.date().isoformat()
+                })
+            
+            # Get user profile
+            if hasattr(user, 'profile'):
+                auto_data['profile'] = {
+                    'ms_type': user.profile.ms_type or 'Not specified',
+                    'diagnosis_date': user.profile.diagnosis_date.isoformat() if user.profile.diagnosis_date else None,
+                    'current_medications': getattr(user.profile, 'current_medications', []),
+                    'symptoms_experienced': getattr(user.profile, 'symptoms_experienced', [])
+                }
+            
+            # Use auto-fetched data
+            referenced_data = auto_data
+        
         # Get user profile
         user_profile = None
         if hasattr(user, 'profile'):
