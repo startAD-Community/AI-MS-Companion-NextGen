@@ -139,8 +139,23 @@ def home(request):
 @login_required
 def profile(request):
     """User profile view."""
+    # Get or create user profile
+    try:
+        profile = request.user.profile
+    except:
+        # Create profile if it doesn't exist
+        from authentication.models import Profile
+        profile = Profile.objects.create(
+            user=request.user,
+            first_name=request.user.first_name or '',
+            last_name=request.user.last_name or '',
+            ms_type='rrms',  # Default to RRMS
+            language='en',
+            daily_goals='[]'  # JSON string, not list
+        )
+    
     return render(request, 'authentication/profile.html', {
-        'profile': request.user.profile
+        'profile': profile
     })
 
 
