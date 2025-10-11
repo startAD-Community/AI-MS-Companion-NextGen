@@ -92,12 +92,15 @@ def chat(request):
     for msg in raw_messages:
         formatted_msg = {
             'id': msg.id,
-            'content': format_ai_response(msg.content) if msg.message_type == 'assistant' else msg.content,
+            'content': format_ai_response(msg.content) if msg.message_type == 'ai' else msg.content,
             'message_type': msg.message_type,
             'created_at': msg.created_at,
-            'agent_path': msg.agent_path,
+            'ai_model': msg.ai_model,
+            'ai_confidence': msg.ai_confidence,
             'knowledge_sources': msg.knowledge_sources,
-            'user_feedback': msg.user_feedback
+            'web_search_used': msg.web_search_used,
+            'user_feedback': msg.user_feedback,
+            'user_rating': msg.user_rating
         }
         messages.append(formatted_msg)
     
