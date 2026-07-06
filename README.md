@@ -217,7 +217,7 @@ MS Companion is a revolutionary digital health platform designed specifically fo
 
 ## 📄 **License & Legal**
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT & CC Licenses - see the [LICENSE](LICENSE) file for details.
 
 ### ⚖️ **Important Disclaimers**
 - **Not Medical Advice** - This platform provides information and support, not medical diagnosis or treatment
